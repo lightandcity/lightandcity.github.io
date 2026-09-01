@@ -168,7 +168,7 @@
                 </div>
                 <div class="tree-group">
                     <div class="tree-group-header" data-group="building">
-                        <span class="arrow">▶</span><span class="icon"></span> 전체 빌딩 모델
+                        <span class="arrow">▶</span><span class="icon"></span> 전체 빌딩 모델 (Global)
                     </div>
                     <div class="tree-children" id="group-building">
                         <div class="param-item">
@@ -179,55 +179,20 @@
                             </div>
                         </div>
                         <div class="param-item">
-                            <label class="param-label">빌딩 모델 파일</label>
+                            <label class="param-label">빌딩 모델 파일 (Global)</label>
                             <label class="upload-btn" for="buildingFileInput" style="margin-top:4px;">
-                                building geometry
+                                building geometry 업로드
                             </label>
                             <input type="file" id="buildingFileInput" accept=".stl,.STL,.gltf,.glb" />
                             <div class="file-status" id="buildingFileName" style="font-size:11px;color:#888;margin-top:4px;">미저장</div>
                         </div>
-                    </div>
-                </div>
-                <!-- ========== [ADDED] 빌딩 변환 설정 트리 그룹 ========== -->
-                <div class="tree-group">
-                    <div class="tree-group-header" data-group="buildingtransform">
-                        <span class="arrow">▶</span><span class="icon"></span> 빌딩 변환 설정
-                    </div>
-                    <div class="tree-children" id="group-buildingtransform">
-                        <div class="param-item">
-                            <label class="param-label">배율 <span class="unit">(Scale)</span></label>
-                            <input type="number" class="param-control" id="paramBuildingScale" value="1" min="0.01" max="10" step="0.01">
-                        </div>
-                        <div class="param-item">
-                            <label class="param-label">X 위치 <span class="unit">(m)</span></label>
-                            <input type="number" class="param-control" id="paramBuildingPosX" value="0" min="-50" max="50" step="0.1">
-                        </div>
-                        <div class="param-item">
-                            <label class="param-label">Y 위치 <span class="unit">(m)</span></label>
-                            <input type="number" class="param-control" id="paramBuildingPosY" value="0" min="-50" max="50" step="0.1">
-                        </div>
-                        <div class="param-item">
-                            <label class="param-label">Z 위치 <span class="unit">(m)</span></label>
-                            <input type="number" class="param-control" id="paramBuildingPosZ" value="0" min="-50" max="50" step="0.1">
-                        </div>
-                        <div class="param-item">
-                            <label class="param-label">회전 X <span class="unit">(deg)</span></label>
-                            <input type="number" class="param-control" id="paramBuildingRotX" value="0" min="-360" max="360" step="1">
-                        </div>
-                        <div class="param-item">
-                            <label class="param-label">회전 Y <span class="unit">(deg)</span></label>
-                            <input type="number" class="param-control" id="paramBuildingRotY" value="0" min="-360" max="360" step="1">
-                        </div>
-                        <div class="param-item">
-                            <label class="param-label">회전 Z <span class="unit">(deg)</span></label>
-                            <input type="number" class="param-control" id="paramBuildingRotZ" value="0" min="-360" max="360" step="1">
-                        </div>
-                        <div class="param-item" style="border-bottom: none;">
-                            <button class="global-apply-btn" id="applyBuildingTransform">빌딩 변환 적용</button>
+                        <div class="param-item" style="border-bottom: none; background: #f8f9fb; border-radius: 6px; margin-top: 4px;">
+                            <div style="font-size: 11px; color: #666; padding: 4px 0;">
+                                ⚙️ 빌딩 변환 고정값: Scale 0.001, Pos (-52, 0, 50), Rot (270°, 0°, 0°)
+                            </div>
                         </div>
                     </div>
                 </div>
-                <!-- ========== [END ADDED] ========== -->
                 <div class="tree-group">
                     <div class="tree-group-header" data-group="engrule">
                         <span class="arrow">▶</span><span class="icon"></span> Engineering Rule
@@ -430,6 +395,17 @@
         const DEFAULT_TRANSFORM = { scale: 0.001, posX: -2.5, posY: 0.2, posZ: 4.5 };
         const FLOOR_SIZE = 100;
 
+        // ===== [FIXED] 빌딩 변환 고정값 =====
+        const BUILDING_FIXED_TRANSFORM = {
+            scale: 0.001,
+            posX: -52,
+            posY: 0,
+            posZ: 50,
+            rotX: 270, // degrees
+            rotY: 0,
+            rotZ: 0
+        };
+
         const state = {
             width: 4310,
             length: 7450,
@@ -442,8 +418,9 @@
                 posZ: DEFAULT_TRANSFORM.posZ,
                 rotation: new THREE.Euler(0, 0, 0, 'XYZ')
             },
-            buildingFile: null,
-            buildingFileName: null,
+            // ===== [GLOBAL] 빌딩 파일 =====
+            globalBuildingFile: null,
+            globalBuildingFileName: null,
             customFileName: null,
             globalOpacity: 1.0,
             sectionPlanes: {
@@ -457,17 +434,7 @@
                 fill: { azimuth: 225, elevation: 30, intensity: 0.8 },
                 rim: { azimuth: 135, elevation: 60, intensity: 0.6 }
             },
-            viewMode: 'perspective',
-            // ===== [ADDED] building 모델 변환 상태 =====
-            buildingTransform: {
-                scale: 1,
-                posX: 0,
-                posY: 0,
-                posZ: 0,
-                rotX: 0,
-                rotY: 0,
-                rotZ: 0
-            }
+            viewMode: 'perspective'
         };
 
         function getCurrentOptionKey() { return `${state.width}-${state.length}-${state.bracing ? 'yes' : 'no'}`; }
@@ -504,16 +471,6 @@
         const configListDiv = document.getElementById('configList');
         const applyTransformBtn = document.getElementById('applyTransformToAll');
         const viewToggleBtns = document.querySelectorAll('#viewToggle button');
-
-        // ===== [ADDED] building 변환 DOM =====
-        const paramBuildingScale = document.getElementById('paramBuildingScale');
-        const paramBuildingPosX = document.getElementById('paramBuildingPosX');
-        const paramBuildingPosY = document.getElementById('paramBuildingPosY');
-        const paramBuildingPosZ = document.getElementById('paramBuildingPosZ');
-        const paramBuildingRotX = document.getElementById('paramBuildingRotX');
-        const paramBuildingRotY = document.getElementById('paramBuildingRotY');
-        const paramBuildingRotZ = document.getElementById('paramBuildingRotZ');
-        const applyBuildingTransformBtn = document.getElementById('applyBuildingTransform');
 
         // 조명 DOM
         const ambientIntensity = document.getElementById('ambientIntensity');
@@ -553,8 +510,8 @@
                     width: w, length: l, bracing: b,
                     buildingVisible: false,
                     file: null, fileName: null,
-                    transform: { scale: DEFAULT_TRANSFORM.scale, posX: DEFAULT_TRANSFORM.posX, posY: DEFAULT_TRANSFORM.posY, posZ: DEFAULT_TRANSFORM.posZ, rotation: { x: 0, y: 0, z: 0 } },
-                    buildingFile: null, buildingFileName: null
+                    transform: { scale: DEFAULT_TRANSFORM.scale, posX: DEFAULT_TRANSFORM.posX, posY: DEFAULT_TRANSFORM.posY, posZ: DEFAULT_TRANSFORM.posZ, rotation: { x: 0, y: 0, z: 0 } }
+                    // buildingFile 제거 (Global)
                 });
             })));
         }
@@ -570,16 +527,12 @@
                 const status = document.createElement('span');
                 status.className = 'file-status' + (cfg.file ? ' saved' : '');
                 status.textContent = cfg.file ? cfg.fileName || '저장됨' : '미저장';
-                const buildingStatus = document.createElement('span');
-                buildingStatus.className = 'file-status' + (cfg.buildingFile ? ' saved' : '');
-                buildingStatus.textContent = cfg.buildingFile ? 'B' : '';
                 const saveBtn = document.createElement('button');
                 saveBtn.className = 'save-btn';
                 saveBtn.textContent = '저장';
                 saveBtn.addEventListener('click', (e) => { e.stopPropagation(); saveCurrentToConfig(cfg.key); });
                 item.appendChild(label);
                 item.appendChild(status);
-                if (cfg.buildingFile) item.appendChild(buildingStatus);
                 item.appendChild(saveBtn);
                 item.addEventListener('click', () => loadConfigByKey(cfg.key));
                 configListDiv.appendChild(item);
@@ -599,8 +552,7 @@
                 posZ: state.currentTransform.posZ,
                 rotation: { x: state.currentTransform.rotation.x, y: state.currentTransform.rotation.y, z: state.currentTransform.rotation.z }
             };
-            cfg.buildingFile = state.buildingFile || null;
-            cfg.buildingFileName = state.buildingFileName || null;
+            // buildingFile은 저장하지 않음 (Global)
             renderConfigList();
         }
 
@@ -624,9 +576,6 @@
             paramStlPosY.value = cfg.transform.posY;
             paramStlPosZ.value = cfg.transform.posZ;
             state.customFileName = cfg.fileName;
-            state.buildingFile = cfg.buildingFile;
-            state.buildingFileName = cfg.buildingFileName;
-            buildingFileName.textContent = cfg.buildingFileName || '미저장';
             updateEngineeringRule();
 
             // 모듈 파일 로드
@@ -641,40 +590,12 @@
                 generateDefaultModel();
             }
 
-            // 빌딩 모델 로드 (빌딩 변환은 초기값으로 리셋)
-            resetBuildingTransformUI();
-            if (cfg.buildingFile) {
-                loadBuildingModelFile(cfg.buildingFile);
-            } else {
-                generateBuildingModel();
+            // ===== [GLOBAL] 빌딩 모델은 그대로 유지, 표시 상태만 업데이트 =====
+            if (buildingModelGroup) {
+                buildingModelGroup.visible = state.buildingVisible;
             }
 
             updateViewerInfo(); renderConfigList(); applySectionPlanes();
-        }
-
-        // ===== [ADDED] building 변환 초기화 및 UI 동기화 =====
-        function resetBuildingTransformUI() {
-            state.buildingTransform = { scale: 1, posX: 0, posY: 0, posZ: 0, rotX: 0, rotY: 0, rotZ: 0 };
-            paramBuildingScale.value = 1;
-            paramBuildingPosX.value = 0;
-            paramBuildingPosY.value = 0;
-            paramBuildingPosZ.value = 0;
-            paramBuildingRotX.value = 0;
-            paramBuildingRotY.value = 0;
-            paramBuildingRotZ.value = 0;
-            applyBuildingTransformToModel();
-        }
-
-        function applyBuildingTransformToModel() {
-            if (!buildingModelGroup) return;
-            const t = state.buildingTransform;
-            buildingModelGroup.scale.set(t.scale, t.scale, t.scale);
-            buildingModelGroup.position.set(t.posX, t.posY, t.posZ);
-            buildingModelGroup.rotation.set(
-                THREE.MathUtils.degToRad(t.rotX),
-                THREE.MathUtils.degToRad(t.rotY),
-                THREE.MathUtils.degToRad(t.rotZ)
-            );
         }
 
         // ==================== Three.js 초기화 ====================
@@ -683,7 +604,6 @@
             scene.background = new THREE.Color(0x1e1e2e);
             scene.fog = new THREE.Fog(0x1e1e2e, 30, 120);
 
-            // 카메라 2개 생성
             perspectiveCamera = new THREE.PerspectiveCamera(45, viewerArea.clientWidth / viewerArea.clientHeight, 0.1, 200);
             perspectiveCamera.position.set(25, 15, 35);
             perspectiveCamera.lookAt(0, 5, 0);
@@ -719,7 +639,6 @@
             controls.maxPolarAngle = Math.PI * 0.85;
             controls.update();
 
-            // 조명 생성
             ambientLight = new THREE.AmbientLight(0x404060, state.lighting.ambientIntensity);
             scene.add(ambientLight);
 
@@ -744,7 +663,6 @@
             rimLight.castShadow = false;
             scene.add(rimLight);
 
-            // 바닥
             const grid = new THREE.GridHelper(FLOOR_SIZE, 100, 0x444466, 0x333355);
             grid.position.y = -0.01;
             scene.add(grid);
@@ -758,7 +676,7 @@
 
             updateLighting();
             generateDefaultModel();
-            generateBuildingModel();
+            generateBuildingModel(); // 고정 변환 적용됨
             animate();
         }
 
@@ -791,7 +709,7 @@
 
         function setIsoView() {
             const azimuth = 45 * Math.PI / 180;
-            const elevation = Math.atan(1 / Math.sqrt(2)); // 약 35.264°
+            const elevation = Math.atan(1 / Math.sqrt(2));
             const distance = 40;
             const x = Math.cos(elevation) * Math.sin(azimuth) * distance;
             const y = Math.sin(elevation) * distance;
@@ -890,6 +808,19 @@
             applySectionPlanes();
         }
 
+        // ===== [FIXED] 빌딩 모델에 고정 변환 적용 =====
+        function applyFixedBuildingTransform() {
+            if (!buildingModelGroup) return;
+            const t = BUILDING_FIXED_TRANSFORM;
+            buildingModelGroup.scale.set(t.scale, t.scale, t.scale);
+            buildingModelGroup.position.set(t.posX, t.posY, t.posZ);
+            buildingModelGroup.rotation.set(
+                THREE.MathUtils.degToRad(t.rotX),
+                THREE.MathUtils.degToRad(t.rotY),
+                THREE.MathUtils.degToRad(t.rotZ)
+            );
+        }
+
         function generateBuildingModel() {
             if (buildingModelGroup) { scene.remove(buildingModelGroup); disposeGroup(buildingModelGroup); }
             buildingModelGroup = new THREE.Group();
@@ -906,8 +837,7 @@
             buildingModelGroup.add(edges);
             buildingModelGroup.visible = state.buildingVisible;
             scene.add(buildingModelGroup);
-            // ===== [ADDED] 생성 후 building 변환 적용 =====
-            applyBuildingTransformToModel();
+            applyFixedBuildingTransform(); // 항상 고정 변환 적용
             applySectionPlanes();
         }
 
@@ -973,6 +903,7 @@
             }
         }
 
+        // ===== [GLOBAL] 빌딩 파일 로드 (항상 고정 변환) =====
         function loadBuildingModelFile(file) {
             const fileName = file.name.toLowerCase();
             const extension = fileName.split('.').pop();
@@ -991,12 +922,11 @@
                 buildingModelGroup.position.sub(center.multiplyScalar(scaleFactor));
                 buildingModelGroup.position.y += (size.y * scaleFactor) / 2;
                 scene.add(buildingModelGroup);
-                state.buildingFile = file;
-                state.buildingFileName = file.name;
+                state.globalBuildingFile = file;
+                state.globalBuildingFileName = file.name;
                 buildingFileName.textContent = file.name;
                 buildingModelGroup.visible = state.buildingVisible;
-                // ===== [ADDED] 로드 후 building 변환 적용 =====
-                applyBuildingTransformToModel();
+                applyFixedBuildingTransform(); // 고정 변환 적용
                 applySectionPlanes();
             };
             if (extension === 'stl') {
@@ -1136,13 +1066,10 @@
                     paramStlScale.disabled = true; paramStlPosX.disabled = true; paramStlPosY.disabled = true; paramStlPosZ.disabled = true;
                     generateDefaultModel();
                 }
-                if (cfg && cfg.buildingFile) {
-                    loadBuildingModelFile(cfg.buildingFile);
-                } else {
-                    generateBuildingModel();
+                // 빌딩은 Global이므로 다시 로드하거나 건드리지 않음. 표시 상태만 동기화.
+                if (buildingModelGroup) {
+                    buildingModelGroup.visible = state.buildingVisible;
                 }
-                // ===== [ADDED] 옵션 변경 시 building 변환 초기화 =====
-                resetBuildingTransformUI();
                 loadingOverlay.classList.remove('active');
                 isUpdating = false;
                 renderConfigList();
@@ -1212,17 +1139,16 @@
             stlFileInput.value = '';
         });
 
+        // ===== [GLOBAL] 빌딩 파일 업로드 =====
         buildingFileInput.addEventListener('change', (e) => {
             const file = e.target.files[0];
             if (file) {
                 loadBuildingModelFile(file);
-                const key = getCurrentOptionKey();
-                const cfg = configurations.find(c => c.key === key);
-                if (cfg) {
-                    cfg.buildingFile = file;
-                    cfg.buildingFileName = file.name;
-                }
-                renderConfigList();
+                // Global 상태로 저장
+                state.globalBuildingFile = file;
+                state.globalBuildingFileName = file.name;
+                buildingFileName.textContent = file.name;
+                renderConfigList(); // UI 업데이트 (빌딩 표시는 config에 없으므로 그냥 갱신)
             }
             buildingFileInput.value = '';
         });
@@ -1240,38 +1166,6 @@
             });
             renderConfigList();
             alert('모든 configuration에 현재 변환이 적용되었습니다.');
-        });
-
-        // ===== [ADDED] building 변환 이벤트 =====
-        function onBuildingTransformChange() {
-            const scale = parseFloat(paramBuildingScale.value);
-            const posX = parseFloat(paramBuildingPosX.value);
-            const posY = parseFloat(paramBuildingPosY.value);
-            const posZ = parseFloat(paramBuildingPosZ.value);
-            const rotX = parseFloat(paramBuildingRotX.value);
-            const rotY = parseFloat(paramBuildingRotY.value);
-            const rotZ = parseFloat(paramBuildingRotZ.value);
-            if (!isNaN(scale) && scale > 0) state.buildingTransform.scale = scale;
-            if (!isNaN(posX)) state.buildingTransform.posX = posX;
-            if (!isNaN(posY)) state.buildingTransform.posY = posY;
-            if (!isNaN(posZ)) state.buildingTransform.posZ = posZ;
-            if (!isNaN(rotX)) state.buildingTransform.rotX = rotX;
-            if (!isNaN(rotY)) state.buildingTransform.rotY = rotY;
-            if (!isNaN(rotZ)) state.buildingTransform.rotZ = rotZ;
-            applyBuildingTransformToModel();
-        }
-
-        paramBuildingScale.addEventListener('input', onBuildingTransformChange);
-        paramBuildingPosX.addEventListener('input', onBuildingTransformChange);
-        paramBuildingPosY.addEventListener('input', onBuildingTransformChange);
-        paramBuildingPosZ.addEventListener('input', onBuildingTransformChange);
-        paramBuildingRotX.addEventListener('input', onBuildingTransformChange);
-        paramBuildingRotY.addEventListener('input', onBuildingTransformChange);
-        paramBuildingRotZ.addEventListener('input', onBuildingTransformChange);
-
-        applyBuildingTransformBtn.addEventListener('click', () => {
-            onBuildingTransformChange();
-            alert('빌딩 변환이 적용되었습니다.');
         });
 
         // 뷰 토글
@@ -1348,7 +1242,7 @@
             const arrow = header.querySelector('.arrow');
             if (children) { children.classList.toggle('open'); arrow.classList.toggle('expanded'); }
         }));
-        ['shape','building','buildingtransform','engrule','lighting','stltransform','sectionplane'].forEach((id, i) => {
+        ['shape','building','engrule','lighting','stltransform','sectionplane'].forEach((id, i) => {
             const el = document.getElementById('group-' + id);
             if (el) el.classList.add('open');
             const headers = document.querySelectorAll('.tree-group-header');
@@ -1361,9 +1255,7 @@
         initThree();
         updateViewerInfo();
         updateEngineeringRule();
-        // building 변환 초기값 적용
-        resetBuildingTransformUI();
-        console.log('모듈러 설계 DT 플랫폼 (가안) - building 변환 기능 추가 완료');
+        console.log('모듈러 설계 DT 플랫폼 (가안) - 빌딩 글로벌 및 변환 고정 리팩토링 완료');
     </script>
 </body>
 </html>
