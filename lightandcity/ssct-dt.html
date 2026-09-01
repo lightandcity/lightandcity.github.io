@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>모듈러 설계 DT 플랫폼 (가안) - 삼성물산</title>
+    <title>모듈러 설계 DT 플랫폼 (가안) - 삼성물산 (제작: 주식회사 빛과도시)</title>
     <style>
         :root {
             --samsung-blue: #1428A0;
@@ -18,672 +18,111 @@
             --shadow-lg: 0 8px 30px rgba(0,0,0,0.15);
             --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'SamsungOne', 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: #e8ebf0;
-            color: var(--samsung-text);
-            height: 100vh;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        .wrap {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            background: var(--white);
-            height: 64px;
-            padding: 0 32px;
-            border-bottom: 1px solid var(--samsung-border);
-            box-shadow: var(--shadow-sm);
-            position: relative;
-            z-index: 100;
-            flex-shrink: 0;
-        }
-
-        #all-menu {
-            display: flex;
-            align-items: center;
-        }
-
-        #all-menu .menu {
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            width: 40px;
-            height: 40px;
-            cursor: pointer;
-            border-radius: 8px;
-            transition: var(--transition);
-            text-decoration: none;
-            position: relative;
-        }
-
-        #all-menu .menu:hover {
-            background: var(--samsung-gray);
-        }
-
-        #all-menu .menu::before,
-        #all-menu .menu::after {
-            content: '';
-            display: block;
-            width: 22px;
-            height: 2px;
-            background: var(--samsung-text);
-            margin: 3px 0;
-            border-radius: 1px;
-            transition: var(--transition);
-        }
-
-        #all-menu .menu::after {
-            width: 16px;
-            margin-left: -6px;
-        }
-
-        .logo-area {
-            position: absolute;
-            left: 50%;
-            transform: translateX(-50%);
-            display: flex;
-            align-items: center;
-            gap: 16px;
-        }
-
-        .logo a {
-            display: block;
-            width: 160px;
-            height: 36px;
-            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 36"><text x="5" y="25" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="%231428A0">SAMSUNG C&amp;T</text></svg>') no-repeat center;
-            background-size: contain;
-            text-decoration: none;
-        }
-
-        .page-title {
-            font-size: 18px;
-            font-weight: 700;
-            color: var(--samsung-blue);
-            letter-spacing: -0.3px;
-            white-space: nowrap;
-            border-left: 2px solid var(--samsung-border);
-            padding-left: 16px;
-            user-select: none;
-        }
-
-        .util {
-            display: flex;
-            align-items: center;
-            gap: 24px;
-        }
-
-        .util a {
-            text-decoration: none;
-            color: var(--samsung-text);
-            font-size: 14px;
-            font-weight: 500;
-            transition: var(--transition);
-            padding: 8px 4px;
-            position: relative;
-            letter-spacing: 0.3px;
-        }
-
-        .util a:hover {
-            color: var(--samsung-accent);
-        }
-
-        .util a.contactus::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 0;
-            height: 2px;
-            background: var(--samsung-accent);
-            transition: var(--transition);
-        }
-
-        .util a.contactus:hover::after {
-            width: 100%;
-        }
-
-        .util a.newsroom {
-            color: #555;
-        }
-
-        .util a.newsroom:hover {
-            color: var(--samsung-accent);
-        }
-
-        .main-container {
-            display: flex;
-            flex: 1;
-            overflow: hidden;
-            gap: 0;
-            position: relative;
-        }
-
-        .sidebar {
-            width: 360px;
-            min-width: 360px;
-            background: var(--white);
-            border-right: 1px solid var(--samsung-border);
-            display: flex;
-            flex-direction: column;
-            box-shadow: 2px 0 12px rgba(0,0,0,0.05);
-            z-index: 10;
-            transition: var(--transition);
-            overflow-y: auto;
-        }
-
-        .sidebar-header {
-            padding: 20px 20px 16px;
-            border-bottom: 1px solid var(--samsung-border);
-            background: #fafbfc;
-            flex-shrink: 0;
-        }
-
-        .sidebar-header h2 {
-            font-size: 18px;
-            font-weight: 700;
-            color: var(--samsung-blue);
-            letter-spacing: -0.3px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .sidebar-header h2::before {
-            content: '';
-            width: 4px;
-            height: 20px;
-            background: var(--samsung-accent);
-            border-radius: 2px;
-            display: inline-block;
-        }
-
-        .sidebar-header .subtitle {
-            font-size: 12px;
-            color: #777;
-            margin-top: 6px;
-            padding-left: 12px;
-            letter-spacing: 0.2px;
-        }
-
-        .tree-container {
-            padding: 16px 12px;
-            flex: 1;
-            overflow-y: auto;
-        }
-
-        .tree-group {
-            margin-bottom: 8px;
-        }
-
-        .tree-group-header {
-            display: flex;
-            align-items: center;
-            padding: 12px 16px;
-            cursor: pointer;
-            border-radius: 8px;
-            transition: var(--transition);
-            user-select: none;
-            font-weight: 600;
-            font-size: 14px;
-            color: #333;
-            position: relative;
-            background: #f8f9fb;
-            border: 1px solid #e8eaed;
-        }
-
-        .tree-group-header:hover {
-            background: #eef1f5;
-        }
-
-        .tree-group-header .arrow {
-            margin-right: 10px;
-            transition: transform 0.25s ease;
-            font-size: 12px;
-            color: #666;
-            display: inline-block;
-        }
-
-        .tree-group-header .arrow.expanded {
-            transform: rotate(90deg);
-        }
-
-        .tree-group-header .icon {
-            margin-right: 8px;
-            font-size: 16px;
-        }
-
-        .tree-children {
-            padding-left: 20px;
-            max-height: 0;
-            overflow: hidden;
-            transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        .tree-children.open {
-            max-height: 1000px;
-        }
-
-        .param-item {
-            padding: 12px 16px;
-            border-bottom: 1px solid #f0f0f0;
-        }
-
-        .param-item:last-child {
-            border-bottom: none;
-        }
-
-        .param-label {
-            display: block;
-            font-size: 13px;
-            font-weight: 600;
-            color: #444;
-            margin-bottom: 8px;
-            letter-spacing: 0.2px;
-        }
-
-        .param-label .unit {
-            font-weight: 400;
-            color: #888;
-            font-size: 11px;
-            margin-left: 4px;
-        }
-
-        .param-control {
-            width: 100%;
-            padding: 10px 12px;
-            border: 1.5px solid #d0d5dd;
-            border-radius: 8px;
-            font-size: 14px;
-            font-weight: 500;
-            color: #333;
-            background: var(--white);
-            transition: var(--transition);
-            appearance: none;
-            -webkit-appearance: none;
-            cursor: pointer;
-            outline: none;
-            font-family: inherit;
-        }
-
-        .param-control:hover {
-            border-color: var(--samsung-accent);
-        }
-
-        .param-control:focus {
-            border-color: var(--samsung-accent);
-            box-shadow: 0 0 0 3px rgba(0,87,255,0.1);
-        }
-
-        select.param-control {
-            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
-            background-repeat: no-repeat;
-            background-position: right 12px center;
-            background-size: 16px;
-            padding-right: 36px;
-        }
-
-        input[type="number"].param-control {
-            -moz-appearance: textfield;
-        }
-
-        input[type="number"].param-control::-webkit-outer-spin-button,
-        input[type="number"].param-control::-webkit-inner-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
-        }
-
-        .boolean-toggle {
-            display: flex;
-            gap: 8px;
-            background: #f1f3f5;
-            border-radius: 8px;
-            padding: 4px;
-            position: relative;
-        }
-
-        .boolean-toggle .toggle-btn {
-            flex: 1;
-            text-align: center;
-            padding: 8px 0;
-            border-radius: 6px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: var(--transition);
-            color: #666;
-            border: none;
-            background: transparent;
-            font-family: inherit;
-        }
-
-        .boolean-toggle .toggle-btn.active {
-            background: var(--white);
-            color: var(--samsung-accent);
-            box-shadow: 0 1px 4px rgba(0,0,0,0.1);
-        }
-
-        .boolean-toggle .toggle-btn:hover:not(.active) {
-            color: #333;
-        }
-
-        .selection-summary {
-            margin-top: 16px;
-            padding: 16px;
-            background: linear-gradient(135deg, #f0f4ff, #e8edf8);
-            border-radius: 12px;
-            border: 1px solid #d0d8f0;
-        }
-
-        .selection-summary h3 {
-            font-size: 12px;
-            font-weight: 700;
-            color: var(--samsung-blue);
-            margin-bottom: 10px;
-            letter-spacing: 0.5px;
-            text-transform: uppercase;
-        }
-
-        .summary-row {
-            display: flex;
-            justify-content: space-between;
-            font-size: 13px;
-            padding: 4px 0;
-            color: #444;
-        }
-
-        .summary-row .value {
-            font-weight: 600;
-            color: #1a1a2e;
-        }
-
-        .viewer-area {
-            flex: 1;
-            position: relative;
-            background: #1e1e2e;
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        #three-canvas {
-            width: 100%;
-            height: 100%;
-            display: block;
-            cursor: grab;
-        }
-
-        #three-canvas:active {
-            cursor: grabbing;
-        }
-
-        .viewer-info {
-            position: absolute;
-            top: 16px;
-            left: 16px;
-            background: rgba(0,0,0,0.7);
-            backdrop-filter: blur(10px);
-            color: white;
-            padding: 10px 16px;
-            border-radius: 8px;
-            font-size: 12px;
-            letter-spacing: 0.3px;
-            pointer-events: none;
-            z-index: 5;
-            border: 1px solid rgba(255,255,255,0.1);
-        }
-
-        .viewer-info strong {
-            color: #7eb8ff;
-            font-weight: 600;
-        }
-
-        .loading-overlay {
-            position: absolute;
-            inset: 0;
-            background: rgba(20,40,160,0.85);
-            backdrop-filter: blur(6px);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            z-index: 20;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.3s ease;
-        }
-
-        .loading-overlay.active {
-            opacity: 1;
-            pointer-events: all;
-        }
-
-        .spinner {
-            width: 48px;
-            height: 48px;
-            border: 4px solid rgba(255,255,255,0.25);
-            border-top-color: #ffffff;
-            border-radius: 50%;
-            animation: spin 0.9s linear infinite;
-            margin-bottom: 20px;
-        }
-
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-
-        .loading-text {
-            color: white;
-            font-size: 16px;
-            font-weight: 600;
-            letter-spacing: 0.5px;
-            text-shadow: 0 2px 8px rgba(0,0,0,0.3);
-        }
-
-        .loading-subtext {
-            color: rgba(255,255,255,0.7);
-            font-size: 13px;
-            margin-top: 8px;
-            letter-spacing: 0.3px;
-        }
-
-        .controls-area {
-            position: absolute;
-            bottom: 24px;
-            right: 24px;
-            z-index: 10;
-            display: flex;
-            flex-direction: column;
-            align-items: flex-end;
-            gap: 8px;
-        }
-
-        .rotation-controls {
-            display: flex;
-            gap: 6px;
-            background: rgba(0,0,0,0.6);
-            backdrop-filter: blur(8px);
-            padding: 8px 12px;
-            border-radius: 20px;
-            border: 1px solid rgba(255,255,255,0.2);
-        }
-
-        .rot-btn {
-            background: transparent;
-            color: white;
-            border: 1px solid rgba(255,255,255,0.3);
-            padding: 6px 12px;
-            border-radius: 15px;
-            font-size: 12px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: var(--transition);
-            font-family: inherit;
-            letter-spacing: 0.5px;
-        }
-
-        .rot-btn:hover {
-            background: rgba(255,255,255,0.2);
-            border-color: rgba(255,255,255,0.6);
-        }
-
-        .rot-btn:active {
-            transform: scale(0.95);
-        }
-
-        .upload-btn {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            background: var(--white);
-            color: var(--samsung-blue);
-            border: 1.5px solid var(--samsung-blue);
-            padding: 12px 20px;
-            border-radius: 25px;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: var(--transition);
-            box-shadow: var(--shadow-md);
-            font-family: inherit;
-            letter-spacing: 0.3px;
-        }
-
-        .upload-btn:hover {
-            background: var(--samsung-blue);
-            color: var(--white);
-            box-shadow: var(--shadow-lg);
-            transform: translateY(-2px);
-        }
-
-        .upload-btn:active {
-            transform: translateY(0);
-            box-shadow: var(--shadow-sm);
-        }
-
-        .upload-btn .upload-icon {
-            font-size: 18px;
-        }
-
-        .upload-btn input[type="file"] {
-            display: none;
-        }
-
-        .file-name {
-            position: absolute;
-            bottom: 80px;
-            right: 24px;
-            background: rgba(255,255,255,0.9);
-            backdrop-filter: blur(8px);
-            padding: 8px 14px;
-            border-radius: 6px;
-            font-size: 12px;
-            color: #333;
-            z-index: 10;
-            box-shadow: var(--shadow-sm);
-            display: none;
-            max-width: 260px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        @media (max-width: 1200px) {
-            .page-title {
-                font-size: 15px;
-                padding-left: 10px;
-            }
-            .logo a {
-                width: 130px;
-            }
-            .logo-area {
-                gap: 10px;
-            }
-        }
-
-        @media (max-width: 900px) {
-            .sidebar {
-                width: 260px;
-                min-width: 260px;
-            }
-            .logo a {
-                width: 120px;
-            }
-            .page-title {
-                font-size: 13px;
-            }
-            .util a {
-                font-size: 12px;
-            }
-            .util a.newsroom {
-                display: none;
-            }
-        }
-
-        @media (max-width: 650px) {
-            .sidebar {
-                position: absolute;
-                left: -320px;
-                height: 100%;
-                z-index: 50;
-                transition: left 0.3s ease;
-            }
-            .sidebar.open {
-                left: 0;
-            }
-            .util a.contactus {
-                display: none;
-            }
-            .wrap {
-                padding: 0 16px;
-            }
-            .page-title {
-                display: none;
-            }
-        }
-
-        .sidebar::-webkit-scrollbar,
-        .tree-container::-webkit-scrollbar {
-            width: 5px;
-        }
-        .sidebar::-webkit-scrollbar-track,
-        .tree-container::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        .sidebar::-webkit-scrollbar-thumb,
-        .tree-container::-webkit-scrollbar-thumb {
-            background: #ccc;
-            border-radius: 10px;
-        }
-        .sidebar::-webkit-scrollbar-thumb:hover,
-        .tree-container::-webkit-scrollbar-thumb:hover {
-            background: #aaa;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'SamsungOne', 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #e8ebf0; color: var(--samsung-text); height: 100vh; overflow: hidden; display: flex; flex-direction: column; -webkit-font-smoothing: antialiased; }
+        .wrap { display: flex; align-items: center; justify-content: space-between; background: var(--white); height: 64px; padding: 0 32px; border-bottom: 1px solid var(--samsung-border); box-shadow: var(--shadow-sm); position: relative; z-index: 100; flex-shrink: 0; }
+        #all-menu { display: flex; align-items: center; }
+        #all-menu .menu { display: flex; flex-direction: column; justify-content: center; align-items: center; width: 40px; height: 40px; cursor: pointer; border-radius: 8px; transition: var(--transition); text-decoration: none; position: relative; }
+        #all-menu .menu:hover { background: var(--samsung-gray); }
+        #all-menu .menu::before, #all-menu .menu::after { content: ''; display: block; width: 22px; height: 2px; background: var(--samsung-text); margin: 3px 0; border-radius: 1px; transition: var(--transition); }
+        #all-menu .menu::after { width: 16px; margin-left: -6px; }
+        .logo-area { position: absolute; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; }
+        .logo a { display: block; width: 160px; height: 36px; background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 36"><text x="5" y="25" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="%231428A0">SAMSUNG C&amp;T</text></svg>') no-repeat center; background-size: contain; text-decoration: none; }
+        .page-title { font-size: 18px; font-weight: 700; color: var(--samsung-blue); letter-spacing: -0.3px; white-space: nowrap; border-left: 2px solid var(--samsung-border); padding-left: 16px; user-select: none; }
+        .util { display: flex; align-items: center; gap: 24px; }
+        .util a { text-decoration: none; color: var(--samsung-text); font-size: 14px; font-weight: 500; transition: var(--transition); padding: 8px 4px; position: relative; letter-spacing: 0.3px; }
+        .util a:hover { color: var(--samsung-accent); }
+        .util a.contactus::after { content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 2px; background: var(--samsung-accent); transition: var(--transition); }
+        .util a.contactus:hover::after { width: 100%; }
+        .util a.newsroom { color: #555; }
+        .util a.newsroom:hover { color: var(--samsung-accent); }
+        .main-container { display: flex; flex: 1; overflow: hidden; gap: 0; position: relative; }
+        .sidebar { width: 440px; min-width: 440px; background: var(--white); border-right: 1px solid var(--samsung-border); display: flex; flex-direction: column; box-shadow: 2px 0 12px rgba(0,0,0,0.05); z-index: 10; transition: var(--transition); overflow-y: auto; }
+        .sidebar-header { padding: 20px 20px 16px; border-bottom: 1px solid var(--samsung-border); background: #fafbfc; flex-shrink: 0; }
+        .sidebar-header h2 { font-size: 18px; font-weight: 700; color: var(--samsung-blue); letter-spacing: -0.3px; display: flex; align-items: center; gap: 8px; }
+        .sidebar-header h2::before { content: ''; width: 4px; height: 20px; background: var(--samsung-accent); border-radius: 2px; display: inline-block; }
+        .sidebar-header .subtitle { font-size: 12px; color: #777; margin-top: 6px; padding-left: 12px; }
+        .tree-container { padding: 16px 12px; flex: 1; overflow-y: auto; }
+        .tree-group { margin-bottom: 8px; }
+        .tree-group-header { display: flex; align-items: center; padding: 12px 16px; cursor: pointer; border-radius: 8px; transition: var(--transition); user-select: none; font-weight: 600; font-size: 14px; color: #333; position: relative; background: #f8f9fb; border: 1px solid #e8eaed; }
+        .tree-group-header:hover { background: #eef1f5; }
+        .tree-group-header .arrow { margin-right: 10px; transition: transform 0.25s ease; font-size: 12px; color: #666; display: inline-block; }
+        .tree-group-header .arrow.expanded { transform: rotate(90deg); }
+        .tree-group-header .icon { margin-right: 8px; font-size: 16px; }
+        .tree-children { padding-left: 20px; max-height: 0; overflow: hidden; transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1); }
+        .tree-children.open { max-height: 3500px; }
+        .param-item { padding: 12px 16px; border-bottom: 1px solid #f0f0f0; }
+        .param-item:last-child { border-bottom: none; }
+        .param-label { display: block; font-size: 13px; font-weight: 600; color: #444; margin-bottom: 8px; letter-spacing: 0.2px; }
+        .param-label .unit { font-weight: 400; color: #888; font-size: 11px; margin-left: 4px; }
+        .param-control { width: 100%; padding: 10px 12px; border: 1.5px solid #d0d5dd; border-radius: 8px; font-size: 14px; font-weight: 500; color: #333; background: var(--white); transition: var(--transition); appearance: none; -webkit-appearance: none; cursor: pointer; outline: none; font-family: inherit; }
+        .param-control:hover { border-color: var(--samsung-accent); }
+        .param-control:focus { border-color: var(--samsung-accent); box-shadow: 0 0 0 3px rgba(0,87,255,0.1); }
+        select.param-control { background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e"); background-repeat: no-repeat; background-position: right 12px center; background-size: 16px; padding-right: 36px; }
+        input[type="number"].param-control { -moz-appearance: textfield; }
+        input[type="number"].param-control::-webkit-outer-spin-button, input[type="number"].param-control::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        .boolean-toggle { display: flex; gap: 8px; background: #f1f3f5; border-radius: 8px; padding: 4px; }
+        .boolean-toggle .toggle-btn { flex: 1; text-align: center; padding: 8px 0; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; transition: var(--transition); color: #666; border: none; background: transparent; font-family: inherit; }
+        .boolean-toggle .toggle-btn.active { background: var(--white); color: var(--samsung-accent); box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+        .boolean-toggle .toggle-btn:hover:not(.active) { color: #333; }
+        .selection-summary { margin-top: 16px; padding: 16px; background: linear-gradient(135deg, #f0f4ff, #e8edf8); border-radius: 12px; border: 1px solid #d0d8f0; }
+        .selection-summary h3 { font-size: 12px; font-weight: 700; color: var(--samsung-blue); margin-bottom: 10px; letter-spacing: 0.5px; text-transform: uppercase; }
+        .summary-row { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; color: #444; }
+        .summary-row .value { font-weight: 600; color: #1a1a2e; }
+        .config-list { margin-top: 12px; border: 1px solid var(--samsung-border); border-radius: 8px; overflow: hidden; }
+        .config-item { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; font-size: 12px; cursor: pointer; border-bottom: 1px solid #f0f0f0; transition: var(--transition); background: var(--white); }
+        .config-item:hover { background: #f0f4ff; }
+        .config-item.active { background: #e8edf8; font-weight: 600; }
+        .config-item:last-child { border-bottom: none; }
+        .config-item .config-label { flex: 1; }
+        .config-item .file-status { font-size: 10px; color: #888; }
+        .config-item .file-status.saved { color: var(--samsung-accent); font-weight: 600; }
+        .config-item .save-btn { background: none; border: 1px solid #ccc; border-radius: 4px; padding: 2px 8px; font-size: 10px; cursor: pointer; margin-left: 8px; color: #555; }
+        .config-item .save-btn:hover { background: var(--samsung-blue); color: white; border-color: var(--samsung-blue); }
+        .viewer-area { flex: 1; position: relative; background: #1e1e2e; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+        #three-canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+        #three-canvas:active { cursor: grabbing; }
+        .viewer-info { position: absolute; top: 16px; left: 16px; background: rgba(0,0,0,0.7); backdrop-filter: blur(10px); color: white; padding: 10px 16px; border-radius: 8px; font-size: 12px; letter-spacing: 0.3px; pointer-events: none; z-index: 5; border: 1px solid rgba(255,255,255,0.1); }
+        .viewer-info strong { color: #7eb8ff; font-weight: 600; }
+        .loading-overlay { position: absolute; inset: 0; background: rgba(20,40,160,0.85); backdrop-filter: blur(6px); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 20; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+        .loading-overlay.active { opacity: 1; pointer-events: all; }
+        .spinner { width: 48px; height: 48px; border: 4px solid rgba(255,255,255,0.25); border-top-color: #ffffff; border-radius: 50%; animation: spin 0.9s linear infinite; margin-bottom: 20px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loading-text { color: white; font-size: 16px; font-weight: 600; letter-spacing: 0.5px; }
+        .loading-subtext { color: rgba(255,255,255,0.7); font-size: 13px; margin-top: 8px; }
+        .controls-area { position: absolute; bottom: 24px; right: 24px; z-index: 10; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+        .rotation-controls { display: flex; gap: 6px; background: rgba(0,0,0,0.6); backdrop-filter: blur(8px); padding: 8px 12px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.2); }
+        .rot-btn { background: transparent; color: white; border: 1px solid rgba(255,255,255,0.3); padding: 6px 12px; border-radius: 15px; font-size: 12px; font-weight: 600; cursor: pointer; transition: var(--transition); font-family: inherit; letter-spacing: 0.5px; }
+        .rot-btn:hover { background: rgba(255,255,255,0.2); border-color: rgba(255,255,255,0.6); }
+        .rot-btn:active { transform: scale(0.95); }
+        .upload-btn { display: flex; align-items: center; gap: 8px; background: var(--white); color: var(--samsung-blue); border: 1.5px solid var(--samsung-blue); padding: 12px 20px; border-radius: 25px; font-size: 14px; font-weight: 600; cursor: pointer; transition: var(--transition); box-shadow: var(--shadow-md); font-family: inherit; letter-spacing: 0.3px; }
+        .upload-btn:hover { background: var(--samsung-blue); color: var(--white); box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+        .upload-btn:active { transform: translateY(0); box-shadow: var(--shadow-sm); }
+        .upload-btn input[type="file"] { display: none; }
+        .file-name { position: absolute; bottom: 80px; right: 24px; background: rgba(255,255,255,0.9); backdrop-filter: blur(8px); padding: 8px 14px; border-radius: 6px; font-size: 12px; color: #333; z-index: 10; box-shadow: var(--shadow-sm); display: none; max-width: 260px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .opacity-control { position: absolute; bottom: 24px; left: 24px; z-index: 10; background: rgba(0,0,0,0.6); backdrop-filter: blur(8px); padding: 12px 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.2); display: flex; align-items: center; gap: 10px; }
+        .opacity-control label { color: white; font-size: 12px; font-weight: 600; }
+        .opacity-control input[type="range"] { width: 100px; cursor: pointer; }
+        .global-apply-btn { background: var(--samsung-blue); color: white; border: none; padding: 8px 16px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; margin-top: 8px; width: 100%; transition: var(--transition); }
+        .global-apply-btn:hover { background: #0f1e7a; }
+        .view-toggle { position: absolute; top: 60px; left: 16px; z-index: 15; display: flex; gap: 6px; background: rgba(0,0,0,0.6); backdrop-filter: blur(8px); padding: 6px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.2); }
+        .view-toggle button { background: transparent; color: #ccc; border: 1px solid transparent; padding: 6px 12px; border-radius: 15px; font-size: 12px; font-weight: 600; cursor: pointer; transition: var(--transition); font-family: inherit; }
+        .view-toggle button.active { background: var(--white); color: var(--samsung-blue); }
+        .view-toggle button:hover:not(.active) { color: white; border-color: rgba(255,255,255,0.3); }
+        @media (max-width: 1200px) { .page-title { font-size: 15px; padding-left: 10px; } .logo a { width: 130px; } .logo-area { gap: 10px; } .sidebar { width: 350px; min-width: 350px; } }
+        @media (max-width: 900px) { .sidebar { width: 260px; min-width: 260px; } .logo a { width: 120px; } .page-title { font-size: 13px; } .util a { font-size: 12px; } .util a.newsroom { display: none; } }
+        @media (max-width: 650px) { .sidebar { position: absolute; left: -440px; height: 100%; z-index: 50; transition: left 0.3s ease; } .sidebar.open { left: 0; } .util a.contactus { display: none; } .wrap { padding: 0 16px; } .page-title { display: none; } }
+        .sidebar::-webkit-scrollbar, .tree-container::-webkit-scrollbar { width: 5px; }
+        .sidebar::-webkit-scrollbar-track, .tree-container::-webkit-scrollbar-track { background: transparent; }
+        .sidebar::-webkit-scrollbar-thumb, .tree-container::-webkit-scrollbar-thumb { background: #ccc; border-radius: 10px; }
+        .sidebar::-webkit-scrollbar-thumb:hover, .tree-container::-webkit-scrollbar-thumb:hover { background: #aaa; }
     </style>
 </head>
 <body>
-
     <div class="wrap">
-        <div id="all-menu" class="white">
-            <a href="javascript:;" class="menu" id="menuToggle" title="메뉴"></a>
-        </div>
+        <div id="all-menu" class="white"><a href="javascript:;" class="menu" id="menuToggle" title="메뉴"></a></div>
         <div class="logo-area">
-            <div class="logo">
-                <a href="/ko" class="" title="삼성물산"></a>
-            </div>
+            <div class="logo"><a href="/ko" class="" title="삼성물산"></a></div>
             <span class="page-title">모듈러 설계 DT 플랫폼 (가안)</span>
         </div>
         <div class="util">
@@ -693,26 +132,21 @@
     </div>
 
     <div class="main-container">
-        <!-- 좌측 사이드바 -->
         <div class="sidebar" id="sidebar">
             <div class="sidebar-header">
                 <h2>설계 파라미터</h2>
                 <div class="subtitle">Parametric Design DT Platform</div>
             </div>
             <div class="tree-container">
-                <!-- 전체형상 관련 -->
                 <div class="tree-group">
                     <div class="tree-group-header" data-group="shape">
-                        <span class="arrow">▶</span>
-                        <span class="icon"></span>
-                        전체형상 관련
+                        <span class="arrow">▶</span><span class="icon"></span> 전체형상 관련
                     </div>
                     <div class="tree-children" id="group-shape">
                         <div class="param-item">
                             <label class="param-label">모듈 너비 <span class="unit">(Module Width)</span></label>
                             <select class="param-control" id="paramWidth">
                                 <option value="4310" selected>4,310 mm (기본)</option>
-                                <option value="5000">5,000 mm</option>
                                 <option value="6000">6,000 mm</option>
                             </select>
                         </div>
@@ -720,7 +154,6 @@
                             <label class="param-label">모듈 길이 <span class="unit">(Module Length)</span></label>
                             <select class="param-control" id="paramLength">
                                 <option value="7450" selected>7,450 mm (기본)</option>
-                                <option value="8950">8,950 mm</option>
                                 <option value="10000">10,000 mm</option>
                             </select>
                         </div>
@@ -733,13 +166,9 @@
                         </div>
                     </div>
                 </div>
-
-                <!-- 전체 빌딩 모델 -->
                 <div class="tree-group">
                     <div class="tree-group-header" data-group="building">
-                        <span class="arrow">▶</span>
-                        <span class="icon"></span>
-                        전체 빌딩 모델
+                        <span class="arrow">▶</span><span class="icon"></span> 전체 빌딩 모델
                     </div>
                     <div class="tree-children" id="group-building">
                         <div class="param-item">
@@ -749,75 +178,208 @@
                                 <button class="toggle-btn" data-value="yes">Yes</button>
                             </div>
                         </div>
+                        <div class="param-item">
+                            <label class="param-label">빌딩 모델 파일</label>
+                            <label class="upload-btn" for="buildingFileInput" style="margin-top:4px;">
+                                building geometry
+                            </label>
+                            <input type="file" id="buildingFileInput" accept=".stl,.STL,.gltf,.glb" />
+                            <div class="file-status" id="buildingFileName" style="font-size:11px;color:#888;margin-top:4px;">미저장</div>
+                        </div>
                     </div>
                 </div>
-
-                <!-- 모델 변환 설정 -->
+                <!-- ========== [ADDED] 빌딩 변환 설정 트리 그룹 ========== -->
+                <div class="tree-group">
+                    <div class="tree-group-header" data-group="buildingtransform">
+                        <span class="arrow">▶</span><span class="icon"></span> 빌딩 변환 설정
+                    </div>
+                    <div class="tree-children" id="group-buildingtransform">
+                        <div class="param-item">
+                            <label class="param-label">배율 <span class="unit">(Scale)</span></label>
+                            <input type="number" class="param-control" id="paramBuildingScale" value="1" min="0.01" max="10" step="0.01">
+                        </div>
+                        <div class="param-item">
+                            <label class="param-label">X 위치 <span class="unit">(m)</span></label>
+                            <input type="number" class="param-control" id="paramBuildingPosX" value="0" min="-50" max="50" step="0.1">
+                        </div>
+                        <div class="param-item">
+                            <label class="param-label">Y 위치 <span class="unit">(m)</span></label>
+                            <input type="number" class="param-control" id="paramBuildingPosY" value="0" min="-50" max="50" step="0.1">
+                        </div>
+                        <div class="param-item">
+                            <label class="param-label">Z 위치 <span class="unit">(m)</span></label>
+                            <input type="number" class="param-control" id="paramBuildingPosZ" value="0" min="-50" max="50" step="0.1">
+                        </div>
+                        <div class="param-item">
+                            <label class="param-label">회전 X <span class="unit">(deg)</span></label>
+                            <input type="number" class="param-control" id="paramBuildingRotX" value="0" min="-360" max="360" step="1">
+                        </div>
+                        <div class="param-item">
+                            <label class="param-label">회전 Y <span class="unit">(deg)</span></label>
+                            <input type="number" class="param-control" id="paramBuildingRotY" value="0" min="-360" max="360" step="1">
+                        </div>
+                        <div class="param-item">
+                            <label class="param-label">회전 Z <span class="unit">(deg)</span></label>
+                            <input type="number" class="param-control" id="paramBuildingRotZ" value="0" min="-360" max="360" step="1">
+                        </div>
+                        <div class="param-item" style="border-bottom: none;">
+                            <button class="global-apply-btn" id="applyBuildingTransform">빌딩 변환 적용</button>
+                        </div>
+                    </div>
+                </div>
+                <!-- ========== [END ADDED] ========== -->
+                <div class="tree-group">
+                    <div class="tree-group-header" data-group="engrule">
+                        <span class="arrow">▶</span><span class="icon"></span> Engineering Rule
+                    </div>
+                    <div class="tree-children" id="group-engrule">
+                        <div class="param-item">
+                            <label class="param-label">바닥보 높이</label>
+                            <div class="summary-row"><span>값</span><span class="value" id="engBeamHeight">200 mm</span></div>
+                        </div>
+                        <div class="param-item">
+                            <label class="param-label">FCU 급기관 개수</label>
+                            <div class="summary-row"><span>값</span><span class="value" id="engFcuCount">2개</span></div>
+                        </div>
+                        <div class="param-item">
+                            <label class="param-label">라이팅 하네스 개수</label>
+                            <div class="summary-row"><span>값</span><span class="value" id="engLightingCount">3개</span></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="tree-group">
+                    <div class="tree-group-header" data-group="lighting">
+                        <span class="arrow">▶</span><span class="icon"></span> 조명 설정
+                    </div>
+                    <div class="tree-children" id="group-lighting">
+                        <div class="param-item">
+                            <label class="param-label">Ambient Light</label>
+                            <input type="range" id="ambientIntensity" min="0" max="3" step="0.1" value="1.5" style="width:100%;">
+                            <span id="ambientIntensityVal" style="font-size:11px;color:#888;">1.5</span>
+                        </div>
+                        <div class="param-item">
+                            <label class="param-label">Key Light (주광)</label>
+                            <input type="range" id="keyAzimuth" min="0" max="360" step="1" value="45" style="width:100%;">
+                            <span id="keyAzimuthVal" style="font-size:11px;color:#888;">45°</span>
+                            <input type="range" id="keyElevation" min="5" max="90" step="1" value="45" style="width:100%;margin-top:4px;">
+                            <span id="keyElevationVal" style="font-size:11px;color:#888;">45°</span>
+                            <input type="range" id="keyIntensity" min="0" max="5" step="0.1" value="2.5" style="width:100%;margin-top:4px;">
+                            <span id="keyIntensityVal" style="font-size:11px;color:#888;">2.5</span>
+                        </div>
+                        <div class="param-item">
+                            <label class="param-label">Fill Light (보조광)</label>
+                            <input type="range" id="fillAzimuth" min="0" max="360" step="1" value="225" style="width:100%;">
+                            <span id="fillAzimuthVal" style="font-size:11px;color:#888;">225°</span>
+                            <input type="range" id="fillElevation" min="5" max="90" step="1" value="30" style="width:100%;margin-top:4px;">
+                            <span id="fillElevationVal" style="font-size:11px;color:#888;">30°</span>
+                            <input type="range" id="fillIntensity" min="0" max="3" step="0.1" value="0.8" style="width:100%;margin-top:4px;">
+                            <span id="fillIntensityVal" style="font-size:11px;color:#888;">0.8</span>
+                        </div>
+                        <div class="param-item">
+                            <label class="param-label">Rim Light (역광)</label>
+                            <input type="range" id="rimAzimuth" min="0" max="360" step="1" value="135" style="width:100%;">
+                            <span id="rimAzimuthVal" style="font-size:11px;color:#888;">135°</span>
+                            <input type="range" id="rimElevation" min="5" max="90" step="1" value="60" style="width:100%;margin-top:4px;">
+                            <span id="rimElevationVal" style="font-size:11px;color:#888;">60°</span>
+                            <input type="range" id="rimIntensity" min="0" max="3" step="0.1" value="0.6" style="width:100%;margin-top:4px;">
+                            <span id="rimIntensityVal" style="font-size:11px;color:#888;">0.6</span>
+                        </div>
+                    </div>
+                </div>
                 <div class="tree-group">
                     <div class="tree-group-header" data-group="stltransform">
-                        <span class="arrow">▶</span>
-                        <span class="icon"></span>
-                        모델 변환 설정
+                        <span class="arrow">▶</span><span class="icon"></span> 모델 변환 설정
                     </div>
                     <div class="tree-children" id="group-stltransform">
                         <div class="param-item">
                             <label class="param-label">배율 <span class="unit">(Scale)</span></label>
-                            <input type="number" class="param-control" id="paramStlScale" value="0.001" min="0.0001" max="10" step="0.001" disabled>
+                            <input type="number" class="param-control" id="paramStlScale" value="0.001" min="0.0001" max="10" step="0.0001" disabled>
                         </div>
                         <div class="param-item">
                             <label class="param-label">X 위치 <span class="unit">(m)</span></label>
-                            <input type="number" class="param-control" id="paramStlPosX" value="5" min="-10" max="10" step="0.1" disabled>
+                            <input type="number" class="param-control" id="paramStlPosX" value="-2.5" min="-50" max="50" step="0.1" disabled>
                         </div>
                         <div class="param-item">
                             <label class="param-label">Y 위치 <span class="unit">(m)</span></label>
-                            <input type="number" class="param-control" id="paramStlPosY" value="0.2" min="-10" max="10" step="0.1" disabled>
+                            <input type="number" class="param-control" id="paramStlPosY" value="0.2" min="-50" max="50" step="0.1" disabled>
                         </div>
                         <div class="param-item">
                             <label class="param-label">Z 위치 <span class="unit">(m)</span></label>
-                            <input type="number" class="param-control" id="paramStlPosZ" value="2.2" min="-10" max="10" step="0.1" disabled>
+                            <input type="number" class="param-control" id="paramStlPosZ" value="4.5" min="-50" max="50" step="0.1" disabled>
+                        </div>
+                        <div class="param-item" style="border-bottom: none;">
+                            <button class="global-apply-btn" id="applyTransformToAll">현재 변환을 모든 Configuration에 적용</button>
                         </div>
                     </div>
                 </div>
-
+                <div class="tree-group">
+                    <div class="tree-group-header" data-group="sectionplane">
+                        <span class="arrow">▶</span><span class="icon"></span> Section Plane
+                    </div>
+                    <div class="tree-children" id="group-sectionplane">
+                        <div class="param-item">
+                            <label class="param-label">XY 평면 (수평) <span class="unit">(Y 위치)</span></label>
+                            <div class="boolean-toggle" id="paramSectionXY">
+                                <button class="toggle-btn active" data-value="off">Off</button>
+                                <button class="toggle-btn" data-value="on">On</button>
+                            </div>
+                            <input type="range" id="sectionXYPos" min="0" max="20" step="0.1" value="1.5" style="width:100%;margin-top:8px;" disabled>
+                            <span id="sectionXYVal" style="font-size:11px;color:#888;">1.5 m</span>
+                            <div class="boolean-toggle" id="paramSectionXYInvert" style="margin-top:6px;">
+                                <button class="toggle-btn active" data-value="normal">정방향</button>
+                                <button class="toggle-btn" data-value="invert">반전</button>
+                            </div>
+                        </div>
+                        <div class="param-item">
+                            <label class="param-label">ZX 평면 (정면) <span class="unit">(Z 위치)</span></label>
+                            <div class="boolean-toggle" id="paramSectionZX">
+                                <button class="toggle-btn active" data-value="off">Off</button>
+                                <button class="toggle-btn" data-value="on">On</button>
+                            </div>
+                            <input type="range" id="sectionZXPos" min="0" max="25" step="0.1" value="3" style="width:100%;margin-top:8px;" disabled>
+                            <span id="sectionZXVal" style="font-size:11px;color:#888;">3.0 m</span>
+                            <div class="boolean-toggle" id="paramSectionZXInvert" style="margin-top:6px;">
+                                <button class="toggle-btn active" data-value="normal">정방향</button>
+                                <button class="toggle-btn" data-value="invert">반전</button>
+                            </div>
+                        </div>
+                        <div class="param-item">
+                            <label class="param-label">YZ 평면 (측면) <span class="unit">(X 위치)</span></label>
+                            <div class="boolean-toggle" id="paramSectionYZ">
+                                <button class="toggle-btn active" data-value="off">Off</button>
+                                <button class="toggle-btn" data-value="on">On</button>
+                            </div>
+                            <input type="range" id="sectionYZPos" min="0" max="15" step="0.1" value="2" style="width:100%;margin-top:8px;" disabled>
+                            <span id="sectionYZVal" style="font-size:11px;color:#888;">2.0 m</span>
+                            <div class="boolean-toggle" id="paramSectionYZInvert" style="margin-top:6px;">
+                                <button class="toggle-btn active" data-value="normal">정방향</button>
+                                <button class="toggle-btn" data-value="invert">반전</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
                 <div class="selection-summary">
                     <h3>현재 구성</h3>
-                    <div class="summary-row">
-                        <span>너비</span>
-                        <span class="value" id="summaryWidth">4,310 mm</span>
-                    </div>
-                    <div class="summary-row">
-                        <span>길이</span>
-                        <span class="value" id="summaryLength">7,450 mm</span>
-                    </div>
-                    <div class="summary-row">
-                        <span>Bracing</span>
-                        <span class="value" id="summaryBracing">Yes</span>
-                    </div>
-                    <div class="summary-row">
-                        <span>전체 빌딩</span>
-                        <span class="value" id="summaryBuilding">No</span>
-                    </div>
-                    <div class="summary-row">
-                        <span>배율</span>
-                        <span class="value" id="summaryStlScale">0.001</span>
-                    </div>
-                    <div class="summary-row">
-                        <span>위치 (X/Y/Z)</span>
-                        <span class="value" id="summaryStlPos">5.0 / 0.2 / 2.2 m</span>
-                    </div>
-                    <div class="summary-row" style="margin-top:8px; padding-top:8px; border-top:1px dashed #c0c8e0;">
-                        <span>모델 파일</span>
-                        <span class="value" id="summaryFile">기본 형상 (생성됨)</span>
-                    </div>
+                    <div class="summary-row"><span>너비</span><span class="value" id="summaryWidth">4,310 mm</span></div>
+                    <div class="summary-row"><span>길이</span><span class="value" id="summaryLength">7,450 mm</span></div>
+                    <div class="summary-row"><span>Bracing</span><span class="value" id="summaryBracing">Yes</span></div>
+                    <div class="summary-row"><span>전체 빌딩</span><span class="value" id="summaryBuilding">No</span></div>
+                    <div class="summary-row"><span>배율</span><span class="value" id="summaryStlScale">0.001</span></div>
+                    <div class="summary-row"><span>위치 (X/Y/Z)</span><span class="value" id="summaryStlPos">-2.5 / 0.2 / 4.5 m</span></div>
+                    <div class="summary-row" style="margin-top:8px; padding-top:8px; border-top:1px dashed #c0c8e0;"><span>모델 파일</span><span class="value" id="summaryFile">기본 형상 (생성됨)</span></div>
+                </div>
+                <div class="selection-summary" style="margin-top:12px;">
+                    <h3>옵션별 Geometry 저장</h3>
+                    <div class="config-list" id="configList"></div>
                 </div>
             </div>
         </div>
-
-        <!-- 중앙 3D 뷰어 -->
         <div class="viewer-area" id="viewerArea">
             <canvas id="three-canvas"></canvas>
-            <div class="viewer-info" id="viewerInfo">
-                모델: <strong id="infoModel">기본 모듈 4310×7450, Bracing Yes, 빌딩 No</strong>
+            <div class="viewer-info" id="viewerInfo">모델: <strong id="infoModel">기본 모듈 4310×7450, Bracing Yes</strong></div>
+            <div class="view-toggle" id="viewToggle">
+                <button data-mode="perspective" class="active">Perspective</button>
+                <button data-mode="iso">ISO</button>
             </div>
             <div class="loading-overlay" id="loadingOverlay">
                 <div class="spinner"></div>
@@ -825,44 +387,48 @@
                 <div class="loading-subtext">파라미터를 적용하여 3D 모델을 재생성하고 있습니다</div>
             </div>
             <div class="file-name" id="fileNameDisplay"></div>
+            <div class="opacity-control">
+                <label>투명도</label>
+                <input type="range" id="globalOpacity" min="0.1" max="1" step="0.05" value="1">
+                <span id="opacityValue" style="color:white;font-size:12px;width:30px;">100%</span>
+            </div>
             <div class="controls-area">
                 <div class="rotation-controls">
                     <button class="rot-btn" data-axis="x">X +90°</button>
                     <button class="rot-btn" data-axis="y">Y +90°</button>
                     <button class="rot-btn" data-axis="z">Z +90°</button>
                 </div>
-                <label class="upload-btn" for="stlFileInput">
-                    <span class="upload-icon"></span>
-                    geometry
-                </label>
+                <label class="upload-btn" for="stlFileInput">geometry</label>
                 <input type="file" id="stlFileInput" accept=".stl,.STL,.gltf,.glb" />
             </div>
         </div>
     </div>
 
     <script type="importmap">
-        {
-            "imports": {
-                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
-            }
-        }
+        { "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/" } }
     </script>
-
     <script type="module">
         import * as THREE from 'three';
         import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
         import { STLLoader } from 'three/addons/loaders/STLLoader.js';
         import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-        let scene, camera, renderer, controls;
+        // ==================== 전역 변수 ====================
+        let scene, renderer, controls;
+        let perspectiveCamera, orthoCamera, activeCamera;
         let currentModelGroup = null;
         let uploadedModelGroup = null;
         let buildingModelGroup = null;
         let isUpdating = false;
         let animationId = null;
+        const configurations = [];
 
-        const modelCache = new Map();
+        // 조명
+        let ambientLight, keyLight, fillLight, rimLight;
+
+        // 상수
+        const DEFAULT_TRANSFORM = { scale: 0.001, posX: -2.5, posY: 0.2, posZ: 4.5 };
+        const FLOOR_SIZE = 100;
 
         const state = {
             width: 4310,
@@ -870,19 +436,43 @@
             bracing: true,
             buildingVisible: false,
             currentTransform: {
-                scale: 0.001,
-                posX: 5.0,
-                posY: 0.2,
-                posZ: 2.2,
+                scale: DEFAULT_TRANSFORM.scale,
+                posX: DEFAULT_TRANSFORM.posX,
+                posY: DEFAULT_TRANSFORM.posY,
+                posZ: DEFAULT_TRANSFORM.posZ,
                 rotation: new THREE.Euler(0, 0, 0, 'XYZ')
             },
-            customFileName: null
+            buildingFile: null,
+            buildingFileName: null,
+            customFileName: null,
+            globalOpacity: 1.0,
+            sectionPlanes: {
+                xy: { enabled: false, pos: 1.5, invert: false },
+                zx: { enabled: false, pos: 3.0, invert: false },
+                yz: { enabled: false, pos: 2.0, invert: false }
+            },
+            lighting: {
+                ambientIntensity: 1.5,
+                key: { azimuth: 45, elevation: 45, intensity: 2.5 },
+                fill: { azimuth: 225, elevation: 30, intensity: 0.8 },
+                rim: { azimuth: 135, elevation: 60, intensity: 0.6 }
+            },
+            viewMode: 'perspective',
+            // ===== [ADDED] building 모델 변환 상태 =====
+            buildingTransform: {
+                scale: 1,
+                posX: 0,
+                posY: 0,
+                posZ: 0,
+                rotX: 0,
+                rotY: 0,
+                rotZ: 0
+            }
         };
 
-        function getCurrentOptionKey() {
-            return `${state.width}-${state.length}-${state.bracing ? 'yes' : 'no'}`;
-        }
+        function getCurrentOptionKey() { return `${state.width}-${state.length}-${state.bracing ? 'yes' : 'no'}`; }
 
+        // ==================== DOM ====================
         const canvas = document.getElementById('three-canvas');
         const viewerArea = document.getElementById('viewerArea');
         const loadingOverlay = document.getElementById('loadingOverlay');
@@ -896,101 +486,269 @@
         const summaryFile = document.getElementById('summaryFile');
         const fileNameDisplay = document.getElementById('fileNameDisplay');
         const stlFileInput = document.getElementById('stlFileInput');
-
+        const buildingFileInput = document.getElementById('buildingFileInput');
+        const buildingFileName = document.getElementById('buildingFileName');
         const paramWidth = document.getElementById('paramWidth');
         const paramLength = document.getElementById('paramLength');
         const paramBracing = document.getElementById('paramBracing');
         const bracingBtns = paramBracing.querySelectorAll('.toggle-btn');
         const paramBuilding = document.getElementById('paramBuilding');
         const buildingBtns = paramBuilding.querySelectorAll('.toggle-btn');
-
         const paramStlScale = document.getElementById('paramStlScale');
         const paramStlPosX = document.getElementById('paramStlPosX');
         const paramStlPosY = document.getElementById('paramStlPosY');
         const paramStlPosZ = document.getElementById('paramStlPosZ');
-
         const rotBtns = document.querySelectorAll('.rot-btn');
+        const globalOpacitySlider = document.getElementById('globalOpacity');
+        const opacityValueSpan = document.getElementById('opacityValue');
+        const configListDiv = document.getElementById('configList');
+        const applyTransformBtn = document.getElementById('applyTransformToAll');
+        const viewToggleBtns = document.querySelectorAll('#viewToggle button');
 
-        // 트리 토글
-        const groupHeaders = document.querySelectorAll('.tree-group-header');
-        groupHeaders.forEach(header => {
-            header.addEventListener('click', () => {
-                const group = header.getAttribute('data-group');
-                const children = document.getElementById('group-' + group);
-                const arrow = header.querySelector('.arrow');
-                if (children) {
-                    children.classList.toggle('open');
-                    arrow.classList.toggle('expanded');
-                }
+        // ===== [ADDED] building 변환 DOM =====
+        const paramBuildingScale = document.getElementById('paramBuildingScale');
+        const paramBuildingPosX = document.getElementById('paramBuildingPosX');
+        const paramBuildingPosY = document.getElementById('paramBuildingPosY');
+        const paramBuildingPosZ = document.getElementById('paramBuildingPosZ');
+        const paramBuildingRotX = document.getElementById('paramBuildingRotX');
+        const paramBuildingRotY = document.getElementById('paramBuildingRotY');
+        const paramBuildingRotZ = document.getElementById('paramBuildingRotZ');
+        const applyBuildingTransformBtn = document.getElementById('applyBuildingTransform');
+
+        // 조명 DOM
+        const ambientIntensity = document.getElementById('ambientIntensity');
+        const ambientIntensityVal = document.getElementById('ambientIntensityVal');
+        const keyAzimuth = document.getElementById('keyAzimuth');
+        const keyAzimuthVal = document.getElementById('keyAzimuthVal');
+        const keyElevation = document.getElementById('keyElevation');
+        const keyElevationVal = document.getElementById('keyElevationVal');
+        const keyIntensity = document.getElementById('keyIntensity');
+        const keyIntensityVal = document.getElementById('keyIntensityVal');
+        const fillAzimuth = document.getElementById('fillAzimuth');
+        const fillAzimuthVal = document.getElementById('fillAzimuthVal');
+        const fillElevation = document.getElementById('fillElevation');
+        const fillElevationVal = document.getElementById('fillElevationVal');
+        const fillIntensity = document.getElementById('fillIntensity');
+        const fillIntensityVal = document.getElementById('fillIntensityVal');
+        const rimAzimuth = document.getElementById('rimAzimuth');
+        const rimAzimuthVal = document.getElementById('rimAzimuthVal');
+        const rimElevation = document.getElementById('rimElevation');
+        const rimElevationVal = document.getElementById('rimElevationVal');
+        const rimIntensity = document.getElementById('rimIntensity');
+        const rimIntensityVal = document.getElementById('rimIntensityVal');
+
+        // Engineering Rule DOM
+        const engBeamHeight = document.getElementById('engBeamHeight');
+        const engFcuCount = document.getElementById('engFcuCount');
+        const engLightingCount = document.getElementById('engLightingCount');
+
+        // ==================== Configuration ====================
+        function initConfigurations() {
+            const widths = [4310, 5000, 6000];
+            const lengths = [7450, 8950, 10000];
+            const bracings = [false, true];
+            widths.forEach(w => lengths.forEach(l => bracings.forEach(b => {
+                configurations.push({
+                    key: `${w}-${l}-${b ? 'yes' : 'no'}`,
+                    width: w, length: l, bracing: b,
+                    buildingVisible: false,
+                    file: null, fileName: null,
+                    transform: { scale: DEFAULT_TRANSFORM.scale, posX: DEFAULT_TRANSFORM.posX, posY: DEFAULT_TRANSFORM.posY, posZ: DEFAULT_TRANSFORM.posZ, rotation: { x: 0, y: 0, z: 0 } },
+                    buildingFile: null, buildingFileName: null
+                });
+            })));
+        }
+
+        function renderConfigList() {
+            configListDiv.innerHTML = '';
+            configurations.forEach(cfg => {
+                const item = document.createElement('div');
+                item.className = 'config-item' + (cfg.key === getCurrentOptionKey() ? ' active' : '');
+                const label = document.createElement('span');
+                label.className = 'config-label';
+                label.textContent = `${cfg.width.toLocaleString()} x ${cfg.length.toLocaleString()}, Bracing ${cfg.bracing ? 'Y' : 'N'}`;
+                const status = document.createElement('span');
+                status.className = 'file-status' + (cfg.file ? ' saved' : '');
+                status.textContent = cfg.file ? cfg.fileName || '저장됨' : '미저장';
+                const buildingStatus = document.createElement('span');
+                buildingStatus.className = 'file-status' + (cfg.buildingFile ? ' saved' : '');
+                buildingStatus.textContent = cfg.buildingFile ? 'B' : '';
+                const saveBtn = document.createElement('button');
+                saveBtn.className = 'save-btn';
+                saveBtn.textContent = '저장';
+                saveBtn.addEventListener('click', (e) => { e.stopPropagation(); saveCurrentToConfig(cfg.key); });
+                item.appendChild(label);
+                item.appendChild(status);
+                if (cfg.buildingFile) item.appendChild(buildingStatus);
+                item.appendChild(saveBtn);
+                item.addEventListener('click', () => loadConfigByKey(cfg.key));
+                configListDiv.appendChild(item);
             });
-        });
+        }
 
-        // 기본 열기
-        document.getElementById('group-shape').classList.add('open');
-        document.querySelector('.tree-group-header .arrow').classList.add('expanded');
-        document.getElementById('group-building').classList.add('open');
-        document.querySelectorAll('.tree-group-header')[1].querySelector('.arrow').classList.add('expanded');
-        document.getElementById('group-stltransform').classList.add('open');
-        document.querySelectorAll('.tree-group-header')[2].querySelector('.arrow').classList.add('expanded');
+        function saveCurrentToConfig(key) {
+            const cfg = configurations.find(c => c.key === key);
+            if (!cfg) return;
+            cfg.file = state.lastUploadedFile || null;
+            cfg.fileName = state.customFileName || null;
+            cfg.buildingVisible = state.buildingVisible;
+            cfg.transform = {
+                scale: state.currentTransform.scale,
+                posX: state.currentTransform.posX,
+                posY: state.currentTransform.posY,
+                posZ: state.currentTransform.posZ,
+                rotation: { x: state.currentTransform.rotation.x, y: state.currentTransform.rotation.y, z: state.currentTransform.rotation.z }
+            };
+            cfg.buildingFile = state.buildingFile || null;
+            cfg.buildingFileName = state.buildingFileName || null;
+            renderConfigList();
+        }
 
+        function loadConfigByKey(key) {
+            const cfg = configurations.find(c => c.key === key);
+            if (!cfg || isUpdating) return;
+            state.width = cfg.width; state.length = cfg.length; state.bracing = cfg.bracing;
+            state.buildingVisible = cfg.buildingVisible;
+            paramWidth.value = cfg.width; paramLength.value = cfg.length;
+            bracingBtns.forEach(btn => btn.classList.toggle('active', btn.dataset.value === (cfg.bracing ? 'yes' : 'no')));
+            buildingBtns.forEach(btn => btn.classList.toggle('active', btn.dataset.value === (cfg.buildingVisible ? 'yes' : 'no')));
+            state.currentTransform = {
+                scale: cfg.transform.scale,
+                posX: cfg.transform.posX,
+                posY: cfg.transform.posY,
+                posZ: cfg.transform.posZ,
+                rotation: new THREE.Euler(cfg.transform.rotation.x, cfg.transform.rotation.y, cfg.transform.rotation.z, 'XYZ')
+            };
+            paramStlScale.value = cfg.transform.scale;
+            paramStlPosX.value = cfg.transform.posX;
+            paramStlPosY.value = cfg.transform.posY;
+            paramStlPosZ.value = cfg.transform.posZ;
+            state.customFileName = cfg.fileName;
+            state.buildingFile = cfg.buildingFile;
+            state.buildingFileName = cfg.buildingFileName;
+            buildingFileName.textContent = cfg.buildingFileName || '미저장';
+            updateEngineeringRule();
+
+            // 모듈 파일 로드
+            if (cfg.file) {
+                state.lastUploadedFile = cfg.file;
+                loadModelFile(cfg.file, cfg.transform);
+            } else {
+                if (uploadedModelGroup) { scene.remove(uploadedModelGroup); disposeGroup(uploadedModelGroup); uploadedModelGroup = null; }
+                state.customFileName = null;
+                fileNameDisplay.style.display = 'none';
+                paramStlScale.disabled = true; paramStlPosX.disabled = true; paramStlPosY.disabled = true; paramStlPosZ.disabled = true;
+                generateDefaultModel();
+            }
+
+            // 빌딩 모델 로드 (빌딩 변환은 초기값으로 리셋)
+            resetBuildingTransformUI();
+            if (cfg.buildingFile) {
+                loadBuildingModelFile(cfg.buildingFile);
+            } else {
+                generateBuildingModel();
+            }
+
+            updateViewerInfo(); renderConfigList(); applySectionPlanes();
+        }
+
+        // ===== [ADDED] building 변환 초기화 및 UI 동기화 =====
+        function resetBuildingTransformUI() {
+            state.buildingTransform = { scale: 1, posX: 0, posY: 0, posZ: 0, rotX: 0, rotY: 0, rotZ: 0 };
+            paramBuildingScale.value = 1;
+            paramBuildingPosX.value = 0;
+            paramBuildingPosY.value = 0;
+            paramBuildingPosZ.value = 0;
+            paramBuildingRotX.value = 0;
+            paramBuildingRotY.value = 0;
+            paramBuildingRotZ.value = 0;
+            applyBuildingTransformToModel();
+        }
+
+        function applyBuildingTransformToModel() {
+            if (!buildingModelGroup) return;
+            const t = state.buildingTransform;
+            buildingModelGroup.scale.set(t.scale, t.scale, t.scale);
+            buildingModelGroup.position.set(t.posX, t.posY, t.posZ);
+            buildingModelGroup.rotation.set(
+                THREE.MathUtils.degToRad(t.rotX),
+                THREE.MathUtils.degToRad(t.rotY),
+                THREE.MathUtils.degToRad(t.rotZ)
+            );
+        }
+
+        // ==================== Three.js 초기화 ====================
         function initThree() {
             scene = new THREE.Scene();
             scene.background = new THREE.Color(0x1e1e2e);
-            scene.fog = new THREE.Fog(0x1e1e2e, 15, 40);
+            scene.fog = new THREE.Fog(0x1e1e2e, 30, 120);
 
-            const containerWidth = viewerArea.clientWidth;
-            const containerHeight = viewerArea.clientHeight;
-            camera = new THREE.PerspectiveCamera(45, containerWidth / containerHeight, 0.1, 100);
-            camera.position.set(8, 6, 12);
-            camera.lookAt(0, 1, 0);
+            // 카메라 2개 생성
+            perspectiveCamera = new THREE.PerspectiveCamera(45, viewerArea.clientWidth / viewerArea.clientHeight, 0.1, 200);
+            perspectiveCamera.position.set(25, 15, 35);
+            perspectiveCamera.lookAt(0, 5, 0);
+
+            const frustumSize = 20;
+            orthoCamera = new THREE.OrthographicCamera(
+                -frustumSize * viewerArea.clientWidth / viewerArea.clientHeight / 2,
+                frustumSize * viewerArea.clientWidth / viewerArea.clientHeight / 2,
+                frustumSize / 2,
+                -frustumSize / 2,
+                0.1, 200
+            );
+            orthoCamera.position.set(25, 15, 35);
+            orthoCamera.lookAt(0, 5, 0);
+
+            activeCamera = perspectiveCamera;
 
             renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-            renderer.setSize(containerWidth, containerHeight);
+            renderer.setSize(viewerArea.clientWidth, viewerArea.clientHeight);
             renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
             renderer.shadowMap.enabled = true;
             renderer.shadowMap.type = THREE.PCFSoftShadowMap;
             renderer.toneMapping = THREE.ACESFilmicToneMapping;
             renderer.toneMappingExposure = 1.2;
+            renderer.localClippingEnabled = true;
 
-            controls = new OrbitControls(camera, renderer.domElement);
+            controls = new OrbitControls(activeCamera, renderer.domElement);
             controls.enableDamping = true;
             controls.dampingFactor = 0.08;
-            controls.target.set(0, 1.2, 0);
-            controls.minDistance = 4;
-            controls.maxDistance = 25;
+            controls.target.set(0, 5, 0);
+            controls.minDistance = 5;
+            controls.maxDistance = 80;
             controls.maxPolarAngle = Math.PI * 0.85;
             controls.update();
 
-            const ambientLight = new THREE.AmbientLight(0x404060, 1.5);
+            // 조명 생성
+            ambientLight = new THREE.AmbientLight(0x404060, state.lighting.ambientIntensity);
             scene.add(ambientLight);
 
-            const directionalLight = new THREE.DirectionalLight(0xffffff, 2.5);
-            directionalLight.position.set(8, 12, 6);
-            directionalLight.castShadow = true;
-            directionalLight.shadow.mapSize.width = 1024;
-            directionalLight.shadow.mapSize.height = 1024;
-            directionalLight.shadow.camera.near = 0.5;
-            directionalLight.shadow.camera.far = 50;
-            directionalLight.shadow.camera.left = -15;
-            directionalLight.shadow.camera.right = 15;
-            directionalLight.shadow.camera.top = 15;
-            directionalLight.shadow.camera.bottom = -15;
-            directionalLight.shadow.bias = -0.0001;
-            scene.add(directionalLight);
+            keyLight = new THREE.DirectionalLight(0xffffff, state.lighting.key.intensity);
+            keyLight.castShadow = true;
+            keyLight.shadow.mapSize.width = 2048;
+            keyLight.shadow.mapSize.height = 2048;
+            keyLight.shadow.camera.left = -60;
+            keyLight.shadow.camera.right = 60;
+            keyLight.shadow.camera.top = 60;
+            keyLight.shadow.camera.bottom = -60;
+            keyLight.shadow.camera.near = 0.5;
+            keyLight.shadow.camera.far = 200;
+            keyLight.shadow.bias = -0.0001;
+            scene.add(keyLight);
 
-            const fillLight = new THREE.DirectionalLight(0x8899cc, 0.8);
-            fillLight.position.set(-4, 3, -3);
+            fillLight = new THREE.DirectionalLight(0x8899cc, state.lighting.fill.intensity);
+            fillLight.castShadow = false;
             scene.add(fillLight);
 
-            const rimLight = new THREE.DirectionalLight(0xffffff, 0.6);
-            rimLight.position.set(0, 5, -5);
+            rimLight = new THREE.DirectionalLight(0xffffff, state.lighting.rim.intensity);
+            rimLight.castShadow = false;
             scene.add(rimLight);
 
-            const gridHelper = new THREE.GridHelper(16, 20, 0x444466, 0x333355);
-            gridHelper.position.y = -0.01;
-            scene.add(gridHelper);
-
-            const floorGeo = new THREE.PlaneGeometry(16, 16);
+            // 바닥
+            const grid = new THREE.GridHelper(FLOOR_SIZE, 100, 0x444466, 0x333355);
+            grid.position.y = -0.01;
+            scene.add(grid);
+            const floorGeo = new THREE.PlaneGeometry(FLOOR_SIZE, FLOOR_SIZE);
             const floorMat = new THREE.ShadowMaterial({ opacity: 0.3 });
             const floor = new THREE.Mesh(floorGeo, floorMat);
             floor.rotation.x = -Math.PI / 2;
@@ -998,6 +756,7 @@
             floor.receiveShadow = true;
             scene.add(floor);
 
+            updateLighting();
             generateDefaultModel();
             generateBuildingModel();
             animate();
@@ -1006,291 +765,204 @@
         function animate() {
             animationId = requestAnimationFrame(animate);
             controls.update();
-            renderer.render(scene, camera);
+            renderer.render(scene, activeCamera);
         }
 
-        // 두 점 사이에 파이프(실린더) 배치하는 헬퍼 함수
+        function switchViewMode(mode) {
+            if (state.viewMode === mode) return;
+            state.viewMode = mode;
+            controls.dispose();
+            if (mode === 'perspective') {
+                activeCamera = perspectiveCamera;
+            } else {
+                activeCamera = orthoCamera;
+                setIsoView();
+            }
+            controls = new OrbitControls(activeCamera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.08;
+            controls.target.set(0, 5, 0);
+            controls.minDistance = 5;
+            controls.maxDistance = 80;
+            controls.maxPolarAngle = Math.PI * 0.85;
+            controls.update();
+            viewToggleBtns.forEach(btn => btn.classList.toggle('active', btn.dataset.mode === mode));
+        }
+
+        function setIsoView() {
+            const azimuth = 45 * Math.PI / 180;
+            const elevation = Math.atan(1 / Math.sqrt(2)); // 약 35.264°
+            const distance = 40;
+            const x = Math.cos(elevation) * Math.sin(azimuth) * distance;
+            const y = Math.sin(elevation) * distance;
+            const z = Math.cos(elevation) * Math.cos(azimuth) * distance;
+            orthoCamera.position.set(x, y, z);
+            orthoCamera.lookAt(0, 5, 0);
+            orthoCamera.updateProjectionMatrix();
+        }
+
+        // ==================== 조명 ====================
+        function updateLighting() {
+            if (!keyLight) return;
+            ambientLight.intensity = state.lighting.ambientIntensity;
+            setDirectionalLightFromAzEl(keyLight, state.lighting.key.azimuth, state.lighting.key.elevation, state.lighting.key.intensity);
+            setDirectionalLightFromAzEl(fillLight, state.lighting.fill.azimuth, state.lighting.fill.elevation, state.lighting.fill.intensity);
+            setDirectionalLightFromAzEl(rimLight, state.lighting.rim.azimuth, state.lighting.rim.elevation, state.lighting.rim.intensity);
+        }
+
+        function setDirectionalLightFromAzEl(light, azimuthDeg, elevationDeg, intensity) {
+            const azRad = THREE.MathUtils.degToRad(azimuthDeg);
+            const elRad = THREE.MathUtils.degToRad(elevationDeg);
+            const distance = 40;
+            light.position.set(
+                Math.cos(elRad) * Math.sin(azRad) * distance,
+                Math.sin(elRad) * distance,
+                Math.cos(elRad) * Math.cos(azRad) * distance
+            );
+            light.intensity = intensity;
+        }
+
+        // ==================== 모델 생성 ====================
+        function disposeGroup(group) {
+            group.traverse(child => {
+                if (child.isMesh) {
+                    child.geometry.dispose();
+                    if (Array.isArray(child.material)) child.material.forEach(m => m.dispose());
+                    else child.material.dispose();
+                }
+            });
+        }
+
         function createPipeBetweenPoints(start, end, radius, material) {
             const direction = new THREE.Vector3().subVectors(end, start);
             const length = direction.length();
             const midPoint = new THREE.Vector3().addVectors(start, end).multiplyScalar(0.5);
-
             const cylinderGeo = new THREE.CylinderGeometry(radius, radius, length, 12, 1);
             const cylinder = new THREE.Mesh(cylinderGeo, material);
             cylinder.position.copy(midPoint);
-
-            // 실린더 기본 방향은 Y축이므로, 방향 벡터에 맞게 회전
-            const axis = new THREE.Vector3(0, 1, 0);
-            const quaternion = new THREE.Quaternion().setFromUnitVectors(axis, direction.normalize());
-            cylinder.setRotationFromQuaternion(quaternion);
-
-            cylinder.castShadow = true;
-            cylinder.receiveShadow = true;
+            cylinder.setRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0), direction.normalize()));
+            cylinder.castShadow = true; cylinder.receiveShadow = true;
             return cylinder;
         }
 
         function generateDefaultModel() {
-            if (currentModelGroup) {
-                scene.remove(currentModelGroup);
-                disposeGroup(currentModelGroup);
-                currentModelGroup = null;
-            }
-
+            if (currentModelGroup) { scene.remove(currentModelGroup); disposeGroup(currentModelGroup); currentModelGroup = null; }
             const widthM = state.width / 1000;
             const lengthM = state.length / 1000;
             const heightM = 2.8;
-
             const group = new THREE.Group();
             group.name = 'default-module';
-
             const boxGeo = new THREE.BoxGeometry(widthM, heightM, lengthM);
-            const boxMat = new THREE.MeshStandardMaterial({
-                color: 0x4a7dbd,
-                roughness: 0.35,
-                metalness: 0.15,
-                transparent: true,
-                opacity: 0.9
-            });
+            const boxMat = new THREE.MeshStandardMaterial({ color: 0x4a7dbd, roughness: 0.35, metalness: 0.15, transparent: true, opacity: 0.9 });
             const mainBox = new THREE.Mesh(boxGeo, boxMat);
             mainBox.position.y = heightM / 2;
-            mainBox.castShadow = true;
-            mainBox.receiveShadow = true;
+            mainBox.castShadow = true; mainBox.receiveShadow = true;
             group.add(mainBox);
-
             const edgesGeo = new THREE.EdgesGeometry(boxGeo);
-            const edgesMat = new THREE.LineBasicMaterial({ color: 0xffffff, linewidth: 1, transparent: true, opacity: 0.5 });
-            const edges = new THREE.LineSegments(edgesGeo, edgesMat);
+            const edges = new THREE.LineSegments(edgesGeo, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5 }));
             edges.position.copy(mainBox.position);
             group.add(edges);
-
             const frameGeo = new THREE.BoxGeometry(widthM + 0.3, 0.15, lengthM + 0.3);
-            const frameMat = new THREE.MeshStandardMaterial({ color: 0x333344, roughness: 0.7, metalness: 0.4 });
-            const frame = new THREE.Mesh(frameGeo, frameMat);
+            const frame = new THREE.Mesh(frameGeo, new THREE.MeshStandardMaterial({ color: 0x333344, roughness: 0.7, metalness: 0.4 }));
             frame.position.y = 0.075;
-            frame.castShadow = true;
-            frame.receiveShadow = true;
+            frame.castShadow = true; frame.receiveShadow = true;
             group.add(frame);
-
             if (state.bracing) {
                 const bracingGroup = new THREE.Group();
-                bracingGroup.name = 'bracing-structure';
-
-                // 철골 재질 (주황색 계열)
-                const steelMat = new THREE.MeshStandardMaterial({
-                    color: 0xff6b35,
-                    roughness: 0.3,
-                    metalness: 0.6
-                });
-
-                const pipeRadius = 0.06; // 파이프 반지름
-
-                // 왼쪽 면과 오른쪽 면에 V자 브레이싱 배치
-                const sides = [-1, 1]; // -1: 왼쪽, 1: 오른쪽
-                sides.forEach(side => {
-                    const xPos = side * (widthM / 2 + 0.05); // 모듈 표면에서 약간 바깥쪽
-
-                    // V자 상단 앞쪽 점 (Z = -length/2)
+                const steelMat = new THREE.MeshStandardMaterial({ color: 0xff6b35, roughness: 0.3, metalness: 0.6 });
+                const pipeRadius = 0.06;
+                [-1, 1].forEach(side => {
+                    const xPos = side * (widthM / 2 + 0.05);
                     const topFront = new THREE.Vector3(xPos, heightM, -lengthM / 2);
-                    // V자 상단 뒤쪽 점 (Z = +length/2)
                     const topBack = new THREE.Vector3(xPos, heightM, lengthM / 2);
-                    // V자 하단 중앙 점 (Z = 0, Y = 0)
                     const bottomCenter = new THREE.Vector3(xPos, 0.05, 0);
-
-                    // 앞쪽 대각선 파이프 (상단 앞 -> 하단 중앙)
-                    const pipeFront = createPipeBetweenPoints(topFront, bottomCenter, pipeRadius, steelMat);
-                    bracingGroup.add(pipeFront);
-
-                    // 뒤쪽 대각선 파이프 (상단 뒤 -> 하단 중앙)
-                    const pipeBack = createPipeBetweenPoints(topBack, bottomCenter, pipeRadius, steelMat);
-                    bracingGroup.add(pipeBack);
+                    bracingGroup.add(createPipeBetweenPoints(topFront, bottomCenter, pipeRadius, steelMat));
+                    bracingGroup.add(createPipeBetweenPoints(topBack, bottomCenter, pipeRadius, steelMat));
                 });
-
                 group.add(bracingGroup);
             }
-
             currentModelGroup = group;
             scene.add(group);
-
-            if (uploadedModelGroup) {
-                currentModelGroup.visible = false;
-            }
-
+            if (uploadedModelGroup) currentModelGroup.visible = false;
             controls.target.set(0, heightM / 2, 0);
             controls.update();
             updateViewerInfo();
+            applySectionPlanes();
         }
 
         function generateBuildingModel() {
-            if (buildingModelGroup) {
-                scene.remove(buildingModelGroup);
-                disposeGroup(buildingModelGroup);
-            }
+            if (buildingModelGroup) { scene.remove(buildingModelGroup); disposeGroup(buildingModelGroup); }
             buildingModelGroup = new THREE.Group();
             buildingModelGroup.name = 'building-model';
-
-            const buildingWidth = 12;
-            const buildingDepth = 20;
-            const buildingHeight = 15;
-            const buildingGeo = new THREE.BoxGeometry(buildingWidth, buildingHeight, buildingDepth);
-            const buildingMat = new THREE.MeshStandardMaterial({
-                color: 0xcccccc,
-                roughness: 0.6,
-                metalness: 0.1,
-                transparent: true,
-                opacity: 0.4
-            });
+            const buildingGeo = new THREE.BoxGeometry(12, 15, 20);
+            const buildingMat = new THREE.MeshStandardMaterial({ color: 0xcccccc, roughness: 0.6, metalness: 0.1, transparent: true, opacity: 0.4 });
             const buildingMesh = new THREE.Mesh(buildingGeo, buildingMat);
-            buildingMesh.position.y = buildingHeight / 2;
-            buildingMesh.castShadow = true;
-            buildingMesh.receiveShadow = true;
+            buildingMesh.position.y = 7.5;
+            buildingMesh.castShadow = true; buildingMesh.receiveShadow = true;
             buildingModelGroup.add(buildingMesh);
-
             const edgesGeo = new THREE.EdgesGeometry(buildingGeo);
-            const edgesMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.3 });
-            const edges = new THREE.LineSegments(edgesGeo, edgesMat);
+            const edges = new THREE.LineSegments(edgesGeo, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.3 }));
             edges.position.copy(buildingMesh.position);
             buildingModelGroup.add(edges);
-
             buildingModelGroup.visible = state.buildingVisible;
             scene.add(buildingModelGroup);
+            // ===== [ADDED] 생성 후 building 변환 적용 =====
+            applyBuildingTransformToModel();
+            applySectionPlanes();
         }
 
-        function disposeGroup(group) {
-            group.traverse((child) => {
-                if (child.isMesh) {
-                    if (child.geometry) child.geometry.dispose();
-                    if (child.material) {
-                        if (Array.isArray(child.material)) {
-                            child.material.forEach(m => m.dispose());
-                        } else {
-                            child.material.dispose();
-                        }
-                    }
-                }
-            });
-        }
-
-        function updateViewerInfo() {
-            const bracingText = state.bracing ? 'Yes' : 'No';
-            const buildingText = state.buildingVisible ? 'Yes' : 'No';
-            const fileName = state.customFileName ? state.customFileName : '기본 형상 (생성됨)';
-            infoModel.textContent = `${state.width.toLocaleString()}×${state.length.toLocaleString()}mm, Bracing ${bracingText}, 빌딩 ${buildingText}`;
-            summaryWidth.textContent = `${state.width.toLocaleString()} mm`;
-            summaryLength.textContent = `${state.length.toLocaleString()} mm`;
-            summaryBracing.textContent = bracingText;
-            summaryBuilding.textContent = buildingText;
-            summaryStlScale.textContent = state.currentTransform.scale.toFixed(3);
-            summaryStlPos.textContent = `${state.currentTransform.posX.toFixed(1)} / ${state.currentTransform.posY.toFixed(1)} / ${state.currentTransform.posZ.toFixed(1)} m`;
-            summaryFile.textContent = fileName;
-        }
-
-        function applyTransform() {
-            if (!uploadedModelGroup) return;
-            const t = state.currentTransform;
-            uploadedModelGroup.scale.set(t.scale, t.scale, t.scale);
-            uploadedModelGroup.position.set(t.posX, t.posY, t.posZ);
-            uploadedModelGroup.rotation.copy(t.rotation);
-            updateViewerInfo();
-        }
-
-        // ===== 범용 모델 로드 (STL / GLTF / GLB) =====
+        // ==================== 파일 로드 ====================
         function loadModelFile(file, transform = null) {
             const fileName = file.name.toLowerCase();
             const extension = fileName.split('.').pop();
-
-            if (uploadedModelGroup) {
-                scene.remove(uploadedModelGroup);
-                disposeGroup(uploadedModelGroup);
-                uploadedModelGroup = null;
-            }
-
+            if (uploadedModelGroup) { scene.remove(uploadedModelGroup); disposeGroup(uploadedModelGroup); uploadedModelGroup = null; }
             const onLoaded = (object) => {
                 uploadedModelGroup = new THREE.Group();
                 uploadedModelGroup.name = 'uploaded-model';
-
-                if (object.scene && object.scene.isObject3D) {
-                    uploadedModelGroup.add(object.scene);
-                } else {
-                    uploadedModelGroup.add(object);
-                }
-
+                if (object.scene && object.scene.isObject3D) uploadedModelGroup.add(object.scene);
+                else uploadedModelGroup.add(object);
                 const box = new THREE.Box3().setFromObject(uploadedModelGroup);
                 const size = box.getSize(new THREE.Vector3());
                 const maxDim = Math.max(size.x, size.y, size.z);
                 const scaleFactor = 5 / maxDim;
                 uploadedModelGroup.scale.set(scaleFactor, scaleFactor, scaleFactor);
-
                 const center = box.getCenter(new THREE.Vector3());
                 uploadedModelGroup.position.sub(center.multiplyScalar(scaleFactor));
                 uploadedModelGroup.position.y += (size.y * scaleFactor) / 2;
-
                 if (transform) {
-                    state.currentTransform = {
-                        scale: transform.scale,
-                        posX: transform.posX,
-                        posY: transform.posY,
-                        posZ: transform.posZ,
-                        rotation: new THREE.Euler(
-                            transform.rotation?.x || 0,
-                            transform.rotation?.y || 0,
-                            transform.rotation?.z || 0,
-                            'XYZ'
-                        )
-                    };
+                    state.currentTransform = { scale: transform.scale, posX: transform.posX, posY: transform.posY, posZ: transform.posZ, rotation: new THREE.Euler(transform.rotation?.x || 0, transform.rotation?.y || 0, transform.rotation?.z || 0, 'XYZ') };
                 } else {
-                    state.currentTransform = {
-                        scale: 0.001,
-                        posX: 5.0,
-                        posY: 0.2,
-                        posZ: 2.2,
-                        rotation: new THREE.Euler(0, 0, 0, 'XYZ')
-                    };
+                    state.currentTransform = { scale: DEFAULT_TRANSFORM.scale, posX: DEFAULT_TRANSFORM.posX, posY: DEFAULT_TRANSFORM.posY, posZ: DEFAULT_TRANSFORM.posZ, rotation: new THREE.Euler(0,0,0,'XYZ') };
                 }
-
                 scene.add(uploadedModelGroup);
                 state.customFileName = file.name;
                 applyTransform();
-
-                paramStlScale.disabled = false;
-                paramStlPosX.disabled = false;
-                paramStlPosY.disabled = false;
-                paramStlPosZ.disabled = false;
-
+                paramStlScale.disabled = false; paramStlPosX.disabled = false; paramStlPosY.disabled = false; paramStlPosZ.disabled = false;
                 paramStlScale.value = state.currentTransform.scale;
                 paramStlPosX.value = state.currentTransform.posX;
                 paramStlPosY.value = state.currentTransform.posY;
                 paramStlPosZ.value = state.currentTransform.posZ;
-
                 if (currentModelGroup) currentModelGroup.visible = false;
-
                 fileNameDisplay.textContent = `업로드된 파일: ${file.name}`;
                 fileNameDisplay.style.display = 'block';
-
                 updateViewerInfo();
+                applySectionPlanes();
             };
-
             if (extension === 'stl') {
                 const reader = new FileReader();
                 reader.onload = (e) => {
                     const geometry = new STLLoader().parse(e.target.result);
                     geometry.computeVertexNormals();
-                    const material = new THREE.MeshStandardMaterial({ color: 0x88aadd, roughness: 0.4, metalness: 0.3, side: THREE.DoubleSide });
+                    const material = new THREE.MeshStandardMaterial({ color: 0x88aadd, roughness: 0.4, metalness: 0.3, side: THREE.DoubleSide, transparent: true, opacity: state.globalOpacity });
                     const mesh = new THREE.Mesh(geometry, material);
-                    mesh.castShadow = true;
-                    mesh.receiveShadow = true;
+                    mesh.castShadow = true; mesh.receiveShadow = true;
                     onLoaded(mesh);
                 };
                 reader.readAsArrayBuffer(file);
-            } 
-            else if (extension === 'gltf' || extension === 'glb') {
+            } else if (extension === 'gltf' || extension === 'glb') {
                 const url = URL.createObjectURL(file);
                 new GLTFLoader().load(url, (gltf) => {
-                    gltf.scene.traverse((child) => {
-                        if (child.isMesh) {
-                            child.castShadow = true;
-                            child.receiveShadow = true;
-                        }
-                    });
+                    gltf.scene.traverse(child => { if (child.isMesh) { child.castShadow = true; child.receiveShadow = true; } });
                     onLoaded(gltf);
                     URL.revokeObjectURL(url);
                 }, undefined, (err) => {
@@ -1301,146 +973,227 @@
             }
         }
 
-        // ===== 옵션 변경 처리 =====
-        function handleOptionChange() {
-            if (isUpdating) return;
-            isUpdating = true;
+        function loadBuildingModelFile(file) {
+            const fileName = file.name.toLowerCase();
+            const extension = fileName.split('.').pop();
+            if (buildingModelGroup) { scene.remove(buildingModelGroup); disposeGroup(buildingModelGroup); buildingModelGroup = null; }
+            const onLoaded = (object) => {
+                buildingModelGroup = new THREE.Group();
+                buildingModelGroup.name = 'uploaded-building';
+                if (object.scene && object.scene.isObject3D) buildingModelGroup.add(object.scene);
+                else buildingModelGroup.add(object);
+                const box = new THREE.Box3().setFromObject(buildingModelGroup);
+                const size = box.getSize(new THREE.Vector3());
+                const maxDim = Math.max(size.x, size.y, size.z);
+                const scaleFactor = 5 / maxDim;
+                buildingModelGroup.scale.set(scaleFactor, scaleFactor, scaleFactor);
+                const center = box.getCenter(new THREE.Vector3());
+                buildingModelGroup.position.sub(center.multiplyScalar(scaleFactor));
+                buildingModelGroup.position.y += (size.y * scaleFactor) / 2;
+                scene.add(buildingModelGroup);
+                state.buildingFile = file;
+                state.buildingFileName = file.name;
+                buildingFileName.textContent = file.name;
+                buildingModelGroup.visible = state.buildingVisible;
+                // ===== [ADDED] 로드 후 building 변환 적용 =====
+                applyBuildingTransformToModel();
+                applySectionPlanes();
+            };
+            if (extension === 'stl') {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const geometry = new STLLoader().parse(e.target.result);
+                    geometry.computeVertexNormals();
+                    const material = new THREE.MeshStandardMaterial({ color: 0xcccccc, roughness: 0.5, metalness: 0.1, side: THREE.DoubleSide, transparent: true, opacity: 0.4 });
+                    const mesh = new THREE.Mesh(geometry, material);
+                    mesh.castShadow = true; mesh.receiveShadow = true;
+                    onLoaded(mesh);
+                };
+                reader.readAsArrayBuffer(file);
+            } else if (extension === 'gltf' || extension === 'glb') {
+                const url = URL.createObjectURL(file);
+                new GLTFLoader().load(url, (gltf) => {
+                    gltf.scene.traverse(child => { if (child.isMesh) { child.castShadow = true; child.receiveShadow = true; } });
+                    onLoaded(gltf);
+                    URL.revokeObjectURL(url);
+                }, undefined, (err) => {
+                    console.error('Building GLTF/GLB 로드 오류:', err);
+                    alert('Building GLTF/GLB 파일 로드 실패');
+                    generateBuildingModel();
+                });
+            }
+        }
 
-            const oldKey = getCurrentOptionKey();
-            state.width = parseInt(paramWidth.value);
-            state.length = parseInt(paramLength.value);
-            const newKey = getCurrentOptionKey();
+        // ==================== 유틸리티 ====================
+        function updateViewerInfo() {
+            const bracingText = state.bracing ? 'Yes' : 'No';
+            const buildingText = state.buildingVisible ? 'Yes' : 'No';
+            const fileName = state.customFileName || '기본 형상 (생성됨)';
+            infoModel.textContent = `${state.width.toLocaleString()}×${state.length.toLocaleString()}mm, Bracing ${bracingText}, 빌딩 ${buildingText}`;
+            summaryWidth.textContent = `${state.width.toLocaleString()} mm`;
+            summaryLength.textContent = `${state.length.toLocaleString()} mm`;
+            summaryBracing.textContent = bracingText;
+            summaryBuilding.textContent = buildingText;
+            summaryStlScale.textContent = state.currentTransform.scale.toFixed(4);
+            summaryStlPos.textContent = `${state.currentTransform.posX.toFixed(1)} / ${state.currentTransform.posY.toFixed(1)} / ${state.currentTransform.posZ.toFixed(1)} m`;
+            summaryFile.textContent = fileName;
+        }
 
-            if (uploadedModelGroup && state.customFileName) {
-                modelCache.set(oldKey, {
-                    fileName: state.customFileName,
-                    file: state.lastUploadedFile,
-                    transform: {
-                        scale: state.currentTransform.scale,
-                        posX: state.currentTransform.posX,
-                        posY: state.currentTransform.posY,
-                        posZ: state.currentTransform.posZ,
-                        rotation: {
-                            x: state.currentTransform.rotation.x,
-                            y: state.currentTransform.rotation.y,
-                            z: state.currentTransform.rotation.z
-                        }
+        function applyTransform() {
+            if (!uploadedModelGroup) return;
+            const t = state.currentTransform;
+            uploadedModelGroup.scale.set(t.scale, t.scale, t.scale);
+            uploadedModelGroup.position.set(t.posX, t.posY, t.posZ);
+            uploadedModelGroup.rotation.copy(t.rotation);
+            applyGlobalOpacity();
+            updateViewerInfo();
+        }
+
+        function applyGlobalOpacity() {
+            if (!uploadedModelGroup) return;
+            uploadedModelGroup.traverse(child => {
+                if (child.isMesh && child.material) {
+                    if (Array.isArray(child.material)) child.material.forEach(mat => { mat.transparent = true; mat.opacity = state.globalOpacity; mat.needsUpdate = true; });
+                    else { child.material.transparent = true; child.material.opacity = state.globalOpacity; child.material.needsUpdate = true; }
+                }
+            });
+        }
+
+        function applySectionPlanes() {
+            const planes = [];
+            if (state.sectionPlanes.xy.enabled) {
+                const pos = state.sectionPlanes.xy.pos;
+                if (state.sectionPlanes.xy.invert) planes.push(new THREE.Plane(new THREE.Vector3(0,-1,0), pos));
+                else planes.push(new THREE.Plane(new THREE.Vector3(0,1,0), -pos));
+            }
+            if (state.sectionPlanes.zx.enabled) {
+                const pos = state.sectionPlanes.zx.pos;
+                if (state.sectionPlanes.zx.invert) planes.push(new THREE.Plane(new THREE.Vector3(0,0,-1), pos));
+                else planes.push(new THREE.Plane(new THREE.Vector3(0,0,1), -pos));
+            }
+            if (state.sectionPlanes.yz.enabled) {
+                const pos = state.sectionPlanes.yz.pos;
+                if (state.sectionPlanes.yz.invert) planes.push(new THREE.Plane(new THREE.Vector3(-1,0,0), pos));
+                else planes.push(new THREE.Plane(new THREE.Vector3(1,0,0), -pos));
+            }
+            const targetGroup = uploadedModelGroup || currentModelGroup;
+            if (targetGroup) {
+                targetGroup.traverse(child => {
+                    if (child.isMesh && child.material) {
+                        if (Array.isArray(child.material)) child.material.forEach(mat => { mat.clippingPlanes = planes; mat.clipShadows = true; mat.needsUpdate = true; });
+                        else { child.material.clippingPlanes = planes; child.material.clipShadows = true; child.material.needsUpdate = true; }
                     }
                 });
             }
-
-            loadingOverlay.classList.add('active');
-
-            setTimeout(() => {
-                const cached = modelCache.get(newKey);
-                if (cached && cached.file) {
-                    loadModelFile(cached.file, cached.transform);
-                } else {
-                    if (uploadedModelGroup) {
-                        scene.remove(uploadedModelGroup);
-                        disposeGroup(uploadedModelGroup);
-                        uploadedModelGroup = null;
+            if (buildingModelGroup && buildingModelGroup.visible) {
+                buildingModelGroup.traverse(child => {
+                    if (child.isMesh && child.material) {
+                        if (Array.isArray(child.material)) child.material.forEach(mat => { mat.clippingPlanes = planes; mat.clipShadows = true; mat.needsUpdate = true; });
+                        else { child.material.clippingPlanes = planes; child.material.clipShadows = true; child.material.needsUpdate = true; }
                     }
+                });
+            }
+        }
+
+        function updateEngineeringRule() {
+            const len = state.length;
+            if (len === 7450) {
+                engBeamHeight.textContent = '200 mm';
+                engFcuCount.textContent = '2개';
+                engLightingCount.textContent = '3개';
+            } else if (len === 8950) {
+                engBeamHeight.textContent = '250 mm';
+                engFcuCount.textContent = '2개';
+                engLightingCount.textContent = '4개';
+            } else if (len === 10000) {
+                engBeamHeight.textContent = '300 mm';
+                engFcuCount.textContent = '3개';
+                engLightingCount.textContent = '4개';
+            }
+        }
+
+        // ==================== 옵션 변경 ====================
+        function handleOptionChange() {
+            if (isUpdating) return;
+            isUpdating = true;
+            state.width = parseInt(paramWidth.value);
+            state.length = parseInt(paramLength.value);
+            const newKey = getCurrentOptionKey();
+            updateEngineeringRule();
+            loadingOverlay.classList.add('active');
+            setTimeout(() => {
+                const cfg = configurations.find(c => c.key === newKey);
+                if (cfg && cfg.file) {
+                    state.lastUploadedFile = cfg.file;
+                    loadModelFile(cfg.file, cfg.transform);
+                    state.buildingVisible = cfg.buildingVisible;
+                    if (buildingModelGroup) buildingModelGroup.visible = state.buildingVisible;
+                } else {
+                    if (uploadedModelGroup) { scene.remove(uploadedModelGroup); disposeGroup(uploadedModelGroup); uploadedModelGroup = null; }
                     state.customFileName = null;
-                    state.currentTransform = {
-                        scale: 0.001,
-                        posX: 5.0,
-                        posY: 0.2,
-                        posZ: 2.2,
-                        rotation: new THREE.Euler(0, 0, 0, 'XYZ')
-                    };
+                    state.currentTransform = { scale: DEFAULT_TRANSFORM.scale, posX: DEFAULT_TRANSFORM.posX, posY: DEFAULT_TRANSFORM.posY, posZ: DEFAULT_TRANSFORM.posZ, rotation: new THREE.Euler(0,0,0,'XYZ') };
                     fileNameDisplay.style.display = 'none';
-                    paramStlScale.disabled = true;
-                    paramStlPosX.disabled = true;
-                    paramStlPosY.disabled = true;
-                    paramStlPosZ.disabled = true;
+                    paramStlScale.disabled = true; paramStlPosX.disabled = true; paramStlPosY.disabled = true; paramStlPosZ.disabled = true;
                     generateDefaultModel();
                 }
+                if (cfg && cfg.buildingFile) {
+                    loadBuildingModelFile(cfg.buildingFile);
+                } else {
+                    generateBuildingModel();
+                }
+                // ===== [ADDED] 옵션 변경 시 building 변환 초기화 =====
+                resetBuildingTransformUI();
                 loadingOverlay.classList.remove('active');
                 isUpdating = false;
+                renderConfigList();
             }, 5000);
         }
 
-        // ===== 이벤트 리스너 =====
+        // ==================== 이벤트 ====================
         paramWidth.addEventListener('change', handleOptionChange);
         paramLength.addEventListener('change', handleOptionChange);
+        bracingBtns.forEach(btn => btn.addEventListener('click', () => {
+            bracingBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            state.bracing = btn.getAttribute('data-value') === 'yes';
+            handleOptionChange();
+        }));
+        buildingBtns.forEach(btn => btn.addEventListener('click', () => {
+            buildingBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            state.buildingVisible = btn.getAttribute('data-value') === 'yes';
+            if (buildingModelGroup) buildingModelGroup.visible = state.buildingVisible;
+            updateViewerInfo();
+            applySectionPlanes();
+        }));
 
-        bracingBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
-                bracingBtns.forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                state.bracing = btn.getAttribute('data-value') === 'yes';
-                handleOptionChange();
-            });
-        });
+        // 조명 이벤트
+        ambientIntensity.addEventListener('input', () => { state.lighting.ambientIntensity = parseFloat(ambientIntensity.value); ambientIntensityVal.textContent = state.lighting.ambientIntensity.toFixed(1); updateLighting(); });
+        keyAzimuth.addEventListener('input', () => { state.lighting.key.azimuth = parseFloat(keyAzimuth.value); keyAzimuthVal.textContent = state.lighting.key.azimuth + '°'; updateLighting(); });
+        keyElevation.addEventListener('input', () => { state.lighting.key.elevation = parseFloat(keyElevation.value); keyElevationVal.textContent = state.lighting.key.elevation + '°'; updateLighting(); });
+        keyIntensity.addEventListener('input', () => { state.lighting.key.intensity = parseFloat(keyIntensity.value); keyIntensityVal.textContent = state.lighting.key.intensity.toFixed(1); updateLighting(); });
+        fillAzimuth.addEventListener('input', () => { state.lighting.fill.azimuth = parseFloat(fillAzimuth.value); fillAzimuthVal.textContent = state.lighting.fill.azimuth + '°'; updateLighting(); });
+        fillElevation.addEventListener('input', () => { state.lighting.fill.elevation = parseFloat(fillElevation.value); fillElevationVal.textContent = state.lighting.fill.elevation + '°'; updateLighting(); });
+        fillIntensity.addEventListener('input', () => { state.lighting.fill.intensity = parseFloat(fillIntensity.value); fillIntensityVal.textContent = state.lighting.fill.intensity.toFixed(1); updateLighting(); });
+        rimAzimuth.addEventListener('input', () => { state.lighting.rim.azimuth = parseFloat(rimAzimuth.value); rimAzimuthVal.textContent = state.lighting.rim.azimuth + '°'; updateLighting(); });
+        rimElevation.addEventListener('input', () => { state.lighting.rim.elevation = parseFloat(rimElevation.value); rimElevationVal.textContent = state.lighting.rim.elevation + '°'; updateLighting(); });
+        rimIntensity.addEventListener('input', () => { state.lighting.rim.intensity = parseFloat(rimIntensity.value); rimIntensityVal.textContent = state.lighting.rim.intensity.toFixed(1); updateLighting(); });
 
-        buildingBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
-                buildingBtns.forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                state.buildingVisible = btn.getAttribute('data-value') === 'yes';
-                if (buildingModelGroup) {
-                    buildingModelGroup.visible = state.buildingVisible;
-                }
-                updateViewerInfo();
-            });
-        });
+        paramStlScale.addEventListener('change', () => { const val = parseFloat(paramStlScale.value); if (!isNaN(val) && val > 0) { state.currentTransform.scale = val; applyTransform(); } else paramStlScale.value = state.currentTransform.scale; });
+        paramStlPosX.addEventListener('change', () => { const val = parseFloat(paramStlPosX.value); if (!isNaN(val)) { state.currentTransform.posX = val; applyTransform(); } else paramStlPosX.value = state.currentTransform.posX; });
+        paramStlPosY.addEventListener('change', () => { const val = parseFloat(paramStlPosY.value); if (!isNaN(val)) { state.currentTransform.posY = val; applyTransform(); } else paramStlPosY.value = state.currentTransform.posY; });
+        paramStlPosZ.addEventListener('change', () => { const val = parseFloat(paramStlPosZ.value); if (!isNaN(val)) { state.currentTransform.posZ = val; applyTransform(); } else paramStlPosZ.value = state.currentTransform.posZ; });
 
-        paramStlScale.addEventListener('change', () => {
-            const val = parseFloat(paramStlScale.value);
-            if (!isNaN(val) && val > 0) {
-                state.currentTransform.scale = val;
-                applyTransform();
-            } else {
-                paramStlScale.value = state.currentTransform.scale;
-            }
-        });
-
-        paramStlPosX.addEventListener('change', () => {
-            const val = parseFloat(paramStlPosX.value);
-            if (!isNaN(val)) {
-                state.currentTransform.posX = val;
-                applyTransform();
-            } else {
-                paramStlPosX.value = state.currentTransform.posX;
-            }
-        });
-
-        paramStlPosY.addEventListener('change', () => {
-            const val = parseFloat(paramStlPosY.value);
-            if (!isNaN(val)) {
-                state.currentTransform.posY = val;
-                applyTransform();
-            } else {
-                paramStlPosY.value = state.currentTransform.posY;
-            }
-        });
-
-        paramStlPosZ.addEventListener('change', () => {
-            const val = parseFloat(paramStlPosZ.value);
-            if (!isNaN(val)) {
-                state.currentTransform.posZ = val;
-                applyTransform();
-            } else {
-                paramStlPosZ.value = state.currentTransform.posZ;
-            }
-        });
-
-        rotBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
-                if (!uploadedModelGroup) {
-                    alert('먼저 모델 파일을 업로드하세요.');
-                    return;
-                }
-                const axis = btn.getAttribute('data-axis');
-                const angle = Math.PI / 2;
-                const euler = state.currentTransform.rotation;
-                if (axis === 'x') euler.x += angle;
-                else if (axis === 'y') euler.y += angle;
-                else if (axis === 'z') euler.z += angle;
-                applyTransform();
-            });
-        });
+        rotBtns.forEach(btn => btn.addEventListener('click', () => {
+            if (!uploadedModelGroup) { alert('먼저 모델 파일을 업로드하세요.'); return; }
+            const axis = btn.getAttribute('data-axis');
+            const angle = Math.PI / 2;
+            const euler = state.currentTransform.rotation;
+            if (axis === 'x') euler.x += angle;
+            else if (axis === 'y') euler.y += angle;
+            else if (axis === 'z') euler.z += angle;
+            applyTransform();
+        }));
 
         stlFileInput.addEventListener('change', (e) => {
             const file = e.target.files[0];
@@ -1448,33 +1201,169 @@
                 state.lastUploadedFile = file;
                 loadModelFile(file, null);
                 const key = getCurrentOptionKey();
-                modelCache.set(key, {
-                    fileName: file.name,
-                    file: file,
-                    transform: null
-                });
+                const cfg = configurations.find(c => c.key === key);
+                if (cfg) {
+                    cfg.file = file;
+                    cfg.fileName = file.name;
+                    cfg.transform = { scale: state.currentTransform.scale, posX: state.currentTransform.posX, posY: state.currentTransform.posY, posZ: state.currentTransform.posZ, rotation: { x: state.currentTransform.rotation.x, y: state.currentTransform.rotation.y, z: state.currentTransform.rotation.z } };
+                }
+                renderConfigList();
             }
             stlFileInput.value = '';
         });
+
+        buildingFileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                loadBuildingModelFile(file);
+                const key = getCurrentOptionKey();
+                const cfg = configurations.find(c => c.key === key);
+                if (cfg) {
+                    cfg.buildingFile = file;
+                    cfg.buildingFileName = file.name;
+                }
+                renderConfigList();
+            }
+            buildingFileInput.value = '';
+        });
+
+        globalOpacitySlider.addEventListener('input', () => {
+            state.globalOpacity = parseFloat(globalOpacitySlider.value);
+            opacityValueSpan.textContent = Math.round(state.globalOpacity * 100) + '%';
+            applyGlobalOpacity();
+        });
+
+        applyTransformBtn.addEventListener('click', () => {
+            const t = state.currentTransform;
+            configurations.forEach(cfg => {
+                cfg.transform = { scale: t.scale, posX: t.posX, posY: t.posY, posZ: t.posZ, rotation: { x: t.rotation.x, y: t.rotation.y, z: t.rotation.z } };
+            });
+            renderConfigList();
+            alert('모든 configuration에 현재 변환이 적용되었습니다.');
+        });
+
+        // ===== [ADDED] building 변환 이벤트 =====
+        function onBuildingTransformChange() {
+            const scale = parseFloat(paramBuildingScale.value);
+            const posX = parseFloat(paramBuildingPosX.value);
+            const posY = parseFloat(paramBuildingPosY.value);
+            const posZ = parseFloat(paramBuildingPosZ.value);
+            const rotX = parseFloat(paramBuildingRotX.value);
+            const rotY = parseFloat(paramBuildingRotY.value);
+            const rotZ = parseFloat(paramBuildingRotZ.value);
+            if (!isNaN(scale) && scale > 0) state.buildingTransform.scale = scale;
+            if (!isNaN(posX)) state.buildingTransform.posX = posX;
+            if (!isNaN(posY)) state.buildingTransform.posY = posY;
+            if (!isNaN(posZ)) state.buildingTransform.posZ = posZ;
+            if (!isNaN(rotX)) state.buildingTransform.rotX = rotX;
+            if (!isNaN(rotY)) state.buildingTransform.rotY = rotY;
+            if (!isNaN(rotZ)) state.buildingTransform.rotZ = rotZ;
+            applyBuildingTransformToModel();
+        }
+
+        paramBuildingScale.addEventListener('input', onBuildingTransformChange);
+        paramBuildingPosX.addEventListener('input', onBuildingTransformChange);
+        paramBuildingPosY.addEventListener('input', onBuildingTransformChange);
+        paramBuildingPosZ.addEventListener('input', onBuildingTransformChange);
+        paramBuildingRotX.addEventListener('input', onBuildingTransformChange);
+        paramBuildingRotY.addEventListener('input', onBuildingTransformChange);
+        paramBuildingRotZ.addEventListener('input', onBuildingTransformChange);
+
+        applyBuildingTransformBtn.addEventListener('click', () => {
+            onBuildingTransformChange();
+            alert('빌딩 변환이 적용되었습니다.');
+        });
+
+        // 뷰 토글
+        viewToggleBtns.forEach(btn => btn.addEventListener('click', () => {
+            switchViewMode(btn.dataset.mode);
+        }));
 
         document.getElementById('menuToggle').addEventListener('click', () => {
             document.getElementById('sidebar').classList.toggle('open');
         });
 
         window.addEventListener('resize', () => {
-            const containerWidth = viewerArea.clientWidth;
-            const containerHeight = viewerArea.clientHeight;
-            camera.aspect = containerWidth / containerHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(containerWidth, containerHeight);
+            const aspect = viewerArea.clientWidth / viewerArea.clientHeight;
+            perspectiveCamera.aspect = aspect;
+            perspectiveCamera.updateProjectionMatrix();
+            const frustumSize = 20;
+            orthoCamera.left = -frustumSize * aspect / 2;
+            orthoCamera.right = frustumSize * aspect / 2;
+            orthoCamera.top = frustumSize / 2;
+            orthoCamera.bottom = -frustumSize / 2;
+            orthoCamera.updateProjectionMatrix();
+            renderer.setSize(viewerArea.clientWidth, viewerArea.clientHeight);
         });
 
+        // Section Plane 이벤트
+        document.querySelectorAll('#paramSectionXY .toggle-btn').forEach(btn => btn.addEventListener('click', () => {
+            document.querySelectorAll('#paramSectionXY .toggle-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            state.sectionPlanes.xy.enabled = btn.dataset.value === 'on';
+            document.getElementById('sectionXYPos').disabled = !state.sectionPlanes.xy.enabled;
+            applySectionPlanes();
+        }));
+        document.getElementById('sectionXYPos').addEventListener('input', (e) => { state.sectionPlanes.xy.pos = parseFloat(e.target.value); document.getElementById('sectionXYVal').textContent = state.sectionPlanes.xy.pos.toFixed(1) + ' m'; applySectionPlanes(); });
+        document.querySelectorAll('#paramSectionXYInvert .toggle-btn').forEach(btn => btn.addEventListener('click', () => {
+            document.querySelectorAll('#paramSectionXYInvert .toggle-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            state.sectionPlanes.xy.invert = btn.dataset.value === 'invert';
+            applySectionPlanes();
+        }));
+        document.querySelectorAll('#paramSectionZX .toggle-btn').forEach(btn => btn.addEventListener('click', () => {
+            document.querySelectorAll('#paramSectionZX .toggle-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            state.sectionPlanes.zx.enabled = btn.dataset.value === 'on';
+            document.getElementById('sectionZXPos').disabled = !state.sectionPlanes.zx.enabled;
+            applySectionPlanes();
+        }));
+        document.getElementById('sectionZXPos').addEventListener('input', (e) => { state.sectionPlanes.zx.pos = parseFloat(e.target.value); document.getElementById('sectionZXVal').textContent = state.sectionPlanes.zx.pos.toFixed(1) + ' m'; applySectionPlanes(); });
+        document.querySelectorAll('#paramSectionZXInvert .toggle-btn').forEach(btn => btn.addEventListener('click', () => {
+            document.querySelectorAll('#paramSectionZXInvert .toggle-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            state.sectionPlanes.zx.invert = btn.dataset.value === 'invert';
+            applySectionPlanes();
+        }));
+        document.querySelectorAll('#paramSectionYZ .toggle-btn').forEach(btn => btn.addEventListener('click', () => {
+            document.querySelectorAll('#paramSectionYZ .toggle-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            state.sectionPlanes.yz.enabled = btn.dataset.value === 'on';
+            document.getElementById('sectionYZPos').disabled = !state.sectionPlanes.yz.enabled;
+            applySectionPlanes();
+        }));
+        document.getElementById('sectionYZPos').addEventListener('input', (e) => { state.sectionPlanes.yz.pos = parseFloat(e.target.value); document.getElementById('sectionYZVal').textContent = state.sectionPlanes.yz.pos.toFixed(1) + ' m'; applySectionPlanes(); });
+        document.querySelectorAll('#paramSectionYZInvert .toggle-btn').forEach(btn => btn.addEventListener('click', () => {
+            document.querySelectorAll('#paramSectionYZInvert .toggle-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            state.sectionPlanes.yz.invert = btn.dataset.value === 'invert';
+            applySectionPlanes();
+        }));
+
+        // 트리 토글
+        const groupHeaders = document.querySelectorAll('.tree-group-header');
+        groupHeaders.forEach(header => header.addEventListener('click', () => {
+            const group = header.getAttribute('data-group');
+            const children = document.getElementById('group-' + group);
+            const arrow = header.querySelector('.arrow');
+            if (children) { children.classList.toggle('open'); arrow.classList.toggle('expanded'); }
+        }));
+        ['shape','building','buildingtransform','engrule','lighting','stltransform','sectionplane'].forEach((id, i) => {
+            const el = document.getElementById('group-' + id);
+            if (el) el.classList.add('open');
+            const headers = document.querySelectorAll('.tree-group-header');
+            if (headers[i]) headers[i].querySelector('.arrow').classList.add('expanded');
+        });
+
+        // 초기화
+        initConfigurations();
+        renderConfigList();
         initThree();
         updateViewerInfo();
-
-        console.log('모듈러 설계 DT 플랫폼 (가안) 초기화 완료');
-        console.log('Bracing: V자형 철골 구조물');
-        console.log('지원 형식: STL, GLTF, GLB');
+        updateEngineeringRule();
+        // building 변환 초기값 적용
+        resetBuildingTransformUI();
+        console.log('모듈러 설계 DT 플랫폼 (가안) - building 변환 기능 추가 완료');
     </script>
 </body>
 </html>
