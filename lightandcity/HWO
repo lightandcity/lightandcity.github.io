@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>Gantry Crane Sim — 4 Upper Trolleys</title>
+<style>
+  :root{ --accent:#4fd1ff; --panel:rgba(9,16,26,.78); }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;overflow:hidden;background:#0a1018;
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;}
+  canvas{display:block;position:fixed;inset:0;}
+  #hud{
+    position:fixed;top:14px;left:14px;z-index:10;
+    background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border:1px solid rgba(120,190,255,.18);border-radius:14px;padding:13px 16px;
+    color:#d6e6f7;font-size:12px;line-height:1.7;min-width:250px;
+    box-shadow:0 10px 34px rgba(0,0,0,.5);user-select:none;
+  }
+  #hud h1{font-size:12.5px;letter-spacing:.13em;text-transform:uppercase;
+    color:var(--accent);font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+  #hud h1::before{content:"";width:6px;height:6px;border-radius:50%;
+    background:var(--accent);box-shadow:0 0 10px var(--accent);}
+  .k{display:inline-block;min-width:20px;padding:1px 6px;margin-right:4px;
+    background:rgba(120,190,255,.14);border:1px solid rgba(120,190,255,.25);
+    border-radius:5px;font-family:ui-monospace,monospace;font-size:10.5px;
+    color:#a8d8ff;text-align:center;}
+  .row{display:flex;justify-content:space-between;gap:14px;opacity:.92;}
+  .row + .row{margin-top:3px;}
+  .tag{font-size:10px;color:#6f8fb0;letter-spacing:.03em;}
+  #stats{margin-top:10px;padding-top:9px;border-top:1px solid rgba(120,190,255,.14);
+    font-family:ui-monospace,monospace;font-size:11px;color:#8fb8d8;}
+  #stats b{color:#7fe3a0;font-weight:600;}
+  #pad{position:fixed;right:16px;bottom:16px;z-index:10;
+    display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,56px);
+    gap:7px;user-select:none;touch-action:none;}
+  #pad button{background:var(--panel);backdrop-filter:blur(10px);
+    border:1px solid rgba(120,190,255,.22);border-radius:12px;color:#bfe2ff;
+    font-size:11px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:2px;
+    transition:background .12s,transform .08s;-webkit-tap-highlight-color:transparent;}
+  #pad button:active,#pad button.on{background:rgba(79,209,255,.3);transform:scale(.94);color:#fff;}
+  #pad .empty{visibility:hidden;}
+  #pad .lbl{font-size:9px;letter-spacing:.03em;opacity:.7;font-weight:500;}
+  @media (max-width:640px){
+    #hud{font-size:11px;min-width:0;padding:10px 12px;}
+    #pad{grid-template-columns:repeat(3,50px);grid-template-rows:repeat(3,50px);}
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud">
+  <h1>Gantry Crane Sim</h1>
+  <div class="row"><span><span class="k">A</span><span class="k">D</span> 갠트리 주행</span><span class="tag">X축</span></div>
+  <div class="row"><span><span class="k">W</span><span class="k">S</span> 트롤리 이송</span><span class="tag">Z축</span></div>
+  <div class="row"><span><span class="k">Q</span><span class="k">E</span> 권상 / 권하</span><span class="tag">HOIST</span></div>
+  <div class="row"><span><span class="k">R</span> 리셋</span><span class="tag">마우스 드래그 = 회전</span></div>
+  <div class="row" style="margin-top:6px;font-size:10.5px;color:#87a8c8;">
+    <span>🏗 4 upper trolleys · 0 lower trolley</span>
+  </div>
+  <div id="stats">
+    블록 높이 <b id="s-h">0.0</b> m<br>
+    와이어 길이 <b id="s-l">0.0</b> m<br>
+    흔들림 <b id="s-s">0.0</b>°
+  </div>
+</div>
+
+<div id="pad">
+  <button class="empty"></button>
+  <button data-k="KeyQ"><span>▲</span><span class="lbl">HOIST</span></button>
+  <button class="empty"></button>
+  <button data-k="KeyA"><span>◀</span><span class="lbl">GANTRY</span></button>
+  <button class="empty"></button>
+  <button data-k="KeyD"><span>▶</span><span class="lbl">GANTRY</span></button>
+  <button data-k="KeyW"><span>▲</span><span class="lbl">TROLLEY</span></button>
+  <button data-k="KeyE"><span>▼</span><span class="lbl">HOIST</span></button>
+  <button data-k="KeyS"><span>▼</span><span class="lbl">TROLLEY</span></button>
+</div>
+
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+
+/* ============================================================
+   CONSTANTS
+   ============================================================ */
+const GRAVITY = -9.81;
+const FIXED_H = 1/240;
+const ITER    = 20;
+const NUM_SEG = 14;
+
+const BOX_MASS  = 10000;
+const ROPE_MASS = 15;
+
+// Ship block
+const BW = 14, BH = 6, BD = 9;
+const START_BLOCK_Y = 14;
+
+// Gantry
+const GANTRY_W = 14;
+const GANTRY_L = 26;
+const CRANE_H  = 30;
+
+const ROPE_R = 0.09;
+const UP = new THREE.Vector3(0, 1, 0);
+
+/* ============================================================
+   RENDERER / SCENE / CAMERA
+   ============================================================ */
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87a2bd);
+scene.fog = new THREE.Fog(0x87a2bd, 120, 460);
+
+const camera = new THREE.PerspectiveCamera(50, innerWidth/innerHeight, 0.1, 2000);
+
+/* ---------- Lights ---------- */
+scene.add(new THREE.HemisphereLight(0xc0d0e4, 0x404448, 0.95));
+const sun = new THREE.DirectionalLight(0xfff2e0, 2.1);
+sun.position.set(55, 75, 35);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -70; sun.shadow.camera.right = 70;
+sun.shadow.camera.top  =  70; sun.shadow.camera.bottom = -70;
+sun.shadow.camera.near = 1;   sun.shadow.camera.far    = 220;
+sun.shadow.bias = -0.0004;
+sun.shadow.normalBias = 0.05;
+scene.add(sun);
+const rim = new THREE.DirectionalLight(0x88bbff, 0.5);
+rim.position.set(-60, 40, -50);
+scene.add(rim);
+
+/* ---------- Ground ---------- */
+{
+  const s = 512, c = document.createElement('canvas');
+  c.width = c.height = s;
+  const g = c.getContext('2d');
+  g.fillStyle = '#5a6470'; g.fillRect(0,0,s,s);
+  for (let i=0; i<3200; i++){
+    const v = 70 + Math.random()*40;
+    g.fillStyle = `rgba(${v},${v+4},${v+10},0.32)`;
+    g.fillRect(Math.random()*s, Math.random()*s, 2, 2);
+  }
+  g.strokeStyle = 'rgba(140,160,180,.25)'; g.lineWidth = 2;
+  for (let i=0; i<=8; i++){
+    const p = i*s/8;
+    g.beginPath(); g.moveTo(p,0); g.lineTo(p,s); g.stroke();
+    g.beginPath(); g.moveTo(0,p); g.lineTo(s,p); g.stroke();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(40, 40);
+  tex.anisotropy = 8;
+  const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(700, 700),
+    new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95, color: 0x8894a4 })
+  );
+  ground.rotation.x = -Math.PI/2;
+  ground.receiveShadow = true;
+  scene.add(ground);
+}
+
+/* ============================================================
+   MATERIALS
+   ============================================================ */
+const matCrane    = new THREE.MeshStandardMaterial({ color: 0xe0a820, metalness: 0.55, roughness: 0.5 });
+const matDark     = new THREE.MeshStandardMaterial({ color: 0x2a2f38, metalness: 0.7, roughness: 0.4 });
+const matSteel    = new THREE.MeshStandardMaterial({ color: 0xa8b2bd, metalness: 0.9, roughness: 0.3 });
+const matBlock    = new THREE.MeshStandardMaterial({ color: 0xd8442a, metalness: 0.35, roughness: 0.55, emissive: 0x1a0400, emissiveIntensity: 0.35 });
+const matBlockRib = new THREE.MeshStandardMaterial({ color: 0x8a2a10, metalness: 0.4, roughness: 0.7 });
+const matLug      = new THREE.MeshStandardMaterial({ color: 0x50585f, metalness: 0.95, roughness: 0.2 });
+const matRope     = new THREE.MeshStandardMaterial({ color: 0x303840, metalness: 0.9, roughness: 0.35 });
+
+/* ============================================================
+   CRANE STRUCTURE — 4 UPPER TROLLEYS (NO LOWER)
+   ============================================================ */
+const craneGroup = new THREE.Group();
+scene.add(craneGroup);
+
+// 4 legs + bogies
+for (const sx of [-1,1]) for (const sz of [-1,1]) {
+  const leg = new THREE.Mesh(new THREE.BoxGeometry(1.2, CRANE_H, 1.2), matCrane);
+  leg.position.set(sx*GANTRY_W/2, CRANE_H/2, sz*GANTRY_L/2);
+  leg.castShadow = true; leg.receiveShadow = true;
+  craneGroup.add(leg);
+  const bogie = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.9, 3.0), matDark);
+  bogie.position.set(sx*GANTRY_W/2, 0.45, sz*GANTRY_L/2);
+  bogie.castShadow = true;
+  craneGroup.add(bogie);
+}
+
+// 2 upper girders (run in Z)
+for (const sx of [-1,1]) {
+  const girder = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.8, GANTRY_L + 3), matCrane);
+  girder.position.set(sx*GANTRY_W/2, CRANE_H, 0);
+  girder.castShadow = true; girder.receiveShadow = true;
+  craneGroup.add(girder);
+  const rail = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.25, GANTRY_L + 3), matSteel);
+  rail.position.set(sx*GANTRY_W/2, CRANE_H + 1.0, 0);
+  craneGroup.add(rail);
+}
+
+// End ties
+for (const sz of [-1,1]) {
+  const tie = new THREE.Mesh(new THREE.BoxGeometry(GANTRY_W + 2, 0.7, 0.7), matCrane);
+  tie.position.set(0, CRANE_H, sz*GANTRY_L/2);
+  tie.castShadow = true;
+  craneGroup.add(tie);
+}
+
+/* ---------- 4 Upper Trolleys (2 on each girder) ---------- */
+const upperTrolleys = [];
+for (const sx of [-1, 1]) {
+  for (const sz of [-1, 1]) {
+    const g = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.2, 3.6), matDark);
+    body.castShadow = true; g.add(body);
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.35, 2.9), matSteel);
+    frame.position.y = 0.75; g.add(frame);
+    const pulley = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.7, 12), matSteel);
+    pulley.rotation.z = Math.PI/2; pulley.position.y = -0.62; g.add(pulley);
+    const hook = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.55, 0.32), matSteel);
+    hook.position.y = -1.0; g.add(hook);
+    // trolley Z position: front/back offset from trolleyZ
+    g.position.set(sx * GANTRY_W/2, CRANE_H + 0.6, sz * BD/2);
+    craneGroup.add(g);
+    upperTrolleys.push({ group: g, sx, sz });
+  }
+}
+
+/* ============================================================
+   SHIP BLOCK
+   ============================================================ */
+const blockGroup = new THREE.Group();
+scene.add(blockGroup);
+
+const hull = new THREE.Mesh(new THREE.BoxGeometry(BW, BH, BD), matBlock);
+hull.castShadow = true; hull.receiveShadow = true;
+blockGroup.add(hull);
+
+blockGroup.add(new THREE.LineSegments(
+  new THREE.EdgesGeometry(new THREE.BoxGeometry(BW, BH, BD)),
+  new THREE.LineBasicMaterial({ color: 0xff9050 })
+));
+
+for (let i = -3; i <= 3; i++) for (const sz of [-1, 1]) {
+  const rib = new THREE.Mesh(new THREE.BoxGeometry(0.3, BH*0.9, 0.3), matBlockRib);
+  rib.position.set(i * 2.0, 0, sz * (BD/2 + 0.15));
+  rib.castShadow = true;
+  blockGroup.add(rib);
+}
+for (const sx of [-1, 1]) {
+  const beam = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, BD + 0.3), matBlockRib);
+  beam.position.set(sx * (BW/2 - 1.0), BH/2 + 0.2, 0);
+  beam.castShadow = true;
+  blockGroup.add(beam);
+}
+for (const sz of [-1, 1]) {
+  const beam = new THREE.Mesh(new THREE.BoxGeometry(BW - 1.5, 0.35, 0.35), matBlockRib);
+  beam.position.set(0, BH/2 + 0.2, sz * (BD/2 - 1.0));
+  blockGroup.add(beam);
+}
+
+/* ---------- 4 Lugs (all on top surface corners) ---------- */
+const LUG_LOCAL = [
+  new THREE.Vector3(-BW/2, +BH/2, -BD/2),  // 0 back-left
+  new THREE.Vector3(+BW/2, +BH/2, -BD/2),  // 1 back-right
+  new THREE.Vector3(-BW/2, +BH/2, +BD/2),  // 2 front-left
+  new THREE.Vector3(+BW/2, +BH/2, +BD/2),  // 3 front-right
+];
+
+for (let i = 0; i < 4; i++) {
+  const lugGroup = new THREE.Group();
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.4, 1.0), matLug);
+  plate.position.y = 0.7; plate.castShadow = true;
+  lugGroup.add(plate);
+  const eye = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 1.2, 10), matSteel);
+  eye.rotation.x = Math.PI/2; eye.position.y = 0.9;
+  lugGroup.add(eye);
+  lugGroup.position.copy(LUG_LOCAL[i]);
+  blockGroup.add(lugGroup);
+}
+
+/* ============================================================
+   PHYSICS STATE
+   ============================================================ */
+const blockCenter = new THREE.Vector3(0, START_BLOCK_Y, 0);
+let blockRot = [1,0,0, 0,1,0, 0,0,1];
+
+const boxP = [];
+const ropes = [];
+const freeParticles = [];
+
+const boxLocal = [];
+for (let i = 0; i < 8; i++) {
+  boxLocal.push(new THREE.Vector3(
+    (i & 1 ? 0.5 : -0.5) * BW,
+    (i & 2 ? 0.5 : -0.5) * BH,
+    (i & 4 ? 0.5 : -0.5) * BD
+  ));
+}
+
+// rope r → top corner index (all 4 top corners)
+const ROPE_TO_CORNER = [2, 3, 6, 7];
+
+const craneState = {
+  gantryX: 0, gantryVX: 0,
+  trolleyZ: 0, trolleyVZ: 0,
+  targetBlockY: START_BLOCK_Y
+};
+
+function makeParticle(x, y, z, mass) {
+  return {
+    pos: new THREE.Vector3(x, y, z),
+    prev: new THREE.Vector3(x, y, z),
+    vel: new THREE.Vector3(),
+    mass,
+    invMass: mass > 0 ? 1/mass : 0
+  };
+}
+
+/* ---------- Anchor positions — all on upper girders ---------- */
+function getAnchorWorld(r, out) {
+  const gx = craneState.gantryX;
+  const gz = craneState.trolleyZ;
+  switch (r) {
+    case 0: // upper-left, back
+      out.set(gx - GANTRY_W/2, CRANE_H + 0.6 - 1.0, gz - BD/2); break;
+    case 1: // upper-right, back
+      out.set(gx + GANTRY_W/2, CRANE_H + 0.6 - 1.0, gz - BD/2); break;
+    case 2: // upper-left, front
+      out.set(gx - GANTRY_W/2, CRANE_H + 0.6 - 1.0, gz + BD/2); break;
+    case 3: // upper-right, front
+      out.set(gx + GANTRY_W/2, CRANE_H + 0.6 - 1.0, gz + BD/2); break;
+  }
+  return out;
+}
+
+function computeRestLength(r) {
+  const anchor = getAnchorWorld(r, new THREE.Vector3());
+  const targetBlock = new THREE.Vector3(0, craneState.targetBlockY, 0);
+  const lugTarget = LUG_LOCAL[r].clone().add(targetBlock);
+  return anchor.distanceTo(lugTarget);
+}
+
+/* ---------- Build / rebuild ---------- */
+function buildPhysics() {
+  boxP.length = 0; ropes.length = 0; freeParticles.length = 0;
+
+  craneState.gantryX = 0; craneState.gantryVX = 0;
+  craneState.trolleyZ = 0; craneState.trolleyVZ = 0;
+  craneState.targetBlockY = START_BLOCK_Y;
+
+  for (let i = 0; i < 8; i++) {
+    const q = boxLocal[i];
+    const p = makeParticle(q.x, START_BLOCK_Y + q.y, q.z, BOX_MASS);
+    boxP.push(p);
+    freeParticles.push(p);
+  }
+
+  for (let r = 0; r < 4; r++) {
+    const chain = [];
+    const anchor = getAnchorWorld(r, new THREE.Vector3());
+    const cornerP = boxP[ROPE_TO_CORNER[r]];
+
+    chain.push(makeParticle(anchor.x, anchor.y, anchor.z, 0));
+    for (let i = 1; i < NUM_SEG; i++) {
+      const t = i / NUM_SEG;
+      chain.push(makeParticle(
+        anchor.x + (cornerP.pos.x - anchor.x) * t,
+        anchor.y + (cornerP.pos.y - anchor.y) * t,
+        anchor.z + (cornerP.pos.z - anchor.z) * t,
+        ROPE_MASS
+      ));
+    }
+    chain.push(cornerP);
+    for (let i = 1; i < chain.length - 1; i++) freeParticles.push(chain[i]);
+
+    ropes.push({ chain, restLen: computeRestLength(r) / NUM_SEG });
+  }
+
+  solveShapeMatching(1.0);
+  blockCenter.set(0, START_BLOCK_Y, 0);
+  blockRot = [1,0,0, 0,1,0, 0,0,1];
+  updateBlockVisual();
+}
+
+/* ---------- Polar decomposition ---------- */
+function extractRotation(a) {
+  let maxV = 1e-12;
+  for (let i = 0; i < 9; i++) { const v = Math.abs(a[i]); if (v > maxV) maxV = v; }
+  const r = [
+    a[0]/maxV, a[1]/maxV, a[2]/maxV,
+    a[3]/maxV, a[4]/maxV, a[5]/maxV,
+    a[6]/maxV, a[7]/maxV, a[8]/maxV
+  ];
+  for (let it = 0; it < 15; it++) {
+    const r00=r[0], r01=r[1], r02=r[2], r10=r[3], r11=r[4], r12=r[5], r20=r[6], r21=r[7], r22=r[8];
+    const det = r00*(r11*r22 - r12*r21) - r01*(r10*r22 - r12*r20) + r02*(r10*r21 - r11*r20);
+    if (Math.abs(det) < 1e-12) break;
+    const id = 1/det;
+    const i00=(r11*r22-r12*r21)*id, i01=(r02*r21-r01*r22)*id, i02=(r01*r12-r02*r11)*id;
+    const i10=(r12*r20-r10*r22)*id, i11=(r00*r22-r02*r20)*id, i12=(r02*r10-r00*r12)*id;
+    const i20=(r10*r21-r11*r20)*id, i21=(r01*r20-r00*r21)*id, i22=(r00*r11-r01*r10)*id;
+    r[0]=0.5*(r00+i00); r[1]=0.5*(r01+i10); r[2]=0.5*(r02+i20);
+    r[3]=0.5*(r10+i01); r[4]=0.5*(r11+i11); r[5]=0.5*(r12+i21);
+    r[6]=0.5*(r20+i02); r[7]=0.5*(r21+i12); r[8]=0.5*(r22+i22);
+  }
+  return r;
+}
+
+function solveShapeMatching(stiffness) {
+  let cx=0, cy=0, cz=0, tm=0;
+  for (let i = 0; i < 8; i++) {
+    const p = boxP[i], m = p.mass;
+    cx += p.pos.x*m; cy += p.pos.y*m; cz += p.pos.z*m; tm += m;
+  }
+  if (tm < 1e-12) return;
+  const inv = 1/tm; cx *= inv; cy *= inv; cz *= inv;
+
+  let a00=0,a01=0,a02=0,a10=0,a11=0,a12=0,a20=0,a21=0,a22=0;
+  for (let i = 0; i < 8; i++) {
+    const p = boxP[i], m = p.mass, q = boxLocal[i];
+    const dx = p.pos.x-cx, dy = p.pos.y-cy, dz = p.pos.z-cz;
+    a00+=m*dx*q.x; a01+=m*dx*q.y; a02+=m*dx*q.z;
+    a10+=m*dy*q.x; a11+=m*dy*q.y; a12+=m*dy*q.z;
+    a20+=m*dz*q.x; a21+=m*dz*q.y; a22+=m*dz*q.z;
+  }
+  const R = extractRotation([a00,a01,a02,a10,a11,a12,a20,a21,a22]);
+
+  for (let i = 0; i < 8; i++) {
+    const p = boxP[i], q = boxLocal[i];
+    const gx = cx + R[0]*q.x + R[1]*q.y + R[2]*q.z;
+    const gy = cy + R[3]*q.x + R[4]*q.y + R[5]*q.z;
+    const gz = cz + R[6]*q.x + R[7]*q.y + R[8]*q.z;
+    p.pos.x += (gx - p.pos.x) * stiffness;
+    p.pos.y += (gy - p.pos.y) * stiffness;
+    p.pos.z += (gz - p.pos.z) * stiffness;
+  }
+  blockCenter.set(cx, cy, cz);
+  blockRot = R;
+}
+
+function solveRopes() {
+  for (let r = 0; r < 4; r++) {
+    const ch = ropes[r].chain;
+    const rest = ropes[r].restLen;
+    for (let i = 0; i < ch.length - 1; i++) {
+      const a = ch[i], b = ch[i+1];
+      const dx = a.pos.x-b.pos.x, dy = a.pos.y-b.pos.y, dz = a.pos.z-b.pos.z;
+      const len = Math.sqrt(dx*dx + dy*dy + dz*dz);
+      if (len <= rest || len < 1e-9) continue;
+      const wA = a.invMass, wB = b.invMass, wS = wA + wB;
+      if (wS < 1e-12) continue;
+      const diff = (len - rest) / (len * wS);
+      a.pos.x -= dx*diff*wA; a.pos.y -= dy*diff*wA; a.pos.z -= dz*diff*wA;
+      b.pos.x += dx*diff*wB; b.pos.y += dy*diff*wB; b.pos.z += dz*diff*wB;
+    }
+  }
+}
+
+function solveGround() {
+  for (let i = 0; i < freeParticles.length; i++) {
+    const p = freeParticles[i];
+    if (p.pos.y < 0) p.pos.y = 0;
+  }
+}
+
+const _anchorTmp = new THREE.Vector3();
+
+function physicsStep(h) {
+  for (let r = 0; r < 4; r++) {
+    const a = ropes[r].chain[0];
+    getAnchorWorld(r, _anchorTmp);
+    a.pos.copy(_anchorTmp);
+    a.prev.copy(_anchorTmp);
+    a.vel.set(0,0,0);
+    ropes[r].restLen = computeRestLength(r) / NUM_SEG;
+  }
+
+  for (let i = 0; i < freeParticles.length; i++) {
+    const p = freeParticles[i];
+    p.vel.y += GRAVITY * h;
+    p.vel.multiplyScalar(0.9995);
+    p.prev.copy(p.pos);
+    p.pos.addScaledVector(p.vel, h);
+  }
+
+  for (let it = 0; it < ITER; it++) {
+    solveRopes();
+    solveShapeMatching(1.0);
+    solveGround();
+  }
+
+  for (let i = 0; i < freeParticles.length; i++) {
+    const p = freeParticles[i];
+    p.vel.subVectors(p.pos, p.prev).divideScalar(h);
+    if (p.pos.y < 0.05 && p.vel.y < 0.5) { p.vel.x *= 0.85; p.vel.z *= 0.85; }
+  }
+}
+
+/* ============================================================
+   WIRE VISUALS
+   ============================================================ */
+const ropeMeshes = [];
+{
+  const segGeo = new THREE.CylinderGeometry(1, 1, 1, 6, 1);
+  for (let r = 0; r < 4; r++) {
+    const arr = [];
+    for (let i = 0; i < NUM_SEG; i++) {
+      const m = new THREE.Mesh(segGeo, matRope);
+      m.castShadow = true;
+      scene.add(m);
+      arr.push(m);
+    }
+    ropeMeshes.push(arr);
+  }
+}
+
+const _q = new THREE.Quaternion();
+const _dir = new THREE.Vector3();
+
+function updateRopeVisuals() {
+  for (let r = 0; r < 4; r++) {
+    const ch = ropes[r].chain;
+    for (let i = 0; i < NUM_SEG; i++) {
+      const a = ch[i].pos, b = ch[i+1].pos;
+      const m = ropeMeshes[r][i];
+      const dx = b.x-a.x, dy = b.y-a.y, dz = b.z-a.z;
+      const len = Math.sqrt(dx*dx + dy*dy + dz*dz) || 1e-5;
+      m.position.set((a.x+b.x)*0.5, (a.y+b.y)*0.5, (a.z+b.z)*0.5);
+      _dir.set(dx/len, dy/len, dz/len);
+      _q.setFromUnitVectors(UP, _dir);
+      m.quaternion.copy(_q);
+      m.scale.set(ROPE_R, len * 1.04, ROPE_R);
+    }
+  }
+}
+
+/* ============================================================
+   BLOCK VISUAL
+   ============================================================ */
+const _m4 = new THREE.Matrix4();
+
+function updateBlockVisual() {
+  const c = blockCenter;
+  if (!isFinite(c.x) || !isFinite(c.y) || !isFinite(c.z)) {
+    blockGroup.position.set(0, START_BLOCK_Y, 0);
+    blockGroup.quaternion.identity();
+    return;
+  }
+  const R = blockRot;
+  _m4.set(
+    R[0], R[1], R[2], 0,
+    R[3], R[4], R[5], 0,
+    R[6], R[7], R[8], 0,
+    0, 0, 0, 1
+  );
+  blockGroup.position.copy(c);
+  blockGroup.quaternion.setFromRotationMatrix(_m4);
+}
+
+/* ============================================================
+   CRANE VISUAL SYNC — 4 upper trolleys, all on girders
+   ============================================================ */
+function updateCraneVisual() {
+  craneGroup.position.x = craneState.gantryX;
+  for (const t of upperTrolleys) {
+    t.group.position.set(
+      t.sx * GANTRY_W/2,
+      CRANE_H + 0.6,
+      craneState.trolleyZ + t.sz * BD/2
+    );
+  }
+}
+
+/* ============================================================
+   CAMERA ORBIT
+   ============================================================ */
+const orbit = {
+  target: new THREE.Vector3(0, 16, 0),
+  dist: 62,
+  theta: Math.PI * 0.24,
+  phi: Math.PI * 0.36,
+  apply() {
+    const sp = Math.sin(this.phi), cp = Math.cos(this.phi);
+    camera.position.set(
+      this.target.x + this.dist * sp * Math.sin(this.theta),
+      this.target.y + this.dist * cp,
+      this.target.z + this.dist * sp * Math.cos(this.theta)
+    );
+    camera.lookAt(this.target);
+  }
+};
+
+let dragging = false, lastPX = 0, lastPY = 0;
+canvas.addEventListener('pointerdown', e => {
+  dragging = true; lastPX = e.clientX; lastPY = e.clientY;
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointermove', e => {
+  if (!dragging) return;
+  const dx = e.clientX - lastPX, dy = e.clientY - lastPY;
+  lastPX = e.clientX; lastPY = e.clientY;
+  orbit.theta -= dx * 0.005;
+  orbit.phi = Math.max(0.1, Math.min(Math.PI * 0.49, orbit.phi - dy * 0.005));
+});
+canvas.addEventListener('pointerup',   () => dragging = false);
+canvas.addEventListener('pointercancel',() => dragging = false);
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  orbit.dist = Math.max(20, Math.min(220, orbit.dist * (1 + e.deltaY * 0.001)));
+}, { passive: false });
+
+/* ============================================================
+   INPUT
+   ============================================================ */
+const keys = Object.create(null);
+addEventListener('keydown', e => {
+  if (e.code === 'KeyR') { reset(); return; }
+  keys[e.code] = true;
+  if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();
+});
+addEventListener('keyup', e => keys[e.code] = false);
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+
+document.querySelectorAll('#pad button[data-k]').forEach(btn => {
+  const code = btn.dataset.k;
+  const on  = e => { e.preventDefault(); keys[code] = true;  btn.classList.add('on'); };
+  const off = e => { e.preventDefault(); keys[code] = false; btn.classList.remove('on'); };
+  btn.addEventListener('pointerdown', on);
+  btn.addEventListener('pointerup', off);
+  btn.addEventListener('pointerleave', off);
+  btn.addEventListener('pointercancel', off);
+  btn.addEventListener('contextmenu', e => e.preventDefault());
+});
+
+const MAX_SPEED = 4.5;
+const HOIST_SPEED = 3.0;
+
+function updateControls(dt) {
+  const ax = (keys['KeyD'] || keys['ArrowRight'] ? 1 : 0) - (keys['KeyA'] || keys['ArrowLeft'] ? 1 : 0);
+  const az = (keys['KeyW'] || keys['ArrowUp']    ? 1 : 0) - (keys['KeyS'] || keys['ArrowDown'] ? 1 : 0);
+  const ah = (keys['KeyQ'] ? 1 : 0) - (keys['KeyE'] ? 1 : 0);
+
+  const k = 1 - Math.pow(0.001, dt);
+
+  craneState.gantryVX  += (ax * MAX_SPEED - craneState.gantryVX) * k;
+  craneState.trolleyVZ += (az * MAX_SPEED - craneState.trolleyVZ) * k;
+
+  craneState.gantryX  += craneState.gantryVX  * dt;
+  craneState.trolleyZ += craneState.trolleyVZ * dt;
+
+  craneState.gantryX  = Math.max(-24, Math.min(24, craneState.gantryX));
+  craneState.trolleyZ = Math.max(-7,  Math.min(7,  craneState.trolleyZ));
+
+  craneState.targetBlockY += ah * HOIST_SPEED * dt;
+  craneState.targetBlockY = Math.max(3.2, Math.min(24, craneState.targetBlockY));
+}
+
+/* ============================================================
+   RESET
+   ============================================================ */
+function reset() {
+  buildPhysics();
+  updateCraneVisual();
+  updateBlockVisual();
+}
+
+/* ============================================================
+   HUD
+   ============================================================ */
+const elH = document.getElementById('s-h');
+const elL = document.getElementById('s-l');
+const elS = document.getElementById('s-s');
+let hudTimer = 0;
+
+function updateHUD(dt) {
+  hudTimer += dt;
+  if (hudTimer < 0.1) return;
+  hudTimer = 0;
+
+  elH.textContent = isFinite(blockCenter.y) ? blockCenter.y.toFixed(1) : '—';
+  elL.textContent = computeRestLength(0).toFixed(1);
+
+  const anchor = getAnchorWorld(0, new THREE.Vector3());
+  const lug = boxP[ROPE_TO_CORNER[0]].pos;
+  const dx = lug.x - anchor.x, dy = lug.y - anchor.y, dz = lug.z - anchor.z;
+  const horiz = Math.sqrt(dx*dx + dz*dz);
+  const ang = Math.atan2(horiz, Math.abs(dy) + 1e-6) * 180 / Math.PI;
+  elS.textContent = isFinite(ang) ? ang.toFixed(1) : '—';
+}
+
+/* ============================================================
+   INIT & LOOP
+   ============================================================ */
+buildPhysics();
+updateCraneVisual();
+updateBlockVisual();
+orbit.apply();
+
+let lastT = performance.now();
+let accumulator = 0;
+
+function animate() {
+  requestAnimationFrame(animate);
+  const now = performance.now();
+  let dt = (now - lastT) / 1000;
+  lastT = now;
+  if (dt > 0.1) dt = 0.1;
+
+  updateControls(dt);
+  updateCraneVisual();
+
+  accumulator += dt;
+  let steps = 0;
+  while (accumulator >= FIXED_H && steps < 16) {
+    physicsStep(FIXED_H);
+    accumulator -= FIXED_H;
+    steps++;
+  }
+  if (steps >= 16) accumulator = 0;
+
+  updateBlockVisual();
+  updateRopeVisuals();
+  orbit.apply();
+  updateHUD(dt);
+
+  renderer.render(scene, camera);
+}
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+animate();
+</script>
+</body>
+</html>
