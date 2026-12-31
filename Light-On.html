@@ -1835,6 +1835,75 @@ button.on, #skModeSeg button[data-sk-mode].on, #skT_select.on,
 @media (max-width: 360px) {
   #top .logo > .cad-brand-name { display: none; }
 }
+.trace-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 151;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: var(--scrim);
+  backdrop-filter: blur(5px);
+}
+.trace-modal.on { display: flex; }
+.trace-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(620px, 100%);
+  max-height: min(720px, 94vh);
+  overflow: hidden;
+  border: 1px solid var(--line2);
+  border-top: 3px solid var(--brand4);
+  background: var(--surface);
+  box-shadow: 0 24px 80px rgba(0,0,0,.42);
+}
+.trace-head, .trace-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 15px;
+  background: var(--surface2);
+}
+.trace-head { border-bottom: 1px solid var(--line); }
+.trace-head > div { flex: 1; }
+.trace-head h2 { font-size: 15px; }
+.trace-head p, .trace-foot p { color: var(--sub); font-size: 10px; line-height: 1.5; }
+.trace-body { overflow: auto; padding: 14px 15px; }
+.trace-form { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.trace-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.trace-field.wide { grid-column: 1 / -1; }
+.trace-field label { color: var(--sub); font-size: 11px; }
+.trace-field select, .trace-field input { width: 100%; }
+.trace-note {
+  margin: 11px 0;
+  padding: 9px 10px;
+  border-left: 2px solid var(--info);
+  background: var(--bg2);
+  color: var(--sub);
+  font-size: 10px;
+  line-height: 1.55;
+}
+.trace-status {
+  min-height: 38px;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  background: var(--bg2);
+  color: var(--sub);
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.trace-status.error { border-color: var(--danger); color: var(--danger); }
+.trace-status.ok { border-color: var(--ok); color: var(--ok); }
+.trace-foot { justify-content: space-between; border-top: 1px solid var(--line); }
+.trace-foot .row { margin: 0; }
+@media (max-width: 520px) {
+  .trace-modal { padding: 8px; }
+  .trace-form { grid-template-columns: 1fr; }
+  .trace-field.wide { grid-column: auto; }
+  .trace-foot { align-items: flex-start; flex-direction: column; }
+}
 </style>
 </head>
 <body>
@@ -2150,9 +2219,9 @@ button.on, #skModeSeg button[data-sk-mode].on, #skT_select.on,
   <button
     class="navbtn"
     id="projBtn"
-    title="원근 / 아이소"><svg
+    title="현재 뷰: Perspective"><svg
     class="icn"><use href="#i-cube"/></svg><span
-    id="projTxt">아이소 뷰</span></button>
+    id="projTxt">Perspective</span></button>
   <button
     class="navbtn"
     id="fitBtn"
@@ -2437,12 +2506,12 @@ button.on, #skModeSeg button[data-sk-mode].on, #skT_select.on,
           <select
     id="skAngStep">
             <option
-    value="0">각도자유</option>
+    value="0"
+    selected>각도자유</option>
             <option
     value="15">15°</option>
             <option
-    value="30"
-    selected>30°</option>
+    value="30">30°</option>
             <option
     value="45">45°</option>
             <option
@@ -3537,8 +3606,7 @@ button.on, #skModeSeg button[data-sk-mode].on, #skT_select.on,
           <label
     style="min-width:auto"><input
     type="checkbox"
-    id="linkChk"
-    checked>3D·지도 연동</label>
+    id="linkChk">3D·지도 연동</label>
           <button
     id="mapFitBtn">모델 위치로</button>
         </div>
@@ -3604,6 +3672,34 @@ button.on, #skModeSeg button[data-sk-mode].on, #skT_select.on,
     class="note"></div>
         <div
     class="sep"></div>
+        <h3>주변 GIS 정보</h3>
+        <div class="row">
+          <label>대상</label>
+          <select id="gisScope" style="flex:1"><option value="view">현재 지도 중심</option></select>
+          <label>반경</label>
+          <select id="gisRadius"><option value="250">250 m</option><option value="500" selected>500 m</option><option value="1000">1 km</option></select>
+        </div>
+        <div class="row">
+          <button type="button" id="gisScanBtn" class="pri">주변 조사</button>
+          <button type="button" id="gisImportBtn">GeoJSON 불러오기</button>
+          <button type="button" id="gisExportBtn" disabled>GeoJSON 저장</button>
+          <button type="button" id="gisClearBtn">레이어 지우기</button>
+          <input type="file" id="gisImportInput" accept=".geojson,.json,application/geo+json,application/json" hidden>
+          <label style="min-width:auto"><input type="checkbox" id="gisVisible" disabled>표시</label>
+        </div>
+        <div class="row" id="gisFilters" style="flex-wrap:wrap">
+          <label style="min-width:auto"><input type="checkbox" id="gisFilterTransport" checked disabled>도로·철도</label>
+          <label style="min-width:auto"><input type="checkbox" id="gisFilterWater" checked disabled>물·하천</label>
+          <label style="min-width:auto"><input type="checkbox" id="gisFilterGreen" checked disabled>공원·녹지</label>
+          <label style="min-width:auto"><input type="checkbox" id="gisFilterLanduse" checked disabled>토지이용</label>
+          <label style="min-width:auto"><input type="checkbox" id="gisFilterFacility" checked disabled>주요시설</label>
+          <label style="min-width:auto"><input type="checkbox" id="gisFilterOther" checked disabled>사용자 레이어</label>
+        </div>
+        <div id="gisStatus" class="note" role="status" aria-live="polite">지도에서 조회한 주변 GIS와 GeoJSON을 2D 지도·3D 장면에 표시합니다.</div>
+        <div id="gisSummary" class="note"></div>
+        <p class="note">인터넷 필요 · 조회 시 선택 중심 좌표가 공개 Overpass API로 전달됩니다. OSM 참고 정보이며 공식 용도지역·지적·인허가 판정이 아닙니다. 조회 범위는 선택 중심점 기준 원형 반경입니다. © OpenStreetMap contributors · ODbL</p>
+        <div
+    class="sep"></div>
         <h3>3D 바닥 타일</h3>
         <div
     class="row">
@@ -3619,6 +3715,10 @@ button.on, #skModeSeg button[data-sk-mode].on, #skT_select.on,
           <select
     id="tileN"><option>3</option><option
     selected>5</option><option>7</option><option>9</option></select>
+        </div>
+        <div class="row">
+          <label style="min-width:auto"><input type="checkbox" id="terrain3dChk">지형 고도</label>
+          <span class="note">공개 DEM 높낮이로 3D 지형을 만듭니다.</span>
         </div>
         <div
     class="row">
@@ -3643,6 +3743,11 @@ button.on, #skModeSeg button[data-sk-mode].on, #skT_select.on,
     id="tileRefresh"
     class="pri">타일 갱신</button>
         </div>
+        <div class="row">
+          <button type="button" id="tileBuildingImportBtn" class="pri">타일 범위 건물 윤곽 가져오기</button>
+        </div>
+        <p class="note">타일의 지리 범위에서 OpenStreetMap 건물 외곽선을 받아 스케치와 3D 매스를 생성합니다. 인터넷 연결이 필요합니다.</p>
+        <p class="note">지형 고도는 Mapzen Terrarium 공개 DEM(SRTM 등 공개 고도자료) 기반이며, 해상도와 정확도는 지역별로 다릅니다.</p>
         <div
     class="row">
           <label>타일 밝기</label>
@@ -3955,8 +4060,7 @@ button.on, #skModeSeg button[data-sk-mode].on, #skT_select.on,
     class="row"><label
     style="min-width:auto"><input
     type="checkbox"
-    id="npDemo"
-    checked>예시 모델 포함 (화정동 아파트 단지)</label></div>
+    id="npDemo">예시 모델 포함 (화정동 아파트 단지)</label></div>
   <div
     class="row"
     style="justify-content:flex-end"><button
@@ -4210,7 +4314,7 @@ button.on, #skModeSeg button[data-sk-mode].on, #skT_select.on,
     for (const id of ['skSplit', 'skPrev', 'skUnder']) viewRow.append(get(id));
     const viewNote = document.createElement('p');
     viewNote.id = 'skViewLegend';
-    viewNote.textContent = '기본은 2D입니다. 3D 분할과 배경 참조는 각각 켤 수 있습니다.';
+    viewNote.textContent = '기본은 2D와 배경 참조입니다. 3D 분할은 선택적으로 켤 수 있습니다.';
 
     entries.forEach(([key, title, nodes]) => {
       const button = makeButton(title, 'cadSkButton-' + key);
@@ -6329,7 +6433,7 @@ function clamp(v, a, b){
 
 const Z_GRID = 0.02;
 const Z_MAP = 0.06;
-const Z_AREA = 0.12;
+const Z_AREA = 0.9;
 const Z_HEAT = 0.16;
 const Z_LINE = 0.18;
 const Z_SK = 0.24;
@@ -6570,7 +6674,12 @@ function newModel(){
     /* 환경 레이어 — 프로젝트마다 독립적으로 유지됩니다.
        map3d: 3D 바닥 타일 / grid: 지면 그리드 / paths: 태양 궤적 */
     layers:{
-      map3d:{ visible:true, meta:null },
+      map3d:{
+        visible:true,
+        meta:null,
+        terrain:false,
+        terrainPreferenceVersion:2
+      },
       grid:{ visible:true },
       paths:{ visible:true }
     },
@@ -6582,8 +6691,18 @@ function newModel(){
 function ensureLayers(M){
   M.layers = M.layers || {};
   M.layers.map3d = Object.assign(
-    { visible:true, meta:null }, M.layers.map3d || {}
+    {
+      visible:true,
+      meta:null,
+      terrain:false,
+      terrainPreferenceVersion:0
+    },
+    M.layers.map3d || {}
   );
+  if (M.layers.map3d.terrainPreferenceVersion !== 2){
+    M.layers.map3d.terrain = false;
+    M.layers.map3d.terrainPreferenceVersion = 2;
+  }
   M.layers.grid = Object.assign(
     { visible:true }, M.layers.grid || {}
   );
@@ -6759,6 +6878,104 @@ function demoModel(){
   return M;
 }
 
+function starterModel(){
+  const M = newModel();
+  M.settings.geoLabel = '고양 화정동';
+  M.settings.startupOsmImportPending = true;
+  M.settings.startupOsmAreaVersion = 3;
+  M.settings.startupOsmReplace = false;
+  M.areas.push({
+    id:'A1',
+    name:'데모 측정 영역',
+    kind:'site',
+    color:null,
+    poly:[[-60,-80],[120,-80],[120,60],[-60,60]],
+    z:0
+  });
+  return M;
+}
+
+function prepareStarterArea(project){
+  if (!project || project.id !== 'P1'
+    || project.name !== '고양 화정동 · 자동 3D' || !project.model){
+    return false;
+  }
+  const M = project.model;
+  M.settings = Object.assign(defaultSettings(), M.settings || {});
+  if (M.settings.startupOsmAreaVersion >= 3){
+    return false;
+  }
+  const area = (M.areas || []).find(item => item.kind === 'site');
+  if (!area){
+    return false;
+  }
+  const hasImportedBuildings = (M.buildings || []).some(building =>
+    building.osmId || building.osmSource === 'OpenStreetMap'
+  );
+  area.name = '데모 측정 영역';
+  area.poly = [[-60,-80],[120,-80],[120,60],[-60,60]];
+  M.settings.startupOsmAreaVersion = 3;
+  M.settings.startupOsmImportPending = true;
+  M.settings.startupOsmReplace = hasImportedBuildings;
+  project.map3dOn = true;
+  return true;
+}
+
+function removeStarterDemoData(project){
+  if (!project || project.id !== 'P1' || project.name !== '화정동 아파트 단지'
+    || !project.model){
+    return false;
+  }
+  const M = project.model;
+  const seedNames = [
+    '101동','102동','103동','104동','105동','106동','관리동','신축 107동'
+  ];
+  const seedSite = (M.areas || []).find(area =>
+    area.id === 'A9' && area.name === '단지 전체 분석영역'
+  );
+  const hasSeedBuildings = seedNames.every((name, index) =>
+    (M.buildings || []).some(building =>
+      building.id === 'B' + (index + 1) && building.name === name
+    )
+  );
+  const hasImportedBuildings = (M.buildings || []).some(building =>
+    building.osmId || building.osmSource === 'OpenStreetMap'
+  );
+  if (!seedSite || (!hasSeedBuildings && !hasImportedBuildings)){
+    return false;
+  }
+  const seedBuildingIds = new Set(seedNames.map((_, index) => 'B' + (index + 1)));
+  M.buildings = (M.buildings || []).filter(building =>
+    !seedBuildingIds.has(building.id) || building.osmId || building.osmSource
+  );
+  M.points = (M.points || []).filter(point =>
+    !(point.bld === 'B1' && /^101동 \d+F-\d+$/.test(point.name || ''))
+  );
+  M.sketches = (M.sketches || []).filter(sketch =>
+    !(sketch.id === 'S116' && sketch.name === '배치 검토 스케치')
+  );
+  M.observers = (M.observers || []).filter(observer =>
+    !(observer.id === 'O117' && observer.name === '관찰자 1')
+  );
+  M.targets = (M.targets || []).filter(target =>
+    !(target.id === 'T118' && target.name === '피관찰자 1')
+  );
+  M.areas = (M.areas || []).filter(area =>
+    !(area.id === 'F10' && area.name === '인접 농지')
+  );
+  seedSite.name = '데모 측정 영역';
+  M.settings = Object.assign(defaultSettings(), M.settings || {});
+  project.name = '고양 화정동 · 자동 3D';
+  project.map3dOn = true;
+  project.tileRegion = project.tileRegion || {
+    lat:M.settings.lat,
+    lon:M.settings.lon,
+    zoom:16,
+    n:5
+  };
+  return true;
+}
+
 let S = demoModel();
 let R = emptyR();
 let sel = null;
@@ -6782,6 +6999,8 @@ let scene;
 let camera;
 let orthoCam;
 let activeCam;
+let lastOrthoViewDirection = null;
+let cameraInputMode = 'none';
 let projMode = 'persp';
 let controls;
 let raycaster;
@@ -6789,6 +7008,7 @@ let sunLight;
 let hemi;
 let rimLight;
 let gridHelper;
+let groundPlane;
 let groundMat;
 let mapPlane = null;
 let gMap = null; /* 3D 바닥 타일 그룹 (단일 평면) */
@@ -6799,6 +7019,7 @@ let gA;
 let gO;
 let gT;
 let gDecor;
+let gGIS;
 let gFan;
 let gSketch;
 let gFloors;
@@ -6822,6 +7043,9 @@ let tileRegion = {
   n:5
 };
 let tileCache = null;
+let startupMapReady = null;
+let terrainElevationAt = null;
+let gis3DContextVisible = false;
 let SK = null;
 let faceHi = null;
 
@@ -7294,6 +7518,46 @@ function sceneBBox(){
   return [x0, y0, x1, y1];
 }
 
+function sceneBounds3D(){
+  const bb = sceneBBox();
+  let z0 = Z_MAP;
+  let z1 = Z_MAP;
+  if (mapPlane && mapPlane.visible && (!gMap || gMap.visible)){
+    if (!mapPlane.geometry.boundingBox){
+      mapPlane.geometry.computeBoundingBox();
+    }
+    mapPlane.updateMatrixWorld(true);
+    const mapBounds = mapPlane.geometry.boundingBox.clone()
+      .applyMatrix4(mapPlane.matrixWorld);
+    bb[0] = Math.min(bb[0], mapBounds.min.x);
+    bb[1] = Math.min(bb[1], mapBounds.min.y);
+    bb[2] = Math.max(bb[2], mapBounds.max.x);
+    bb[3] = Math.max(bb[3], mapBounds.max.y);
+    z0 = Math.min(z0, mapBounds.min.z);
+    z1 = Math.max(z1, mapBounds.max.z);
+  }
+  for (const building of S.buildings){
+    for (const prism of C.prisms(buildingOnTerrain(building))){
+      z0 = Math.min(z0, prism.z0);
+      z1 = Math.max(z1, prism.z1);
+    }
+  }
+  if (terrainElevationAt){
+    const xs = [bb[0], (bb[0] + bb[2]) / 2, bb[2]];
+    const ys = [bb[1], (bb[1] + bb[3]) / 2, bb[3]];
+    for (const x of xs){
+      for (const y of ys){
+        const z = terrainElevationAt(x, y);
+        if (Number.isFinite(z)){
+          z0 = Math.min(z0, z);
+          z1 = Math.max(z1, z);
+        }
+      }
+    }
+  }
+  return [bb[0], bb[1], z0, bb[2], bb[3], z1];
+}
+
 function aabbDist(B, p){
   const dx = Math.max(B.mn[0] - p.x, 0, p.x - B.mx[0]);
   const dy = Math.max(B.mn[1] - p.y, 0, p.y - B.mx[1]);
@@ -7593,6 +7857,35 @@ function makeLabel(t, c, size){
   return s;
 }
 
+function syncGridHeight(){
+  const meta = S && S.layers && S.layers.map3d && S.layers.map3d.meta;
+  if (!mapPlane
+    || !meta
+    || !meta.terrain
+    || S.layers.map3d.visible === false){
+    if (groundPlane){
+      groundPlane.position.z = 0;
+    }
+    if (gridHelper){
+      gridHelper.position.z = Z_GRID;
+    }
+    return;
+  }
+  if (!mapPlane.geometry.boundingBox){
+    mapPlane.geometry.computeBoundingBox();
+  }
+  const terrainMinZ = mapPlane.position.z + mapPlane.geometry.boundingBox.min.z;
+  if (!Number.isFinite(terrainMinZ)){
+    return;
+  }
+  if (groundPlane){
+    groundPlane.position.z = terrainMinZ - 0.5;
+  }
+  if (gridHelper){
+    gridHelper.position.z = Math.min(Z_GRID, terrainMinZ - 0.25);
+  }
+}
+
 function rebuildGrid(){
   if (!THREEOK){
     return;
@@ -7607,6 +7900,7 @@ function rebuildGrid(){
   gridHelper.visible = $('gridChk').checked
     && (!S || !S.layers || S.layers.grid.visible !== false);
   scene.add(gridHelper);
+  syncGridHeight();
 }
 
 /* ---------- 환경 레이어 (트리에서 제어) ---------- */
@@ -7627,6 +7921,7 @@ function applyLayerVisibility(){
   if (mapPlane){
     mapPlane.visible = L.map3d.visible !== false;
   }
+  syncGridHeight();
 }
 
 function setLayerVisible(key, v){
@@ -7745,26 +8040,150 @@ function setProjection(mode){
     return;
   }
   projMode = mode;
+  lastOrthoViewDirection = null;
+  cameraInputMode = 'none';
+  const target = controls.target.clone();
   const s = glSize();
   const asp = s.w / s.h;
   if (mode === 'ortho'){
     const d = activeCam.position.distanceTo(controls.target);
-    const h = d * Math.tan(25 * C.D2R);
+    const h = d * Math.tan(camera.fov * C.D2R / 2);
     orthoCam = new THREE.OrthographicCamera(-h * asp, h * asp, h, -h, 0.5, 12000);
     orthoCam.up.set(0, 0, 1);
     orthoCam.position.copy(activeCam.position);
     orthoCam.zoom = 1;
     orthoCam.updateProjectionMatrix();
     activeCam = orthoCam;
-    $('projTxt').textContent = '원근 뷰';
+    $('projTxt').textContent = 'ISO';
+    $('projBtn').title = '현재 뷰: ISO';
   } else {
-    camera.position.copy(activeCam.position);
+    const direction = activeCam.position.clone()
+      .sub(controls.target)
+      .normalize();
+    const halfHeight = (activeCam.top - activeCam.bottom)
+      / (2 * Math.max(activeCam.zoom, 1e-6));
+    const distance = halfHeight / Math.tan(camera.fov * C.D2R / 2);
+    camera.position.copy(controls.target)
+      .add(direction.multiplyScalar(distance));
     camera.up.set(0, 0, 1);
     activeCam = camera;
-    $('projTxt').textContent = '아이소 뷰';
+    $('projTxt').textContent = 'Perspective';
+    $('projBtn').title = '현재 뷰: Perspective';
   }
-  controls.object = activeCam;
+  controls.dispose();
+  controls = createOrbitControls(activeCam, target);
   controls.update();
+  onResize(true);
+}
+
+function createOrbitControls(object, target){
+  const orbit = new THREE.OrbitControls(object, $('glcanvas'));
+  orbit.target.copy(target);
+  orbit.enableDamping = true;
+  orbit.dampingFactor = 0.08;
+  orbit.maxPolarAngle = Math.PI / 2 - 0.004;
+  orbit.maxDistance = Infinity;
+  orbit.minDistance = 3;
+  orbit.enableZoom = true;
+  orbit.addEventListener('change', onCamChange);
+  return orbit;
+}
+
+function fitCameraToModel(preserveOrthoScale = false){
+  if (!activeCam || !controls){
+    return;
+  }
+  const bounds = sceneBounds3D();
+  const target = controls.target;
+  const direction = activeCam.position.clone().sub(target).normalize();
+  if (!direction.lengthSq()){
+    direction.set(0.42, -0.68, 0.6).normalize();
+  }
+  const right = new THREE.Vector3(-direction.y, direction.x, 0);
+  if (right.lengthSq() < 1e-8){
+    right.set(1, 0, 0);
+  } else {
+    right.normalize();
+  }
+  const forward = direction.clone().negate();
+  const up = right.clone().cross(forward).normalize();
+  const corners = [];
+  for (const x of [bounds[0], bounds[3]]){
+    for (const y of [bounds[1], bounds[4]]){
+      for (const z of [bounds[2], bounds[5]]){
+        corners.push(new THREE.Vector3(x, y, z));
+      }
+    }
+  }
+  const aspect = Math.max(0.1, glSize().w / glSize().h);
+  let required = 0;
+  let cameraMoved = false;
+  if (activeCam.isOrthographicCamera){
+    let halfHeight = (activeCam.top - activeCam.bottom) / (2 * activeCam.zoom);
+    let maxTowardCamera = -Infinity;
+    for (const corner of corners){
+      const offset = corner.clone().sub(target);
+      maxTowardCamera = Math.max(maxTowardCamera, offset.dot(direction));
+      halfHeight = Math.max(
+        halfHeight,
+        Math.abs(offset.dot(up)),
+        Math.abs(offset.dot(right)) / aspect
+      );
+    }
+    if (!preserveOrthoScale
+      && halfHeight > (activeCam.top - activeCam.bottom) / (2 * activeCam.zoom)){
+      const frustumHeight = halfHeight * 1.08 * activeCam.zoom;
+      activeCam.top = frustumHeight;
+      activeCam.bottom = -frustumHeight;
+      activeCam.left = -frustumHeight * aspect;
+      activeCam.right = frustumHeight * aspect;
+      activeCam.updateProjectionMatrix();
+    }
+    const distance = activeCam.position.distanceTo(target);
+    const safeDistance = maxTowardCamera + Math.max(activeCam.near * 2, 1);
+    if (safeDistance > distance){
+      activeCam.position.copy(target).addScaledVector(direction, safeDistance);
+      cameraMoved = true;
+    }
+  } else {
+    const verticalTan = Math.tan(activeCam.fov * C.D2R / 2);
+    const horizontalTan = verticalTan * aspect;
+    for (const corner of corners){
+      const offset = corner.clone().sub(target);
+      const towardCamera = offset.dot(direction);
+      required = Math.max(
+        required,
+        towardCamera + Math.abs(offset.dot(up)) / verticalTan,
+        towardCamera + Math.abs(offset.dot(right)) / horizontalTan
+      );
+    }
+    const distance = activeCam.position.distanceTo(target);
+    if (required * 1.08 > distance){
+      activeCam.position.copy(target)
+        .add(direction.multiplyScalar(required * 1.08));
+      controls.update();
+    }
+  }
+  if (cameraMoved){
+    controls.update();
+  }
+  updateCameraClipping();
+}
+
+function updateCameraClipping(){
+  if (!camera){
+    return;
+  }
+  const distance = activeCam && controls
+    ? activeCam.position.distanceTo(controls.target)
+    : 200;
+  const near = Math.max(0.005, Math.min(0.5, distance / 10000));
+  const far = Math.max(12000, distance + 10000);
+  [camera, orthoCam].filter(Boolean).forEach(view => {
+    view.near = near;
+    view.far = far;
+    view.updateProjectionMatrix();
+  });
 }
 
 function drawCompass(){
@@ -7826,6 +8245,24 @@ function drawCompass(){
 }
 
 function onCamChange(){
+  if (activeCam && controls){
+    if (activeCam.isOrthographicCamera){
+      const direction = activeCam.position.clone()
+        .sub(controls.target)
+        .normalize();
+      const viewChanged = lastOrthoViewDirection
+        && direction.angleTo(lastOrthoViewDirection) > 1e-4;
+      lastOrthoViewDirection = direction;
+      if (viewChanged && cameraInputMode === 'rotate'){
+        fitCameraToModel(true);
+      } else {
+        updateCameraClipping();
+      }
+    } else {
+      lastOrthoViewDirection = null;
+      updateCameraClipping();
+    }
+  }
   if (typeof window.__mapCamSync === 'function'){
     window.__mapCamSync();
   }
@@ -7852,23 +8289,39 @@ function initThree(){
   camera.up.set(0, 0, 1);
   camera.position.set(180, -220, 160);
   activeCam = camera;
-  controls = new THREE.OrbitControls(activeCam, cv);
-  controls.target.set(0, 0, 12);
-  controls.enableDamping = true;
-  controls.dampingFactor = 0.08;
-  controls.maxPolarAngle = Math.PI / 2 - 0.004;
-  controls.maxDistance = 4000;
-  controls.minDistance = 3;
-  controls.addEventListener('change', onCamChange);
+  cv.addEventListener('pointerdown', event => {
+    cameraInputMode = event.button === 0 ? 'rotate'
+      : event.button === 1 ? 'zoom' : 'pan';
+  }, {capture:true});
+  cv.addEventListener('wheel', event => {
+    cameraInputMode = 'zoom';
+    if (activeCam && activeCam.isOrthographicCamera){
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      const deltaY = event.deltaY * (
+        event.deltaMode === 1 ? 16
+          : event.deltaMode === 2 ? cv.clientHeight
+            : 1
+      );
+      const factor = Math.pow(0.95, deltaY / 120);
+      activeCam.zoom = clamp(activeCam.zoom * factor, 0.0001, 1000);
+      activeCam.updateProjectionMatrix();
+      controls.update();
+      if (deltaY > 0){
+        fitCameraToModel();
+      }
+    }
+  }, {capture:true, passive:false});
+  controls = createOrbitControls(activeCam, new THREE.Vector3(0, 0, 12));
   groundMat = new THREE.MeshLambertMaterial({
     color:PAL().ground,
     polygonOffset:true,
     polygonOffsetFactor:1,
     polygonOffsetUnits:1
   });
-  const g = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000), groundMat);
-  g.receiveShadow = true;
-  scene.add(g);
+  groundPlane = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000), groundMat);
+  groundPlane.receiveShadow = true;
+  scene.add(groundPlane);
   rebuildGrid();
   hemi = new THREE.HemisphereLight(0xbfd4ff, 0x2a2a33, PAL().hemi);
   scene.add(hemi);
@@ -7894,11 +8347,12 @@ function initThree(){
   gO = new THREE.Group();
   gT = new THREE.Group();
   gDecor = new THREE.Group();
+  gGIS = new THREE.Group();
   gFan = new THREE.Group();
   gSketch = new THREE.Group();
   gFloors = new THREE.Group();
   gSkies = new THREE.Group();
-  [gB,gP,gA,gO,gT,gDecor,gFan,gSketch,gFloors,gSkies].forEach(g => scene.add(g));
+  [gB,gP,gA,gO,gT,gDecor,gGIS,gFan,gSketch,gFloors,gSkies].forEach(g => scene.add(g));
   sunMarker = new THREE.Mesh(
     new THREE.SphereGeometry(4, 20, 14),
     new THREE.MeshBasicMaterial({ color:0xffd54a })
@@ -7933,14 +8387,14 @@ function initThree(){
       clearPreview();
     }
   });
-  window.addEventListener('resize', onResize);
+  window.addEventListener('resize', () => onResize(false));
   $('compassCv').addEventListener('click', () => {
     snapView(new THREE.Vector3(0, -0.0001, 1));
   });
   requestAnimationFrame(animate);
 }
 
-function onResize(){
+function onResize(skipCameraFit = false){
   if (!renderer){
     return;
   }
@@ -7953,14 +8407,16 @@ function onResize(){
   camera.aspect = s.w / s.h;
   camera.updateProjectionMatrix();
   if (orthoCam){
-    const d = activeCam.position.distanceTo(controls.target);
+    const h = (orthoCam.top - orthoCam.bottom) / 2;
     const asp = s.w / s.h;
-    const h = d * Math.tan(25 * C.D2R);
     orthoCam.left = -h * asp;
     orthoCam.right = h * asp;
-    orthoCam.top = h;
-    orthoCam.bottom = -h;
     orthoCam.updateProjectionMatrix();
+  }
+  if (skipCameraFit){
+    updateCameraClipping();
+  } else {
+    fitCameraToModel();
   }
 }
 
@@ -8015,6 +8471,68 @@ function ptColor(id){
   return r.after.ok ? 0x3ddc84 : 0xff5f56;
 }
 
+function terrainOffsetAt(x, y){
+  if (!terrainElevationAt){
+    return 0;
+  }
+  const elevation = terrainElevationAt(x, y);
+  return Number.isFinite(elevation) ? elevation - Z_MAP : 0;
+}
+
+function buildingOnTerrain(building){
+  const bounds = C.bboxOf(building);
+  const offset = terrainOffsetAt(
+    (bounds[0] + bounds[2]) / 2,
+    (bounds[1] + bounds[3]) / 2
+  );
+  return offset
+    ? { ...building, baseZ:(building.baseZ || 0) + offset }
+    : building;
+}
+
+function buildingsOnTerrain(buildings){
+  return terrainElevationAt ? buildings.map(buildingOnTerrain) : buildings;
+}
+
+function drapeAreaGeometry(sourceGeometry, elevationAt){
+  const sourcePositions = sourceGeometry.attributes.position;
+  const sourceIndex = sourceGeometry.index;
+  const pointCount = sourceIndex ? sourceIndex.count : sourcePositions.count;
+  const vertices = [];
+  const append = (a, b, c) => {
+    for (const point of [a, b, c]){
+      vertices.push(point[0], point[1], elevationAt(point[0], point[1]));
+    }
+  };
+  const subdivide = (a, b, c, depth) => {
+    if (!depth){
+      append(a, b, c);
+      return;
+    }
+    const ab = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    const bc = [(b[0] + c[0]) / 2, (b[1] + c[1]) / 2];
+    const ca = [(c[0] + a[0]) / 2, (c[1] + a[1]) / 2];
+    subdivide(a, ab, ca, depth - 1);
+    subdivide(ab, b, bc, depth - 1);
+    subdivide(ca, bc, c, depth - 1);
+    subdivide(ab, bc, ca, depth - 1);
+  };
+  for (let i = 0; i < pointCount; i += 3){
+    const ids = sourceIndex
+      ? [sourceIndex.getX(i), sourceIndex.getX(i + 1), sourceIndex.getX(i + 2)]
+      : [i, i + 1, i + 2];
+    const points = ids.map(id => [sourcePositions.getX(id), sourcePositions.getY(id)]);
+    subdivide(points[0], points[1], points[2], 3);
+  }
+  sourceGeometry.dispose();
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+  geometry.computeVertexNormals();
+  geometry.computeBoundingBox();
+  geometry.computeBoundingSphere();
+  return geometry;
+}
+
 function syncScene(){
   if (!THREEOK){
     return;
@@ -8025,12 +8543,13 @@ function syncScene(){
     if (b.kind === 'new' && !$('newChk').checked){
       continue;
     }
-    const m = bldMesh(b);
+    const placedBuilding = buildingOnTerrain(b);
+    const m = bldMesh(placedBuilding);
     gB.add(m);
     pickables.push(m);
     if (S.settings.floorLines){
       const fl = new THREE.LineSegments(
-        floorLinesGeometry(b),
+        floorLinesGeometry(placedBuilding),
         new THREE.LineBasicMaterial({
           color:PAL().floorLine,
           transparent:true,
@@ -8040,8 +8559,8 @@ function syncScene(){
       fl.renderOrder = 5;
       gFloors.add(fl);
       if (S.settings.floorLabels){
-        const bb = C.bboxOf(b);
-        C.prisms(b).forEach(p => {
+        const bb = C.bboxOf(placedBuilding);
+        C.prisms(placedBuilding).forEach(p => {
           const s = makeLabel(p.name || '', '#8c9aab', 6);
           s.position.set(bb[2] + 4, (bb[1] + bb[3]) / 2, p.z1);
           gFloors.add(s);
@@ -8069,17 +8588,30 @@ function syncScene(){
     sh.closePath();
     const isSel = sel && sel.type === 'area' && sel.id === a.id;
     const inMulti = multiSel.has('area:' + a.id);
+    const areaGroundZ = (x, y) => {
+      const terrainZ = terrainElevationAt ? terrainElevationAt(x, y) : null;
+      return (a.z || 0) + (Number.isFinite(terrainZ) ? terrainZ : Z_MAP) + Z_AREA;
+    };
+    const areaOpacity = a.opacity == null || !Number.isFinite(Number(a.opacity))
+      ? 0.24
+      : clamp(Number(a.opacity), 0, 0.85);
+    const areaGeometry = new THREE.ShapeGeometry(sh);
+    const areaPosition = areaGeometry.attributes.position;
+    for (let i = 0; i < areaPosition.count; i++){
+      areaPosition.setZ(i, areaGroundZ(areaPosition.getX(i), areaPosition.getY(i)));
+    }
+    areaPosition.needsUpdate = true;
+    areaGeometry.computeVertexNormals();
     const base = new THREE.Mesh(
-      new THREE.ShapeGeometry(sh),
+      areaGeometry,
       new THREE.MeshBasicMaterial({
         color:new THREE.Color(objColor(a, 'area')),
         transparent:true,
-        opacity:isSel ? 0.4 : (inMulti ? 0.32 : 0.18),
+        opacity:areaOpacity,
         side:THREE.DoubleSide,
         depthWrite:false
       })
     );
-    base.position.z = (a.z || 0) + Z_AREA;
     base.renderOrder = 2;
     base.userData = {
       type:'area',
@@ -8093,6 +8625,7 @@ function syncScene(){
       tx.minFilter = THREE.LinearFilter;
       const w = ra.g.cols * ra.g.step;
       const h = ra.g.rows * ra.g.step;
+      const center = C.centroid(a.poly);
       const pl = new THREE.Mesh(
         new THREE.PlaneGeometry(w, h),
         new THREE.MeshBasicMaterial({
@@ -8105,12 +8638,16 @@ function syncScene(){
       pl.position.set(
         ra.g.x0 + w / 2,
         ra.g.y0 + h / 2,
-        (a.z || 0) + Z_HEAT
+        areaGroundZ(center[0], center[1]) + Z_HEAT
       );
       pl.renderOrder = 3;
       gA.add(pl);
     }
-    const pts = a.poly.map(p => new THREE.Vector3(p[0], p[1], (a.z || 0) + Z_LINE));
+    const pts = a.poly.map(p => new THREE.Vector3(
+      p[0],
+      p[1],
+      areaGroundZ(p[0], p[1]) + Z_LINE
+    ));
     const ol = new THREE.LineLoop(
       new THREE.BufferGeometry().setFromPoints(pts),
       new THREE.LineBasicMaterial({
@@ -8309,7 +8846,7 @@ function buildFan(){
   }
   const st = S.settings;
   const sp = C.solarParams(C.baseMs(st.date) + 12 * 3600000);
-  const w = C.compile(S.buildings);
+  const w = C.compile(buildingsOnTerrain(S.buildings));
   for (let m = 480; m <= 960; m += 10){
     const sd = C.sunDir(st.lat, sp.dec, (m / 60 - 12) * 15);
     if (sd.u <= 0){
@@ -9265,6 +9802,9 @@ function buildTree(){
   const L = (S && S.layers) || {};
   const layOn = k => !L[k] || L[k].visible !== false;
   const meta = L.map3d && L.map3d.meta;
+  const terrainStatus = meta && meta.terrain
+    ? 'DEM z' + meta.demZoom
+    : (meta && meta.terrainRequested ? 'DEM 실패 · 평면' : '평면');
   const layRow = (k, name, extra, del) => {
     const on = layOn(k);
     return '<div class="tleaf layer' + (on ? '' : ' off')
@@ -9285,8 +9825,10 @@ function buildTree(){
       meta
         ? '<span class="tcount" title="zoom ' + meta.z + ' · '
           + meta.n + '×' + meta.n + ' 타일 · 중심 '
-          + meta.lat.toFixed(4) + ', ' + meta.lon.toFixed(4) + '">z'
-          + meta.z + '</span>'
+          + meta.lat.toFixed(4) + ', ' + meta.lon.toFixed(4) + ' · '
+          + terrainStatus + '">'
+          + 'z' + meta.z + (meta.terrain ? ' · DEM' + meta.demZoom : '')
+          + '</span>'
         : '<span class="tcount">미로드</span>',
       !!meta)
     + layRow('grid', '지면 그리드')
@@ -9496,6 +10038,13 @@ function renderProps(){
       + '<option value="farm"' + (o.kind === 'farm' ? ' selected' : '') + '>농지</option>'
       + '</select></div>';
     h += row('z', 'Z(m)', o.z || 0, 'number', '0.1');
+    const areaOpacity = o.opacity == null || !Number.isFinite(Number(o.opacity))
+      ? 0.24
+      : clamp(Number(o.opacity), 0, 0.85);
+    h += '<div class="row"><label>채움 불투명도</label><input data-k="opacity" type="range"'
+      + ' aria-label="측정영역 채움 불투명도" min="0" max="85" step="1" value="'
+      + Math.round(areaOpacity * 100) + '"><span class="small">'
+      + Math.round(areaOpacity * 100) + '%</span></div>';
     h += '<p class="note">면적 ' + Math.abs(C.polyArea(o.poly)).toFixed(1) + ' m²</p>';
   }
   if (sel.type === 'observer'){
@@ -9523,6 +10072,8 @@ $('props').addEventListener('change', e => {
   let v = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
   if (e.target.type === 'number'){
     v = parseFloat(v) || 0;
+  } else if (e.target.type === 'range' && k === 'opacity'){
+    v = clamp(parseFloat(v) / 100, 0, 0.85);
   }
   commit(() => {
     o[k] = v;
@@ -9741,6 +10292,7 @@ function applySettingsToUI(){
   $('mapTagChk').checked = st.mapTag !== false;
   $('mapContourChk').checked = st.mapContour !== false;
   $('mapRoofChk').checked = !!st.mapRoof;
+  $('terrain3dChk').checked = ensureLayers(S).map3d.terrain !== false;
   $('mapRes').value = st.mapRes || 8;
   $('mapStep').value = st.mapStep || 30;
   document.querySelectorAll('#farmMonths input').forEach(cb => {
@@ -9933,7 +10485,7 @@ async function runPts(){
   const step = st.step;
   const N = Math.round(480 / step);
   const dirs = sunDirs();
-  const w = C.compile(S.buildings);
+  const w = C.compile(buildingsOnTerrain(S.buildings));
   R.pts = {};
   await chunk(S.points.length, idx => {
     const p = S.points[idx];
@@ -10132,7 +10684,7 @@ async function runArea(){
   const step = st.step;
   const N = Math.round(480 / step);
   const dirs = sunDirs();
-  const w = C.compile(S.buildings);
+  const w = C.compile(buildingsOnTerrain(S.buildings));
   const lim = {
     cont:st.cont,
     total:st.total
@@ -10235,7 +10787,9 @@ async function runWall(){
   const step = st.step;
   const N = Math.round(480 / step);
   const dirs = sunDirs();
-  const w = C.compile(S.buildings.filter(x => x.id !== b.id));
+  const w = C.compile(buildingsOnTerrain(
+    S.buildings.filter(x => x.id !== b.id)
+  ));
   const isl = C.buildIslands(b);
   const recs = [];
   let tS = 0;
@@ -10350,7 +10904,8 @@ async function renderDome(cvId, inv, proj){
   const P = PAL();
   const p = obsPoint();
   const o = [p.x, p.y, p.z];
-  const w = C.compile(S.buildings).filter(B => aabbDist(B, p) < S.settings.influence);
+  const w = C.compile(buildingsOnTerrain(S.buildings))
+    .filter(B => aabbDist(B, p) < S.settings.influence);
   const img = x.createImageData(W, H);
   let sky = 0;
   let all = 0;
@@ -10542,7 +11097,7 @@ async function runView(){
     0
   ];
   const o = [p.x, p.y, p.z];
-  const w = C.compile(S.buildings);
+  const w = C.compile(buildingsOnTerrain(S.buildings));
   const img = x.createImageData(W, H);
   const cnt = {
     sky:0,
@@ -10632,7 +11187,7 @@ function runPriv(){
     toast('관찰자/피관찰자를 배치하세요');
     return;
   }
-  const w = C.compile(S.buildings);
+  const w = C.compile(buildingsOnTerrain(S.buildings));
   const D = S.settings.privD;
   const gr = d => d <= D[0] ? '매우높음'
     : d <= D[1] ? '높음'
@@ -10779,7 +11334,7 @@ async function runFarm(){
   const step = S.settings.farmStep;
   const g = C.gridInPoly(a.poly, res, a.z || 0);
   const n = Math.max(1, g.pts.length);
-  const w = C.compile(S.buildings);
+  const w = C.compile(buildingsOnTerrain(S.buildings));
   const y = +S.settings.date.slice(0, 4);
   busy = true;
   const out = [];
@@ -11813,20 +12368,27 @@ function frameSite(){
   if (!THREEOK){
     return;
   }
-  const bb = sceneBBox();
-  const cx = (bb[0] + bb[2]) / 2;
-  const cy = (bb[1] + bb[3]) / 2;
-  const sz = Math.max(80, bb[2] - bb[0], bb[3] - bb[1]);
-  controls.target.set(cx, cy, 10);
+  const bounds = sceneBounds3D();
+  const cx = (bounds[0] + bounds[3]) / 2;
+  const cy = (bounds[1] + bounds[4]) / 2;
+  const cz = (bounds[2] + bounds[5]) / 2;
+  const sz = Math.max(
+    80,
+    bounds[3] - bounds[0],
+    bounds[4] - bounds[1],
+    bounds[5] - bounds[2]
+  );
+  controls.target.set(cx, cy, cz);
   activeCam.position.set(
     cx + sz * 0.62,
     cy - sz * 1.0,
-    sz * 0.8
+    cz + sz * 0.8
   );
   if (projMode === 'ortho'){
     setProjection('ortho');
   }
   controls.update();
+  fitCameraToModel();
 }
 
 /* ==========================================================================
@@ -11880,7 +12442,9 @@ const SK_CM = {
   dX:'#a3e635',
   dY:'#a3e635',
   origin:'#a3e635',
-  angAxis:'#ffa94d'
+  angAxis:'#ffa94d',
+  parAxis:'#35c4dc',
+  perpAxis:'#d66bd6'
 };
 
 const SK_LM = {
@@ -11898,7 +12462,9 @@ const SK_LM = {
   dX:'dX',
   dY:'dY',
   origin:'O',
-  angAxis:'∠axis'
+  angAxis:'∠axis',
+  parAxis:'PAR·AX',
+  perpAxis:'PERP·AX'
 };
 
 const SK_CN = {
@@ -11916,7 +12482,9 @@ const SK_CN = {
   dX:'X축 거리',
   dY:'Y축 거리',
   origin:'원점 일치',
-  angAxis:'축과 각도'
+  angAxis:'축과 각도',
+  parAxis:'축 평행',
+  perpAxis:'축 직각'
 };
 
 const SK_TOOL_NAME = {
@@ -12417,7 +12985,7 @@ function openSketch(kind, editId, mode, cutIndex){
     lastDraw:'chain',
     ortho:false,
     polar:false,
-    angStep:30,
+    angStep:0,
     snap:true,
     gridStep:0.5,
     gridVis:true,
@@ -12435,7 +13003,7 @@ function openSketch(kind, editId, mode, cutIndex){
     hi:-1,
     split:false,
     prev:true,
-    under:false,
+    under:true,
     w:0,
     h:0,
     dpr:1,
@@ -12867,10 +13435,15 @@ function skSolve(){
         }
         mv(c.a, a[0] + dx * f, a[1] + dy * f);
         mv(c.b, b[0] - dx * f, b[1] - dy * f);
-      } else if (c.t === 'angAxis'){
+      } else if (['angAxis','parAxis','perpAxis'].includes(c.t)){
         const cur = Math.atan2(b[1] - a[1], b[0] - a[0]);
         const base = c.axis === 'Y' ? Math.PI / 2 : 0;
-        const tgt = base + c.v * C.D2R;
+        const offset = c.t === 'perpAxis' ? Math.PI / 2 : 0;
+        const unconstrained = base + offset;
+        const tgt = c.t === 'angAxis'
+          ? base + c.v * C.D2R
+          : unconstrained
+            + Math.round((cur - unconstrained) / Math.PI) * Math.PI;
         let da = tgt - cur;
         while (da > Math.PI){
           da -= Math.PI * 2;
@@ -12973,6 +13546,31 @@ function skSolve(){
   }));
 }
 
+function skAxisRelationError(c){
+  const a = skGet(c.a);
+  const b = skGet(c.b);
+  if (!a || !b || !['X','Y'].includes(c.axis)){
+    return 0;
+  }
+  const current = Math.atan2(b[1] - a[1], b[0] - a[0]);
+  const base = c.axis === 'Y' ? Math.PI / 2 : 0;
+  const target = c.t === 'angAxis'
+    ? base + c.v * C.D2R
+    : base + (c.t === 'perpAxis' ? Math.PI / 2 : 0);
+  let delta = current - target;
+  if (c.t !== 'angAxis'){
+    delta -= Math.round(delta / Math.PI) * Math.PI;
+  } else {
+    while (delta > Math.PI){
+      delta -= Math.PI * 2;
+    }
+    while (delta < -Math.PI){
+      delta += Math.PI * 2;
+    }
+  }
+  return Math.abs(delta) * C.R2D;
+}
+
 function skConflicts(){
   const cf = [];
   let mx = 0;
@@ -13057,6 +13655,12 @@ function skConflicts(){
           cf.push('선간각도 ' + d.toFixed(1) + ' ≠ ' + c.v);
           mx = Math.max(mx, e);
         }
+      }
+    } else if (['angAxis','parAxis','perpAxis'].includes(c.t)){
+      const e = skAxisRelationError(c);
+      if (e > 1.5){
+        cf.push((SK_CN[c.t] || '축 구속') + ' 오차 ' + e.toFixed(1) + '°');
+        mx = Math.max(mx, e);
       }
     }
   }
@@ -13696,8 +14300,14 @@ function skDraw(){
     if (c.t === 'len' || c.t === 'dX' || c.t === 'dY'){
       l += ' ' + c.v.toFixed(1);
     }
-    if (c.t === 'ang2' || c.t === 'angAxis'){
+    if (c.t === 'ang2'){
       l += ' ' + c.v + '°';
+    }
+    if (c.t === 'angAxis'){
+      l += ' ' + c.axis + ' ' + c.v + '°';
+    }
+    if (c.t === 'parAxis' || c.t === 'perpAxis'){
+      l += ' ' + c.axis;
     }
     x.fillStyle = CM[c.t] || P.txt;
     x.fillText(l, skX(a[0]) + 8, skY(a[1]) - 9);
@@ -13959,6 +14569,10 @@ function skPaletteActions(){
       A.push({ act:'angAxis', label:'축과 각도', key:'A', val:'ang' });
     }
   }
+  if (ns === 1 && axis){
+    A.push({ act:'parAxis', label:d + '축 평행', key:'P' });
+    A.push({ act:'perpAxis', label:d + '축 직각', key:'R' });
+  }
   if (ns === 2){
     A.push({ act:'par', label:'평행', key:'P' });
     A.push({ act:'perp', label:'직각', key:'R' });
@@ -13982,7 +14596,9 @@ const SK_ACT_BTN = {
   perp:'skPerp',
   eq:'skEq',
   ang2:'skAngle2',
-  angAxis:'skAngAxis'
+  angAxis:'skAngAxis',
+  parAxis:'skPar',
+  perpAxis:'skPerp'
 };
 
 function skPalette(){
@@ -14095,6 +14711,9 @@ function skConErr(c){
   if (c.t === 'origin'){
     return Math.hypot(a[0], a[1]);
   }
+  if (['angAxis','parAxis','perpAxis'].includes(c.t)){
+    return skAxisRelationError(c);
+  }
   if (c.t === 'len' && c.b){
     const b = skGet(c.b);
     if (b){
@@ -14170,7 +14789,7 @@ function skSelectFromCon(c){
   if (c.t === 'onY' || c.t === 'dY'){
     SK.selDatum = 'Y';
   }
-  if (c.t === 'angAxis' && c.axis){
+  if (['angAxis','parAxis','perpAxis'].includes(c.t) && c.axis){
     SK.selDatum = c.axis;
   }
   if (SK.selPts.length){
@@ -14252,7 +14871,12 @@ function skDown(e){
   const r = $('sketchCv').getBoundingClientRect();
   const px = e.clientX - r.left;
   const py = e.clientY - r.top;
-  if (e.button === 2 || e.button === 1){
+  if (e.button === 2 && SK.draft){
+    e.preventDefault();
+    skCommitDraft(false);
+    return;
+  }
+  if (e.button === 1 || e.button === 2){
     SK.pan = {
       x:px,
       y:py,
@@ -15227,6 +15851,17 @@ function wireSketch(){
     });
   });
   $('skPerp').addEventListener('click', () => {
+    if (SK.selSeg.length === 1 && ['X','Y'].includes(SK.selDatum)){
+      const p = skSegPts(SK.selSeg[0]);
+      skAddC({
+        t:'perpAxis',
+        a:p[0],
+        b:p[1],
+        axis:SK.selDatum
+      });
+      toast(SK.selDatum + '축 직각 구속');
+      return;
+    }
     const s = skNeed2Seg();
     if (!s){
       return;
@@ -15242,6 +15877,17 @@ function wireSketch(){
     });
   });
   $('skPar').addEventListener('click', () => {
+    if (SK.selSeg.length === 1 && ['X','Y'].includes(SK.selDatum)){
+      const p = skSegPts(SK.selSeg[0]);
+      skAddC({
+        t:'parAxis',
+        a:p[0],
+        b:p[1],
+        axis:SK.selDatum
+      });
+      toast(SK.selDatum + '축 평행 구속');
+      return;
+    }
     const s = skNeed2Seg();
     if (!s){
       return;
@@ -16859,9 +17505,9 @@ function wire(){
         } else if (k === 'a'){
           act = ns === 2 ? 'ang2' : (ns && axis) ? 'angAxis' : null;
         } else if (k === 'p'){
-          act = ns === 2 ? 'par' : null;
+          act = ns === 1 && axis ? 'parAxis' : ns === 2 ? 'par' : null;
         } else if (k === 'r'){
-          act = ns === 2 ? 'perp' : null;
+          act = ns === 1 && axis ? 'perpAxis' : ns === 2 ? 'perp' : null;
         } else if (k === 'e'){
           act = ns === 2 ? 'eq' : null;
         } else if (k === 'c'){
@@ -17062,6 +17708,7 @@ function boot(){
   }
   $('timeBtns').innerHTML = tb;
   let restored = false;
+  let migratedStarter = false;
   try {
     const sv = localStorage.getItem('lighton_projects');
     if (sv){
@@ -17092,18 +17739,29 @@ function boot(){
       }
     }
   } catch(e){}
+  if (restored){
+    const starterProject = PROJECTS.find(project => project.id === 'P1');
+    migratedStarter = removeStarterDemoData(starterProject);
+    migratedStarter = prepareStarterArea(starterProject) || migratedStarter;
+  }
   if (!restored){
+    const model = starterModel();
     PROJECTS = [{
       id:'P1',
-      name:'화정동 아파트 단지',
-      model:demoModel(),
+      name:'고양 화정동 · 자동 3D',
+      model,
       sel:null,
       multi:[],
       undo:[],
       redo:[],
       timeMin:720,
-      tileRegion:null,
-      map3dOn:false,
+      tileRegion:{
+        lat:model.settings.lat,
+        lon:model.settings.lon,
+        zoom:16,
+        n:5
+      },
+      map3dOn:true,
       baseKind:'topo',
       mapView:null,
       cam:null,
@@ -17169,7 +17827,9 @@ function boot(){
     window.setProjectBaseKind(cur.baseKind);
   }
   if (cur.map3dOn && THREEOK && window.refresh3DMap){
-    window.refresh3DMap();
+    startupMapReady = window.refresh3DMap();
+  } else {
+    startupMapReady = null;
   }
   syncProjGeoUI();
   refreshLists();
@@ -17181,15 +17841,21 @@ function boot(){
   wire();
   renderProjTabs();
   setTool('select');
+  if (!restored || migratedStarter){
+    persistProjects();
+  }
   setTimeout(() => {
     if (THREEOK){
       runShadowOverlay();
     }
   }, 140);
-  toast(
-    restored
+  const startupMessage = migratedStarter
+    ? '예시 아파트를 주변 건물 데이터로 전환했습니다'
+    : restored
       ? '저장된 프로젝트 탭을 복원했습니다'
-      : '데모 로드 · 상단 + 버튼으로 여러 프로젝트를 열어 작업하세요',
+      : '주변 영역의 건물 데이터를 불러오는 중…';
+  toast(
+    startupMessage,
     4200
   );
 }
@@ -17436,7 +18102,7 @@ SA.analyze = async function(opt){
   };
   const dateStr = opt.date || S.settings.date;
   const sp = C.solarParams(C.baseMs(dateStr) + 12 * 3600000);
-  const world = C.compile(S.buildings);
+  const world = C.compile(buildingsOnTerrain(S.buildings));
   const inclRoof = !!opt.roof;
   let ext = this.analysisExtent_;
   let local;
@@ -17602,6 +18268,15 @@ let areaLayer = null;
 let resultLayer = null;
 let contourLayer = null;
 let tagLayer = null;
+let gisContextLayer = null;
+const gisCategoryVisibility = {
+  transport:true,
+  water:true,
+  green:true,
+  landuse:true,
+  facility:true,
+  other:true
+};
 let drawInter = null;
 let mapInited = false;
 let analyzer = null;
@@ -17612,6 +18287,212 @@ let addrResults = [];
 let fitDone = false;
 
 const K_ZOOM = 9800000;
+
+function gis3DCategory(feature){
+  const category = feature.get('gisCategory');
+  return Object.prototype.hasOwnProperty.call(gisCategoryVisibility, category)
+    ? category
+    : 'other';
+}
+
+function gis3DColor(category){
+  return {
+    transport:'#e28b37',
+    water:'#3188d2',
+    green:'#299666',
+    landuse:'#b58245',
+    facility:'#a86bd1',
+    other:'#94a3b8'
+  }[category] || '#94a3b8';
+}
+
+function gis3DPoint(point){
+  const lonLat = ol.proj.toLonLat(point);
+  const local = lonLatToLocal(lonLat[0], lonLat[1]);
+  return Number.isFinite(local[0]) && Number.isFinite(local[1]) ? local : null;
+}
+
+function gis3DElevation(x, y){
+  const elevation = terrainElevationAt ? terrainElevationAt(x, y) : null;
+  return Number.isFinite(elevation)
+    ? elevation + 0.45
+    : Z_MAP + 0.45;
+}
+
+function setGIS3DVisibility(){
+  if (!gGIS){
+    return;
+  }
+  gGIS.visible = gis3DContextVisible;
+  gGIS.children.forEach(object => {
+    const category = object.userData.gisCategory;
+    object.visible = gis3DContextVisible
+      && gisCategoryVisibility[category] !== false;
+  });
+}
+
+function syncGIS3DContext(features){
+  if (!gGIS || !THREEOK){
+    return;
+  }
+  clearGroup(gGIS);
+  const colors = {};
+  const lines = {};
+  const points = {};
+  const colorFor = category => {
+    if (!colors[category]){
+      colors[category] = new THREE.Color(gis3DColor(category));
+      lines[category] = [];
+      points[category] = [];
+    }
+    return colors[category];
+  };
+  const localLine = coordinates => coordinates
+    .map(gis3DPoint)
+    .filter(Boolean);
+  const addLine = (category, coordinates, closed) => {
+    const path = localLine(coordinates);
+    for (let i = 1; i < path.length; i++){
+      const a = path[i - 1];
+      const b = path[i];
+      lines[category].push(
+        a[0], a[1], gis3DElevation(a[0], a[1]),
+        b[0], b[1], gis3DElevation(b[0], b[1])
+      );
+    }
+    if (closed && path.length > 2){
+      const a = path[path.length - 1];
+      const b = path[0];
+      lines[category].push(
+        a[0], a[1], gis3DElevation(a[0], a[1]),
+        b[0], b[1], gis3DElevation(b[0], b[1])
+      );
+    }
+    return path;
+  };
+  const addPolygon = (category, rings) => {
+    const paths = rings.map(ring => localLine(ring));
+    const outer = paths[0];
+    if (!outer || outer.length < 3){
+      return;
+    }
+    const shape = new THREE.Shape();
+    shape.moveTo(outer[0][0], outer[0][1]);
+    outer.slice(1).forEach(point => shape.lineTo(point[0], point[1]));
+    shape.closePath();
+    paths.slice(1).forEach(path => {
+      if (path.length < 3){
+        return;
+      }
+      const hole = new THREE.Path();
+      hole.moveTo(path[0][0], path[0][1]);
+      path.slice(1).forEach(point => hole.lineTo(point[0], point[1]));
+      hole.closePath();
+      shape.holes.push(hole);
+    });
+    const geometry = new THREE.ShapeGeometry(shape);
+    const position = geometry.attributes.position;
+    for (let i = 0; i < position.count; i++){
+      position.setZ(i, gis3DElevation(position.getX(i), position.getY(i)));
+    }
+    geometry.computeVertexNormals();
+    geometry.computeBoundingBox();
+    geometry.computeBoundingSphere();
+    const material = new THREE.MeshBasicMaterial({
+      color:colorFor(category),
+      side:THREE.DoubleSide,
+      transparent:true,
+      opacity:0.22,
+      depthWrite:false
+    });
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.userData.gisCategory = category;
+    mesh.renderOrder = 4;
+    gGIS.add(mesh);
+    rings.forEach(ring => addLine(category, ring, true));
+  };
+  const addPolygonCoordinates = (category, polygons) => {
+    polygons.forEach(rings => addPolygon(category, rings));
+  };
+  for (const feature of features){
+    const geometry = feature.getGeometry();
+    if (!geometry){
+      continue;
+    }
+    const category = gis3DCategory(feature);
+    colorFor(category);
+    const coordinates = geometry.getCoordinates();
+    switch (geometry.getType()){
+      case 'Point': {
+        const point = gis3DPoint(coordinates);
+        if (point){
+          points[category].push(point[0], point[1], gis3DElevation(point[0], point[1]));
+        }
+        break;
+      }
+      case 'MultiPoint':
+        coordinates.forEach(coordinate => {
+          const point = gis3DPoint(coordinate);
+          if (point){
+            points[category].push(point[0], point[1], gis3DElevation(point[0], point[1]));
+          }
+        });
+        break;
+      case 'LineString':
+        addLine(category, coordinates, false);
+        break;
+      case 'MultiLineString':
+        coordinates.forEach(line => addLine(category, line, false));
+        break;
+      case 'Polygon':
+        addPolygon(category, coordinates);
+        break;
+      case 'MultiPolygon':
+        addPolygonCoordinates(category, coordinates);
+        break;
+      default:
+        break;
+    }
+  }
+  Object.keys(lines).forEach(category => {
+    if (lines[category].length){
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute(
+        'position',
+        new THREE.Float32BufferAttribute(lines[category], 3)
+      );
+      const material = new THREE.LineBasicMaterial({
+        color:colors[category],
+        transparent:true,
+        opacity:0.92,
+        depthWrite:false
+      });
+      const object = new THREE.LineSegments(geometry, material);
+      object.userData.gisCategory = category;
+      object.renderOrder = 5;
+      gGIS.add(object);
+    }
+    if (points[category].length){
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute(
+        'position',
+        new THREE.Float32BufferAttribute(points[category], 3)
+      );
+      const material = new THREE.PointsMaterial({
+        color:colors[category],
+        size:7,
+        sizeAttenuation:true,
+        transparent:true,
+        depthWrite:false
+      });
+      const object = new THREE.Points(geometry, material);
+      object.userData.gisCategory = category;
+      object.renderOrder = 6;
+      gGIS.add(object);
+    }
+  });
+  setGIS3DVisibility();
+}
 
 function origin(){
   return [S.settings.lat, S.settings.lon];
@@ -17822,6 +18703,54 @@ function tagStyle(f){
   });
 }
 
+function gisContextStyle(f){
+  if (gisCategoryVisibility[f.get('gisCategory')] === false){
+    return null;
+  }
+  const colors = {
+    transport:'#e28b37',
+    water:'#3188d2',
+    green:'#299666',
+    landuse:'#b58245',
+    facility:'#a86bd1',
+    other:'#94a3b8'
+  };
+  const color = colors[f.get('gisCategory')] || '#65758b';
+  const geometry = f.getGeometry();
+  const type = geometry && geometry.getType();
+  const style = {
+    stroke:new ol.style.Stroke({
+      color,
+      width:type === 'LineString' || type === 'MultiLineString'
+        ? (f.get('gisCategory') === 'transport' ? 1.5 : 2.5)
+        : 1.8
+    })
+  };
+  if (type === 'Polygon' || type === 'MultiPolygon'){
+    style.fill = new ol.style.Fill({ color:color + '35' });
+  } else if (type === 'Point' || type === 'MultiPoint'){
+    style.image = new ol.style.Circle({
+      radius:6,
+      fill:new ol.style.Fill({ color }),
+      stroke:new ol.style.Stroke({ color:'#fff', width:1.5 })
+    });
+  }
+  const name = f.get('gisName');
+  if (name && map && map.getView().getZoom() >= 17){
+    style.text = new ol.style.Text({
+      text:name,
+      font:'bold 10px sans-serif',
+      offsetY:-11,
+      fill:new ol.style.Fill({ color }),
+      stroke:new ol.style.Stroke({
+        color:theme === 'dark' ? 'rgba(8,12,18,.9)' : 'rgba(255,255,255,.95)',
+        width:3
+      })
+    });
+  }
+  return new ol.style.Style(style);
+}
+
 function sync3DFromMap(){
   if (!THREEOK || !controls || !map){
     return;
@@ -17900,6 +18829,11 @@ function initMap(){
     style:tagStyle,
     declutter:true
   });
+  gisContextLayer = new ol.layer.Vector({
+    source:new ol.source.Vector(),
+    style:gisContextStyle,
+    visible:false
+  });
   const o = origin();
   map = new ol.Map({
     target:'osmMap',
@@ -17909,6 +18843,7 @@ function initMap(){
       contourLayer,
       areaLayer,
       bldLayer,
+      gisContextLayer,
       tagLayer
     ],
     view:new ol.View({
@@ -17929,8 +18864,17 @@ function initMap(){
   map.on('click', ev => {
     const f = map.forEachFeatureAtPixel(
       ev.pixel,
-      (ft, ly) => (ly === bldLayer || ly === areaLayer) ? ft : null
+      (ft, ly) => (ly === gisContextLayer || ly === bldLayer || ly === areaLayer) ? ft : null
     );
+    if (f && f.get('gisCategory')){
+      const box = $('gisStatus');
+      if (box){
+        box.textContent = (f.get('gisName') || f.get('gisLabel'))
+          + ' · ' + (f.get('gisCategoryLabel') || 'GIS 정보')
+            + ' · ' + (f.get('source') || 'GIS');
+      }
+      return;
+    }
     if (f && f.get('oid')){
       select(f.get('otype'), f.get('oid'));
     }
@@ -17939,6 +18883,73 @@ function initMap(){
   buildLegend();
   setTimeout(() => map.updateSize(), 80);
 }
+
+window.__setGISContextFeatures = function(features, center, zoom){
+  initMap();
+  if (!gisContextLayer){
+    throw new Error('GIS 지도 레이어를 초기화하지 못했습니다.');
+  }
+  const source = gisContextLayer.getSource();
+  source.clear();
+  source.addFeatures(features);
+  gisContextLayer.setVisible(features.length > 0);
+  gis3DContextVisible = features.length > 0;
+  syncGIS3DContext(features);
+  if (center && center.length === 2){
+    map.getView().setCenter(ol.proj.fromLonLat(center));
+    if (Number.isFinite(zoom)){
+      map.getView().setZoom(zoom);
+    }
+  }
+  const checkbox = $('gisVisible');
+  if (checkbox){
+    checkbox.checked = features.length > 0;
+    checkbox.disabled = features.length === 0;
+  }
+  map.updateSize();
+};
+
+window.__setGISContextVisibility = function(visible){
+  gis3DContextVisible = !!visible;
+  if (gisContextLayer){
+    gisContextLayer.setVisible(!!visible && gisContextLayer.getSource().getFeatures().length > 0);
+  }
+  setGIS3DVisibility();
+};
+
+window.__setGISCategoryVisibility = function(category, visible){
+  if (!Object.prototype.hasOwnProperty.call(gisCategoryVisibility, category)){
+    return;
+  }
+  gisCategoryVisibility[category] = !!visible;
+  if (gisContextLayer){
+    gisContextLayer.changed();
+  }
+  setGIS3DVisibility();
+};
+
+window.__clearGISContextFeatures = function(){
+  if (gisContextLayer){
+    gisContextLayer.getSource().clear();
+    gisContextLayer.setVisible(false);
+  }
+  gis3DContextVisible = false;
+  if (gGIS){
+    clearGroup(gGIS);
+  }
+  const checkbox = $('gisVisible');
+  if (checkbox){
+    checkbox.checked = false;
+    checkbox.disabled = true;
+  }
+};
+
+window.__refreshGIS3D = function(){
+  const features = gisContextLayer
+    ? gisContextLayer.getSource().getFeatures()
+    : [];
+  syncGIS3DContext(features);
+};
 
 function refreshMapFeatures(){
   if (!mapInited){
@@ -18011,6 +19022,16 @@ function refreshMapFeatures(){
         .map(a => '<option value="' + a.id + '">' + esc(a.name) + '</option>')
         .join('');
     s.value = cur && [...s.options].some(o => o.value === cur) ? cur : 'view';
+  }
+  const gisScope = $('gisScope');
+  if (gisScope){
+    const cur = gisScope.value;
+    gisScope.innerHTML = '<option value="view">현재 지도 중심</option>'
+      + S.areas
+        .map(a => '<option value="' + esc(a.id) + '">'
+          + esc((a.kind === 'farm' ? '농지 · ' : '영역 · ') + a.name) + '</option>')
+        .join('');
+    gisScope.value = cur && [...gisScope.options].some(o => o.value === cur) ? cur : 'view';
   }
   bldLayer.changed();
   areaLayer.changed();
@@ -18415,6 +19436,184 @@ function loadTile(url, x, px, py){
   });
 }
 
+function loadTerrariumTile(z, x, y){
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.crossOrigin = 'anonymous';
+    const timer = setTimeout(() => finish(
+      new Error('고도 타일 응답 시간이 초과되었습니다.')
+    ), 10000);
+    const finish = (error, pixels) => {
+      clearTimeout(timer);
+      image.onload = null;
+      image.onerror = null;
+      if (error){
+        reject(error);
+      } else {
+        resolve(pixels);
+      }
+    };
+    image.onload = () => {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 256;
+        const context = canvas.getContext('2d', { willReadFrequently:true });
+        if (!context){
+          throw new Error('고도 타일 읽기용 캔버스를 만들 수 없습니다.');
+        }
+        context.drawImage(image, 0, 0, 256, 256);
+        finish(null, context.getImageData(0, 0, 256, 256).data);
+      } catch (error){
+        finish(new Error('DEM 타일을 읽지 못했습니다: ' + error.message));
+      }
+    };
+    image.onerror = () => finish(new Error('DEM 타일을 내려받지 못했습니다.'));
+    image.src = 'https://elevation-tiles-prod.s3.amazonaws.com/terrarium/'
+      + z + '/' + x + '/' + y + '.png';
+  });
+}
+
+async function loadTerrariumTiles(mapZoom, tileCount, tileX0, tileY0){
+  let demZoom = Math.min(mapZoom, 15);
+  let scale;
+  let demTileCount;
+  let minX;
+  let maxX;
+  let minY;
+  let maxY;
+  do {
+    scale = Math.pow(2, mapZoom - demZoom);
+    demTileCount = Math.pow(2, demZoom);
+    minX = Math.floor(tileX0 / scale);
+    maxX = Math.floor((tileX0 + tileCount) / scale);
+    minY = clamp(Math.floor(tileY0 / scale), 0, demTileCount - 1);
+    maxY = clamp(
+      Math.floor((tileY0 + tileCount) / scale),
+      0,
+      demTileCount - 1
+    );
+    if ((maxX - minX + 1) * (maxY - minY + 1) <= 64){
+      break;
+    }
+    if (demZoom <= 8){
+      throw new Error('현재 범위에 필요한 지형 타일이 너무 많습니다.');
+    }
+    demZoom--;
+  } while (true);
+  const keys = [];
+  for (let y = minY; y <= maxY; y++){
+    for (let x = minX; x <= maxX; x++){
+      const wrappedX = ((x % demTileCount) + demTileCount) % demTileCount;
+      keys.push({ x:wrappedX, y });
+    }
+  }
+  if (keys.length > 64){
+    throw new Error('지형 타일이 너무 많습니다. 확대하거나 타일 범위를 줄이세요.');
+  }
+  const tiles = new Map();
+  let next = 0;
+  const workers = Array.from(
+    { length:Math.min(8, keys.length) },
+    async () => {
+      while (next < keys.length){
+        const key = keys[next++];
+        const id = key.x + '/' + key.y;
+        if (!tiles.has(id)){
+          tiles.set(id, await loadTerrariumTile(demZoom, key.x, key.y));
+        }
+      }
+    }
+  );
+  await Promise.all(workers);
+  return { demZoom, scale, tiles };
+}
+
+function terrariumHeight(data, tileX, tileY){
+  const count = Math.pow(2, data.demZoom);
+  const x = ((tileX % count) + count) % count;
+  const y = clamp(tileY, 0, count - 1e-7);
+  const tileColumn = Math.floor(x);
+  const tileRow = Math.floor(y);
+  const pixels = data.tiles.get(tileColumn + '/' + tileRow);
+  if (!pixels){
+    return null;
+  }
+  const px = (x - tileColumn) * 256;
+  const py = (y - tileRow) * 256;
+  const x0 = Math.floor(px);
+  const y0 = Math.floor(py);
+  const x1 = Math.min(255, x0 + 1);
+  const y1 = Math.min(255, y0 + 1);
+  const fx = px - x0;
+  const fy = py - y0;
+  const read = (ix, iy) => {
+    const i = (iy * 256 + ix) * 4;
+    if (!pixels[i + 3]){
+      return null;
+    }
+    return pixels[i] * 256 + pixels[i + 1] + pixels[i + 2] / 256 - 32768;
+  };
+  const samples = [
+    read(x0, y0),
+    read(x1, y0),
+    read(x0, y1),
+    read(x1, y1)
+  ];
+  if (samples.every(value => value == null)){
+    return null;
+  }
+  const fallback = samples.find(value => value != null);
+  const h00 = samples[0] == null ? fallback : samples[0];
+  const h10 = samples[1] == null ? fallback : samples[1];
+  const h01 = samples[2] == null ? fallback : samples[2];
+  const h11 = samples[3] == null ? fallback : samples[3];
+  return (h00 * (1 - fx) + h10 * fx) * (1 - fy)
+    + (h01 * (1 - fx) + h11 * fx) * fy;
+}
+
+function terrainGeometry(l0, l1, tileX0, tileY0, tileCount, data){
+  const segments = tileCount * 32;
+  const width = l1[0] - l0[0];
+  const height = l0[1] - l1[1];
+  const referenceTile = lonLatToTile(
+    S.settings.lon,
+    S.settings.lat,
+    data.demZoom
+  );
+  const referenceHeight = terrariumHeight(data, referenceTile.x, referenceTile.y);
+  if (!Number.isFinite(referenceHeight)){
+    throw new Error('프로젝트 원점의 DEM 고도를 읽을 수 없습니다.');
+  }
+  const geometry = new THREE.PlaneGeometry(width, height, segments, segments);
+  const positions = geometry.attributes.position;
+  const scale = data.scale;
+  for (let i = 0; i < positions.count; i++){
+    const tileX = tileX0
+      + (positions.getX(i) + width / 2) / width * tileCount;
+    const tileY = tileY0
+      + (1 - (positions.getY(i) + height / 2) / height) * tileCount;
+    const elevation = terrariumHeight(data, tileX / scale, tileY / scale);
+    if (!Number.isFinite(elevation)){
+      geometry.dispose();
+      throw new Error('지형 고도 데이터가 타일 범위를 벗어났습니다.');
+    }
+    positions.setZ(i, elevation - referenceHeight + Z_MAP);
+  }
+  positions.needsUpdate = true;
+  geometry.computeVertexNormals();
+  geometry.computeBoundingBox();
+  geometry.computeBoundingSphere();
+  terrainElevationAt = (x, y) => {
+    const ll = localToLonLat(x, y);
+    const tile = lonLatToTile(ll[0], ll[1], data.demZoom);
+    const elevation = terrariumHeight(data, tile.x, tile.y);
+    return Number.isFinite(elevation)
+      ? elevation - referenceHeight + Z_MAP
+      : null;
+  };
+  return geometry;
+}
+
 /* 타일 로드 세대 토큰: 갱신/프로젝트 전환이 겹치면
    늦게 도착한 이전 세대 결과를 폐기해 좌표 누수를 막습니다. */
 let mapGen = 0;
@@ -18446,14 +19645,22 @@ function unload3DMap(){
     mapPlane = null;
   }
   tileCache = null;
+  terrainElevationAt = null;
   if (S && S.layers){
     S.layers.map3d.meta = null;
+  }
+  syncGridHeight();
+  if (THREEOK && S){
+    syncScene();
   }
   if (SK){
     skDraw();
   }
   if (typeof buildTree === 'function'){
     buildTree();
+  }
+  if (typeof window.__refreshGIS3D === 'function'){
+    window.__refreshGIS3D();
   }
 }
 
@@ -18474,13 +19681,21 @@ async function refresh3DMap(){
     mapPlane = null;
   }
   tileCache = null;
+  syncGridHeight();
   if (!$('map3dChk').checked){
+    terrainElevationAt = null;
     if (S && S.layers){
       S.layers.map3d.meta = null;
+    }
+    if (S){
+      syncScene();
     }
     buildTree();
     if (SK){
       skDraw();
+    }
+    if (typeof window.__refreshGIS3D === 'function'){
+      window.__refreshGIS3D();
     }
     return;
   }
@@ -18498,6 +19713,15 @@ async function refresh3DMap(){
   const ct = lonLatToTile(lon, lat, z);
   const x0 = Math.floor(ct.x - n / 2);
   const y0 = Math.floor(ct.y - n / 2);
+  const useTerrain = $('terrain3dChk').checked
+    && ensureLayers(S).map3d.terrain !== false;
+  let terrainFailure = null;
+  const terrainPromise = useTerrain
+    ? loadTerrariumTiles(z, n, x0, y0).catch(error => {
+      terrainFailure = error;
+      return null;
+    })
+    : Promise.resolve(null);
   const cv = document.createElement('canvas');
   cv.width = cv.height = 256 * n;
   const x = cv.getContext('2d');
@@ -18527,6 +19751,13 @@ async function refresh3DMap(){
     || S.settings.lon !== originAtStart[1]){
     return;
   }
+  const terrainData = await terrainPromise;
+  if (gen !== mapGen
+    || activeProj !== projAtStart
+    || S.settings.lat !== originAtStart[0]
+    || S.settings.lon !== originAtStart[1]){
+    return;
+  }
   const tl = tileToLonLat(x0, y0, z);
   const br = tileToLonLat(x0 + n, y0 + n, z);
   const l0 = lonLatToLocal(tl[0], tl[1]);
@@ -18540,8 +19771,21 @@ async function refresh3DMap(){
   };
   const tx = new THREE.CanvasTexture(cv);
   tx.anisotropy = 4;
+  let geometry = new THREE.PlaneGeometry(l1[0] - l0[0], l0[1] - l1[1]);
+  let terrainActive = false;
+  if (terrainData){
+    try {
+      geometry = terrainGeometry(l0, l1, x0, y0, n, terrainData);
+      terrainActive = true;
+    } catch (error){
+      terrainFailure = error;
+    }
+  }
+  if (!terrainActive){
+    terrainElevationAt = null;
+  }
   mapPlane = new THREE.Mesh(
-    new THREE.PlaneGeometry(l1[0] - l0[0], l0[1] - l1[1]),
+    geometry,
     new THREE.MeshLambertMaterial({
       map:tx,
       color:new THREE.Color().setScalar(effMapDim()),
@@ -18554,7 +19798,7 @@ async function refresh3DMap(){
   mapPlane.position.set(
     (l0[0] + l1[0]) / 2,
     (l0[1] + l1[1]) / 2,
-    Z_MAP
+    terrainActive ? 0 : Z_MAP
   );
   mapPlane.renderOrder = 1;
   mapPlane.receiveShadow = true;
@@ -18565,16 +19809,36 @@ async function refresh3DMap(){
   }
   gMap.add(mapPlane);
   if (S && S.layers){
-    S.layers.map3d.meta = { z, n, lat, lon, at:Date.now() };
+    S.layers.map3d.meta = {
+      z,
+      n,
+      lat,
+      lon,
+      at:Date.now(),
+      terrain:terrainActive,
+      terrainRequested:useTerrain,
+      demZoom:terrainActive ? terrainData.demZoom : null
+    };
     mapPlane.visible = S.layers.map3d.visible !== false;
     gMap.visible = S.layers.map3d.visible !== false;
   }
+  syncGridHeight();
+  syncScene();
+  markStale();
   buildTree();
   autosave();
   if (SK){
     skDraw();
   }
-  toast('3D 바닥 타일 적용 완료 · 트리 "환경 레이어"에서 숨김/삭제 가능');
+  if (typeof window.__refreshGIS3D === 'function'){
+    window.__refreshGIS3D();
+  }
+  if (terrainFailure){
+    toast('DEM을 적용하지 못해 평면 타일로 표시합니다. ' + terrainFailure.message, 6000);
+  } else {
+    toast((terrainActive ? '지형 포함 ' : '')
+      + '3D 바닥 타일 적용 완료 · 트리 "환경 레이어"에서 숨김/삭제 가능');
+  }
 }
 
 function gazSearch(q){
@@ -18970,6 +20234,13 @@ function wireMap(){
     refresh3DMap();
     autosave();
   });
+  b('terrain3dChk').addEventListener('change', e => {
+    const map3d = ensureLayers(S).map3d;
+    map3d.terrain = e.target.checked;
+    map3d.terrainPreferenceVersion = 2;
+    refresh3DMap();
+    autosave();
+  });
   b('tileRefresh').addEventListener('click', refresh3DMap);
   b('tileFromView').addEventListener('click', () => {
     const ll = localToLonLat(controls.target.x, controls.target.y);
@@ -19042,9 +20313,1300 @@ window.addEventListener('beforeunload', () => {
 
 })();
 
-// 지도 모듈의 공개 함수 등록이 끝난 뒤 원래 초기화를 실행합니다.
+function installTileBuildingImport(){
+  const trigger = $('tileBuildingImportBtn');
+  if (!trigger){
+    throw new Error('타일 건물 가져오기 버튼을 찾을 수 없습니다.');
+  }
+  const modal = document.createElement('div');
+  modal.id = 'tileBuildingImport';
+  modal.className = 'trace-modal';
+  modal.setAttribute('aria-hidden', 'true');
+  modal.innerHTML = '<section class="trace-panel" role="dialog" aria-modal="true" aria-labelledby="traceTitle">'
+    + '<header class="trace-head"><div><h2 id="traceTitle">지도 건물 윤곽 자동 생성</h2>'
+    + '<p>타일과 같은 위치의 공개 건물 외곽선으로 CAD 스케치와 매스를 만듭니다.</p></div>'
+    + '<button type="button" class="ghost" data-trace-close>닫기 · Esc</button></header>'
+    + '<div class="trace-body"><div class="trace-form">'
+    + '<div class="trace-field wide"><label for="traceScope">가져올 범위</label>'
+    + '<select id="traceScope"><option value="tile">전체 3D 타일 범위</option></select></div>'
+    + '<div class="trace-field"><label for="traceFloors">높이 정보가 없을 때 층수</label>'
+    + '<input id="traceFloors" type="number" min="1" max="60" step="1" value="3"></div>'
+    + '<div class="trace-field"><label for="traceFloorHeight">층고 기본값 (m)</label>'
+    + '<input id="traceFloorHeight" type="number" min="2" max="6" step="0.1" value="3"></div></div>'
+    + '<div class="trace-note">OSM에 건물 높이 또는 층수가 있으면 우선 반영하고, 없으면 위 기본값을 씁니다. 선택 영역은 그 영역과 겹치는 건물을 포함하며 경계에 걸친 건물은 원래 외곽선 전체를 생성합니다.<br>'
+    + '이 기능은 검은 배경이나 지도 픽셀을 추측하는 대신 공개 OpenStreetMap 벡터 외곽선을 가져옵니다. 지역에 따라 데이터가 없거나 누락될 수 있습니다. © OpenStreetMap contributors · ODbL</div>'
+    + '<div id="traceStatus" class="trace-status" role="status" aria-live="polite">먼저 3D 바닥 타일을 켜고 갱신하세요.</div></div>'
+    + '<footer class="trace-foot"><p>생성은 한 번의 실행 취소로 되돌릴 수 있습니다.</p>'
+    + '<div class="row"><button type="button" data-trace-close>취소</button>'
+    + '<button type="button" id="traceRun" class="pri">검색 후 생성</button></div></footer></section>';
+  document.body.appendChild(modal);
+
+  let controller = null;
+  let lastFocus = null;
+  const status = (message, kind) => {
+    const box = $('traceStatus');
+    box.textContent = message;
+    box.className = 'trace-status' + (kind ? ' ' + kind : '');
+  };
+  const close = abort => {
+    if (abort && controller){
+      controller.abort();
+    }
+    modal.classList.remove('on');
+    modal.setAttribute('aria-hidden', 'true');
+    if (lastFocus && lastFocus.isConnected){
+      lastFocus.focus();
+    }
+  };
+  const tileCoverage = () => {
+    const z = Number.parseInt($('map3dZoom').value, 10);
+    const count = Number.parseInt($('tileN').value, 10);
+    const lat = Number.parseFloat($('tileLat').value);
+    const lon = Number.parseFloat($('tileLon').value);
+    if (!Number.isInteger(z) || z < 1 || z > 22 || !Number.isInteger(count)
+      || count < 1 || count > 15 || !Number.isFinite(lat) || Math.abs(lat) > 85
+      || !Number.isFinite(lon) || Math.abs(lon) > 180){
+      throw new Error('3D 타일의 중심 좌표·확대·타일 수를 확인하세요.');
+    }
+    const n = Math.pow(2, z);
+    const latRad = lat * C.D2R;
+    const tx = (lon + 180) / 360 * n;
+    const ty = (1 - Math.asinh(Math.tan(latRad)) / Math.PI) / 2 * n;
+    const x0 = Math.floor(tx - count / 2);
+    const y0 = Math.max(0, Math.floor(ty - count / 2));
+    const x1 = x0 + count;
+    const y1 = Math.min(n, y0 + count);
+    const lonAt = x => x / n * 360 - 180;
+    const latAt = y => Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) / C.D2R;
+    const west = lonAt(x0);
+    const east = lonAt(x1);
+    const north = latAt(y0);
+    const south = latAt(y1);
+    const polygon = [[west,south],[east,south],[east,north],[west,north]]
+      .map(p => lonLatToLocal(p[0], p[1]));
+    return {
+      bbox:{ south, west, north, east },
+      polygon,
+      area:Math.abs(C.polyArea(polygon)),
+      label:count + '×' + count + ' 타일 · 줌 ' + z
+    };
+  };
+  const areaCoverage = area => {
+    if (!area || !Array.isArray(area.poly) || area.poly.length < 3){
+      throw new Error('선택 영역의 경계가 올바르지 않습니다.');
+    }
+    if (area.poly.some(p => !Array.isArray(p) || !Number.isFinite(p[0]) || !Number.isFinite(p[1]))){
+      throw new Error('선택 영역에 유효하지 않은 좌표가 있습니다.');
+    }
+    const lons = area.poly.map(p => localToLonLat(p[0], p[1]));
+    const bounds = {
+      west:Math.min(...lons.map(p => p[0])),
+      east:Math.max(...lons.map(p => p[0])),
+      south:Math.min(...lons.map(p => p[1])),
+      north:Math.max(...lons.map(p => p[1]))
+    };
+    return {
+      bbox:bounds,
+      polygon:area.poly.map(p => [p[0], p[1]]),
+      area:Math.abs(C.polyArea(area.poly)),
+      label:area.name || '선택 영역'
+    };
+  };
+  const fillScopes = () => {
+    const selectBox = $('traceScope');
+    selectBox.replaceChildren(new Option('전체 3D 타일 범위', 'tile'));
+    (S.areas || []).forEach(area => {
+      if (!area || !area.id || !Array.isArray(area.poly) || area.poly.length < 3){
+        return;
+      }
+      const option = new Option(
+        (area.kind === 'farm' ? '농지 · ' : '영역 · ') + (area.name || area.id),
+        area.id
+      );
+      selectBox.add(option);
+    });
+    if (sel && sel.type === 'area' && findObj('area', sel.id)){
+      selectBox.value = sel.id;
+    }
+  };
+  const open = () => {
+    lastFocus = document.activeElement;
+    fillScopes();
+    modal.classList.add('on');
+    modal.setAttribute('aria-hidden', 'false');
+    $('traceScope').focus();
+    if (!tileCache || !mapPlane){
+      status('3D 바닥 타일이 아직 없습니다. 환경 탭에서 바닥 타일을 켜고 “타일 갱신”을 실행하세요.', 'error');
+    } else {
+      try {
+        status('준비됨 · ' + tileCoverage().label + ' 범위에서 OSM 건물 윤곽을 검색합니다.');
+      } catch (error){
+        status(error.message, 'error');
+      }
+    }
+  };
+  const samePoint = (a, b) =>
+    Math.abs(a[0] - b[0]) < 1e-7 && Math.abs(a[1] - b[1]) < 1e-7;
+  const stitchSegments = segments => {
+    const pending = segments
+      .filter(s => Array.isArray(s) && s.length >= 2)
+      .map(s => s.map(p => [p.lon, p.lat]));
+    const rings = [];
+    while (pending.length){
+      let chain = pending.shift();
+      let guard = pending.length + 2;
+      while (!samePoint(chain[0], chain[chain.length - 1]) && guard-- > 0){
+        let matched = false;
+        for (let i = 0; i < pending.length; i++){
+          const part = pending[i];
+          if (samePoint(chain[chain.length - 1], part[0])){
+            chain = chain.concat(part.slice(1));
+          } else if (samePoint(chain[chain.length - 1], part[part.length - 1])){
+            chain = chain.concat(part.slice(0, -1).reverse());
+          } else if (samePoint(chain[0], part[part.length - 1])){
+            chain = part.slice(0, -1).concat(chain);
+          } else if (samePoint(chain[0], part[0])){
+            chain = part.slice(1).reverse().concat(chain);
+          } else {
+            continue;
+          }
+          pending.splice(i, 1);
+          matched = true;
+          break;
+        }
+        if (!matched){
+          break;
+        }
+      }
+      if (chain.length >= 4 && samePoint(chain[0], chain[chain.length - 1])){
+        chain.pop();
+        rings.push(chain);
+      }
+    }
+    return rings;
+  };
+  const elementRings = element => {
+    if (element.type === 'way'){
+      const ring = Array.isArray(element.geometry)
+        ? element.geometry.map(p => [p.lon, p.lat])
+        : [];
+      if (ring.length > 3 && samePoint(ring[0], ring[ring.length - 1])){
+        ring.pop();
+      }
+      return ring.length >= 3 ? [{ ring, role:'outer' }] : [];
+    }
+    if (element.type !== 'relation' || !Array.isArray(element.members)){
+      return [];
+    }
+    const out = [];
+    ['outer','inner'].forEach(role => {
+      const parts = element.members
+        .filter(m => m.type === 'way' && (m.role || 'outer') === role && Array.isArray(m.geometry))
+        .map(m => m.geometry);
+      stitchSegments(parts).forEach(ring => out.push({ ring, role }));
+    });
+    return out;
+  };
+  const parseLength = value => {
+    const match = /^\s*(-?\d+(?:\.\d+)?)\s*(m|meter|meters|ft|feet)?/i.exec(String(value || ''));
+    if (!match){
+      return 0;
+    }
+    const amount = Number.parseFloat(match[1]);
+    return match[2] && /^(ft|feet)$/i.test(match[2]) ? amount * 0.3048 : amount;
+  };
+  const buildingHeight = (tags, defaultFloors, floorHeight) => {
+    const parsedHeight = parseLength(tags.height);
+    const parsedLevels = Number.parseFloat(tags['building:levels'] || tags.levels);
+    const baseZ = Math.max(0, parseLength(tags.min_height));
+    const floors = Number.isFinite(parsedLevels) && parsedLevels > 0
+      ? clamp(Math.round(parsedLevels), 1, 60)
+      : defaultFloors;
+    const height = parsedHeight > 0
+      ? Math.max(0.5, parsedHeight - baseZ)
+      : floors * floorHeight;
+    const count = parsedHeight > 0 ? clamp(Math.round(height / floorHeight), 1, 60) : floors;
+    const each = height / count;
+    return {
+      height,
+      floors:Array.from({ length:count }, (_, i) => ({
+        h:each,
+        inset:0,
+        name:(i + 1) + 'F'
+      })),
+      baseZ
+    };
+  };
+  const geometrySignature = ring => ring
+    .map(p => Math.round(p[0] * 10) + ',' + Math.round(p[1] * 10))
+    .sort()
+    .join(';');
+  const parseOSMMap = text => {
+    const doc = new DOMParser().parseFromString(text, 'application/xml');
+    const root = doc.documentElement;
+    if (!root || root.nodeName !== 'osm' || doc.getElementsByTagName('parsererror').length){
+      throw new Error('OpenStreetMap 응답을 XML로 읽지 못했습니다.');
+    }
+    const nodes = new Map();
+    [...doc.getElementsByTagName('node')].forEach(node => {
+      const lon = Number.parseFloat(node.getAttribute('lon'));
+      const lat = Number.parseFloat(node.getAttribute('lat'));
+      if (Number.isFinite(lon) && Number.isFinite(lat)){
+        nodes.set(node.getAttribute('id'), { lon, lat });
+      }
+    });
+    const readTags = element => {
+      const tags = {};
+      [...element.children].filter(child => child.tagName === 'tag')
+        .forEach(tag => { tags[tag.getAttribute('k')] = tag.getAttribute('v') || ''; });
+      return tags;
+    };
+    const wayGeometry = new Map();
+    const ways = [...doc.getElementsByTagName('way')].map(way => {
+      const geometry = [...way.children]
+        .filter(child => child.tagName === 'nd')
+        .map(nd => nodes.get(nd.getAttribute('ref')))
+        .filter(Boolean);
+      const item = {
+        type:'way',
+        id:way.getAttribute('id'),
+        tags:readTags(way),
+        geometry
+      };
+      wayGeometry.set(item.id, geometry);
+      return item;
+    });
+    const elements = ways.filter(way => way.tags.building && way.tags.building !== 'no');
+    [...doc.getElementsByTagName('relation')].forEach(relation => {
+      const tags = readTags(relation);
+      if (!tags.building || tags.building === 'no'){
+        return;
+      }
+      const members = [...relation.children]
+        .filter(child => child.tagName === 'member' && child.getAttribute('type') === 'way')
+        .map(member => ({
+          type:'way',
+          role:member.getAttribute('role') || 'outer',
+          geometry:wayGeometry.get(member.getAttribute('ref')) || []
+        }));
+      elements.push({
+        type:'relation',
+        id:relation.getAttribute('id'),
+        tags,
+        members
+      });
+    });
+    return elements;
+  };
+  const getOSMBuildingData = async (bbox, signal) => {
+    const f = n => Number(n).toFixed(6);
+    let lastError = null;
+    if (bbox.east - bbox.west < 0.24 && bbox.north - bbox.south < 0.24){
+      try {
+        const url = 'https://api.openstreetmap.org/api/0.6/map?bbox='
+          + [bbox.west,bbox.south,bbox.east,bbox.north].map(f).join(',');
+        const response = await fetch(url, {
+          headers:{ 'Accept':'application/xml' },
+          cache:'no-store',
+          signal
+        });
+        if (!response.ok){
+          throw new Error('OpenStreetMap API HTTP ' + response.status);
+        }
+        return parseOSMMap(await response.text());
+      } catch (error){
+        if (signal.aborted){
+          throw new Error('건물 검색이 취소되었습니다.');
+        }
+        lastError = error;
+      }
+    }
+    const query = '[out:json][timeout:35];(way["building"]('
+      + f(bbox.south) + ',' + f(bbox.west) + ',' + f(bbox.north) + ',' + f(bbox.east)
+      + ');relation["building"](' + f(bbox.south) + ',' + f(bbox.west) + ','
+      + f(bbox.north) + ',' + f(bbox.east) + '););out body geom;';
+    const endpoints = [
+      'https://overpass.kumi.systems/api/interpreter',
+      'https://overpass-api.de/api/interpreter',
+      'https://overpass.private.coffee/api/interpreter'
+    ];
+    for (const endpoint of endpoints){
+      try {
+        const response = await fetch(endpoint, {
+          method:'POST',
+          headers:{ 'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8', 'Accept':'application/json' },
+          body:'data=' + encodeURIComponent(query),
+          signal
+        });
+        if (!response.ok){
+          throw new Error('Overpass HTTP ' + response.status);
+        }
+        const data = await response.json();
+        if (data.remark){
+          throw new Error(String(data.remark));
+        }
+        if (!Array.isArray(data.elements)){
+          throw new Error('건물 데이터 응답 형식이 올바르지 않습니다.');
+        }
+        return data.elements;
+      } catch (error){
+        if (signal.aborted){
+          throw new Error('건물 검색이 취소되었습니다.');
+        }
+        lastError = error;
+      }
+    }
+    throw new Error('건물 외곽선을 가져오지 못했습니다. 네트워크·Overpass 제한을 확인하세요.'
+      + (lastError && lastError.message ? ' (' + lastError.message + ')' : ''));
+  };
+  const collectRecords = (elements, scope, defaultFloors, floorHeight, replaceOsm = false) => {
+    const records = [];
+    const existing = new Set(replaceOsm
+      ? []
+      : (S.buildings || []).map(b => b.osmId).filter(Boolean));
+    const signatures = new Set();
+    let rejected = 0;
+    let outside = 0;
+    let duplicates = 0;
+    for (const element of elements){
+      if (!element || !element.tags || !element.tags.building
+        || element.tags.building === 'no'){
+        continue;
+      }
+      const rings = elementRings(element);
+      const outers = rings.filter(r => r.role === 'outer');
+      if (!outers.length){
+        rejected++;
+        continue;
+      }
+      for (let oi = 0; oi < outers.length; oi++){
+        const outer = outers[oi].ring
+          .map(p => lonLatToLocal(p[0], p[1]));
+        if (outer.length < 3 || outer.some(p => !Number.isFinite(p[0]) || !Number.isFinite(p[1]))){
+          rejected++;
+          continue;
+        }
+        const ring = normCCW(outer);
+        const area = Math.abs(C.polyArea(ring));
+        if (area < 4 || area > 500000 || C.polyDist(ring, scope.polygon) > 1e-6){
+          outside++;
+          continue;
+        }
+        const holes = rings.filter(r => r.role === 'inner'
+          && r.ring.length >= 3
+          && C.inPoly(r.ring[0][0], r.ring[0][1], outers[oi].ring))
+          .map(r => normCCW(r.ring.map(p => lonLatToLocal(p[0], p[1]))));
+        const baseId = element.type + '/' + element.id;
+        const osmId = baseId + (outers.length > 1 ? '/' + oi : '');
+        const signature = geometrySignature(ring);
+        if (existing.has(osmId) || signatures.has(signature)){
+          duplicates++;
+          continue;
+        }
+        const tags = element.tags;
+        const size = buildingHeight(tags, defaultFloors, floorHeight);
+        const address = [tags['addr:street'], tags['addr:housenumber']].filter(Boolean).join(' ');
+        const name = String(tags.name || address || ('OSM 건물 ' + element.id)).slice(0, 80);
+        records.push({
+          osmId,
+          name,
+          kind:tags.building === 'construction' || tags.construction ? 'new' : 'existing',
+          rings:[{ ring, role:'outer' }].concat(holes.map(r => ({ ring:r, role:'hole' }))),
+          height:size.height,
+          floors:size.floors,
+          baseZ:size.baseZ,
+          area
+        });
+        signatures.add(signature);
+        if (records.length > 1500){
+          throw new Error('1,500동을 초과합니다. 타일 수를 줄이거나 작은 선택 영역으로 다시 실행하세요.');
+        }
+      }
+    }
+    return { records, rejected, outside, duplicates };
+  };
+  const importBuildings = (records, replaceOsm = false) => {
+    if (!records.length && !replaceOsm){
+      return;
+    }
+    commit(() => {
+      if (replaceOsm){
+        S.buildings = (S.buildings || []).filter(building =>
+          !building.osmId && building.osmSource !== 'OpenStreetMap'
+        );
+        S.sketches = (S.sketches || []).filter(sketch => !sketch.osmId);
+      }
+      records.forEach(record => {
+        const bid = nid('B');
+        const sid = nid('S');
+        const rings = record.rings.map(r => ({
+          ring:r.ring.map(p => [r3(p[0]), r3(p[1])]),
+          role:r.role
+        }));
+        const building = mkB(
+          bid,
+          record.name,
+          record.kind,
+          rings.map(r => r.ring),
+          record.height,
+          record.baseZ
+        );
+        building.profiles = rings;
+        building.poly = rings[0].ring;
+        building.floors = record.floors;
+        building.osmId = record.osmId;
+        building.osmSource = 'OpenStreetMap';
+        S.buildings.push(building);
+        S.sketches.push({
+          id:sid,
+          name:record.name + ' · OSM 윤곽',
+          color:null,
+          z:record.baseZ + 0.3,
+          visible:true,
+          plane:{ kind:'plan' },
+          osmId:record.osmId,
+          ents:rings.map(r => ({
+            type:'poly',
+            pts:r.ring.map(p => [p[0], p[1]]),
+            closed:true,
+            role:r.role,
+            ref:true,
+            n:6
+          })),
+          cons:[]
+        });
+      });
+    });
+  };
+  const run = async (automatic = false) => {
+    const replaceOsm = automatic && S.settings.startupOsmReplace === true;
+    if (controller){
+      return;
+    }
+    const defaultFloors = Number.parseInt($('traceFloors').value, 10);
+    const floorHeight = Number.parseFloat($('traceFloorHeight').value);
+    if (!Number.isInteger(defaultFloors) || defaultFloors < 1 || defaultFloors > 60
+      || !Number.isFinite(floorHeight) || floorHeight < 2 || floorHeight > 6){
+      status('기본 층수는 1~60, 층고는 2~6m로 입력하세요.', 'error');
+      return;
+    }
+    let scope;
+    try {
+      const scopeId = $('traceScope').value;
+      if (scopeId === 'tile'){
+        if (!tileCache || !mapPlane){
+          throw new Error('3D 바닥 타일을 먼저 켜고 갱신하세요. 타일이 로드되어야 전체 범위를 알 수 있습니다.');
+        }
+        scope = tileCoverage();
+      } else {
+        const area = findObj('area', scopeId);
+        if (!area){
+          throw new Error('선택 영역을 찾을 수 없습니다. 목록을 다시 확인하세요.');
+        }
+        scope = areaCoverage(area);
+      }
+    } catch (error){
+      status(error.message, 'error');
+      return;
+    }
+    if (scope.area > 25000000){
+      status('검색 면적이 25 km²를 초과합니다. 타일 수를 줄이거나 더 작은 영역을 선택하세요.', 'error');
+      return;
+    }
+    const projectAtStart = activeProj;
+    const originAtStart = [S.settings.lat, S.settings.lon];
+    const tileCacheAtStart = tileCache;
+    const scopeIdAtStart = $('traceScope').value;
+    const tileInputsAtStart = scopeIdAtStart === 'tile'
+      ? [$('map3dZoom').value, $('tileN').value, $('tileLat').value, $('tileLon').value].join('|')
+      : '';
+    const selectedPolyAtStart = scopeIdAtStart === 'tile'
+      ? ''
+      : JSON.stringify((findObj('area', scopeIdAtStart) || {}).poly || []);
+    const button = $('traceRun');
+    button.disabled = true;
+    controller = new AbortController();
+    const activeController = controller;
+    const timeout = setTimeout(() => activeController.abort(), 50000);
+    status('OpenStreetMap에서 ' + scope.label + ' 건물 외곽선을 가져오는 중…');
+    try {
+      const elements = await getOSMBuildingData(scope.bbox, activeController.signal);
+      if (activeController.signal.aborted){
+        throw new Error('건물 검색이 취소되었습니다.');
+      }
+      if (activeProj !== projectAtStart
+        || S.settings.lat !== originAtStart[0]
+        || S.settings.lon !== originAtStart[1]
+        || tileCache !== tileCacheAtStart
+        || $('traceScope').value !== scopeIdAtStart
+        || (scopeIdAtStart === 'tile'
+          && [$('map3dZoom').value, $('tileN').value, $('tileLat').value, $('tileLon').value].join('|') !== tileInputsAtStart)
+        || (scopeIdAtStart !== 'tile'
+          && JSON.stringify((findObj('area', scopeIdAtStart) || {}).poly || []) !== selectedPolyAtStart)){
+        throw new Error('검색 중 프로젝트·타일 또는 범위가 변경되었습니다. 안전을 위해 생성하지 않았습니다. 다시 실행하세요.');
+      }
+      status('받은 지도 객체 ' + elements.length.toLocaleString('ko-KR')
+        + '개를 검사합니다. 경계 밖·잘못된 형상은 제외합니다.');
+      const result = collectRecords(elements, scope, defaultFloors, floorHeight, replaceOsm);
+      if (!result.records.length){
+        if (replaceOsm){
+          importBuildings([], true);
+          S.settings.startupOsmReplace = false;
+          persistProjects();
+          status('데모 측정 영역 안에 새 건물 데이터가 없습니다. 영역 밖 건물은 정리했습니다.', 'ok');
+          toast('데모 측정 영역 안에서 건물을 찾지 못했습니다.', 5000);
+          return;
+        }
+        status('이 범위에서 생성할 새 건물 윤곽이 없습니다. OSM 미등록 지역이거나 이미 가져온 객체일 수 있습니다. '
+          + '바깥 ' + result.outside + ' · 잘못된 형상 ' + result.rejected
+          + ' · 중복 ' + result.duplicates + '건.', 'error');
+        if (automatic){
+          toast('주변 영역에서 새 건물 데이터를 찾지 못했습니다. 지도 탭에서 다시 가져올 수 있습니다.', 6500);
+        }
+        return;
+      }
+      const totalArea = result.records.reduce((sum, record) => sum + record.area, 0);
+      if (!automatic){
+        const answer = confirm(
+          result.records.length + '동의 건물 윤곽을 생성합니다.\\n'
+          + '스케치 ' + result.records.length + '개 + 3D 매스 ' + result.records.length + '개\\n'
+          + '합산 건축면적 약 ' + totalArea.toLocaleString('ko-KR', { maximumFractionDigits:0 }) + ' m²\\n'
+          + '높이 정보가 없는 건물은 ' + defaultFloors + '층 × ' + floorHeight + 'm 층고를 적용합니다.\\n\\n'
+          + '계속할까요? (한 번의 Ctrl+Z로 전체 되돌릴 수 있습니다)'
+        );
+        if (!answer){
+          status('생성을 취소했습니다. 모델은 변경되지 않았습니다.');
+          return;
+        }
+      }
+      importBuildings(result.records, replaceOsm);
+      if (replaceOsm){
+        S.settings.startupOsmReplace = false;
+        persistProjects();
+      }
+      status('완료 · 건물 ' + result.records.length + '동과 스케치 '
+        + result.records.length + '개 생성 · 제외 ' + result.outside
+        + ' · 중복 ' + result.duplicates + ' · 잘못된 형상 ' + result.rejected
+        + ' · OpenStreetMap contributors (ODbL)', 'ok');
+      toast(automatic
+        ? '주변 건물 데이터 자동 생성 완료 · ' + result.records.length + '동'
+        : 'OSM 건물 윤곽 ' + result.records.length + '동 생성 · Ctrl+Z로 되돌릴 수 있습니다', 5000);
+    } catch (error){
+      const message = error && error.message ? error.message : String(error);
+      status(message, 'error');
+      if (automatic){
+        if (replaceOsm){
+          S.settings.startupOsmImportPending = true;
+          persistProjects();
+        }
+        toast('주변 건물 자동 불러오기 실패: ' + message, 6500);
+      }
+    } finally {
+      clearTimeout(timeout);
+      if (controller === activeController){
+        controller = null;
+      }
+      button.disabled = false;
+    }
+  };
+  trigger.addEventListener('click', open);
+  modal.addEventListener('click', event => {
+    if (event.target === modal || event.target.closest('[data-trace-close]')){
+      close(true);
+    }
+  });
+  $('traceRun').addEventListener('click', () => run(false));
+  window.addEventListener('keydown', event => {
+    if (!modal.classList.contains('on')){
+      return;
+    }
+    if (event.key === 'Escape'){
+      event.preventDefault();
+      event.stopPropagation();
+      close(true);
+      return;
+    }
+    if (event.key === 'Tab'){
+      const focusable = [...modal.querySelectorAll('button:not([disabled]), select, input')]
+        .filter(el => el.getClientRects().length);
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (first && last && event.shiftKey && document.activeElement === first){
+        event.preventDefault();
+        last.focus();
+      } else if (first && last && !event.shiftKey && document.activeElement === last){
+        event.preventDefault();
+        first.focus();
+      }
+    }
+  }, true);
+  if (S.settings.startupOsmImportPending || S.settings.startupOsmReplace === true){
+    const projectAtStart = activeProj;
+    setTimeout(async () => {
+      try {
+        if (startupMapReady){
+          try {
+            await startupMapReady;
+          } catch (error){
+            toast('바닥 타일 로드에 실패했습니다. 측정 영역 기준으로 건물은 계속 조회합니다.', 5000);
+          }
+        } else if ($('map3dChk').checked && window.refresh3DMap){
+          try {
+            await window.refresh3DMap();
+          } catch (error){
+            toast('바닥 타일 로드에 실패했습니다. 측정 영역 기준으로 건물은 계속 조회합니다.', 5000);
+          }
+        }
+        if (activeProj !== projectAtStart
+          || (!S.settings.startupOsmImportPending && S.settings.startupOsmReplace !== true)){
+          return;
+        }
+        fillScopes();
+        const site = (S.areas || []).find(area => area.kind === 'site');
+        if (!site){
+          throw new Error('자동 불러오기 영역을 찾을 수 없습니다.');
+        }
+        $('traceScope').value = site.id;
+        S.settings.startupOsmImportPending = false;
+        S.settings.startupOsmImportAttempted = true;
+        persistProjects();
+        toast('주변 건물 데이터를 자동으로 불러오는 중…', 5000);
+        await run(true);
+        if (activeProj === projectAtStart && THREEOK && controls){
+          frameSite();
+        }
+      } catch (error){
+        if (activeProj === projectAtStart){
+          S.settings.startupOsmImportPending = S.settings.startupOsmReplace === true;
+          S.settings.startupOsmImportAttempted = true;
+          persistProjects();
+          toast('주변 건물 자동 불러오기 실패: '
+            + (error && error.message ? error.message : String(error)), 6500);
+        }
+      }
+    }, 0);
+  }
+}
+
+function installGISContextScan(){
+  const scanButton = $('gisScanBtn');
+  const importButton = $('gisImportBtn');
+  const importInput = $('gisImportInput');
+  const exportButton = $('gisExportBtn');
+  const clearButton = $('gisClearBtn');
+  const scopeSelect = $('gisScope');
+  const radiusSelect = $('gisRadius');
+  const visibilityCheck = $('gisVisible');
+  const categoryChecks = {
+    transport:$('gisFilterTransport'),
+    water:$('gisFilterWater'),
+    green:$('gisFilterGreen'),
+    landuse:$('gisFilterLanduse'),
+    facility:$('gisFilterFacility'),
+    other:$('gisFilterOther')
+  };
+  const statusBox = $('gisStatus');
+  const summaryBox = $('gisSummary');
+  if (!scanButton || !importButton || !importInput || !exportButton
+    || !clearButton || !scopeSelect || !radiusSelect || !visibilityCheck
+    || !statusBox || !summaryBox
+    || Object.values(categoryChecks).some(input => !input)){
+    throw new Error('주변 GIS 조사 도구를 초기화하지 못했습니다.');
+  }
+
+  const labels = {
+    transport:'도로·철도',
+    water:'물·하천',
+    green:'공원·녹지',
+    landuse:'토지이용',
+    facility:'주요시설',
+    other:'사용자 레이어'
+  };
+  let features = [];
+  let controller = null;
+  let requestToken = 0;
+  const setStatus = (message, kind) => {
+    statusBox.textContent = message;
+    statusBox.dataset.state = kind || 'info';
+  };
+  const setExportEnabled = enabled => {
+    exportButton.disabled = !enabled;
+    clearButton.disabled = !enabled && !controller;
+    visibilityCheck.disabled = !enabled;
+    Object.values(categoryChecks).forEach(input => { input.disabled = !enabled; });
+  };
+  const getTarget = () => {
+    const radius = Number.parseInt(radiusSelect.value, 10);
+    if (![250,500,1000].includes(radius)){
+      throw new Error('검색 반경은 250m, 500m, 1km 중에서 선택하세요.');
+    }
+    let center;
+    let label;
+    let areaGeometry = '';
+    const scopeId = scopeSelect.value;
+    if (scopeId === 'view'){
+      const currentMap = window._map;
+      const mapCenter = currentMap && currentMap.getView().getCenter();
+      center = mapCenter
+        ? ol.proj.toLonLat(mapCenter)
+        : [S.settings.lon, S.settings.lat];
+      label = '현재 지도 중심';
+    } else {
+      const area = (S.areas || []).find(item => item.id === scopeId);
+      if (!area || !Array.isArray(area.poly) || area.poly.length < 3){
+        throw new Error('선택한 측정영역을 찾을 수 없습니다. 대상 목록을 다시 확인하세요.');
+      }
+      const point = C.centroid(area.poly);
+      center = localToLonLat(point[0], point[1]);
+      label = area.name || '측정영역';
+      areaGeometry = JSON.stringify(area.poly);
+    }
+    const lon = Number(center[0]);
+    const lat = Number(center[1]);
+    if (!Number.isFinite(lat) || Math.abs(lat) > 85
+      || !Number.isFinite(lon) || Math.abs(lon) > 180){
+      throw new Error('GIS 검색 중심 좌표가 올바르지 않습니다.');
+    }
+    const latDelta = radius / 110574;
+    const lonDelta = radius / (111320 * Math.max(0.1, Math.cos(lat * C.D2R)));
+    return {
+      center:[lon,lat],
+      radius,
+      label,
+      scopeId,
+      areaGeometry,
+      bbox:{
+        south:Math.max(-85, lat - latDelta),
+        west:Math.max(-180, lon - lonDelta),
+        north:Math.min(85, lat + latDelta),
+        east:Math.min(180, lon + lonDelta)
+      }
+    };
+  };
+  const buildQuery = bbox => {
+    const f = value => Number(value).toFixed(6);
+    const bounds = '(' + [
+      f(bbox.south),f(bbox.west),f(bbox.north),f(bbox.east)
+    ].join(',') + ')';
+    return '[out:json][timeout:25];('
+      + 'node["amenity"~"^(school|university|hospital|clinic|kindergarten|place_of_worship)$"]' + bounds + ';'
+      + 'way["amenity"~"^(school|university|hospital|clinic|kindergarten|place_of_worship)$"]' + bounds + ';'
+      + 'relation["amenity"~"^(school|university|hospital|clinic|kindergarten|place_of_worship)$"]' + bounds + ';'
+      + 'way["highway"~"^(motorway|trunk|primary|secondary|tertiary|residential|unclassified|living_street|pedestrian|service)$"]' + bounds + ';'
+      + 'way["railway"~"^(rail|light_rail|subway|tram)$"]' + bounds + ';'
+      + 'nwr["waterway"]' + bounds + ';'
+      + 'nwr["natural"~"^(water|wood|wetland|scrub|grassland)$"]' + bounds + ';'
+      + 'nwr["landuse"~"^(residential|commercial|industrial|retail|farmland|forest|grass|meadow|cemetery|recreation_ground)$"]' + bounds + ';'
+      + 'nwr["leisure"~"^(park|garden|playground|sports_centre|golf_course)$"]' + bounds + ';'
+      + ');out center geom;';
+  };
+  const fetchElements = async (bbox, signal) => {
+    const query = buildQuery(bbox);
+    const endpoints = [
+      'https://overpass.kumi.systems/api/interpreter',
+      'https://overpass-api.de/api/interpreter',
+      'https://overpass.private.coffee/api/interpreter'
+    ];
+    let lastError = null;
+    for (const endpoint of endpoints){
+      try {
+        const response = await fetch(endpoint, {
+          method:'POST',
+          headers:{
+            'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8',
+            'Accept':'application/json'
+          },
+          body:'data=' + encodeURIComponent(query),
+          signal
+        });
+        if (!response.ok){
+          throw new Error('Overpass HTTP ' + response.status);
+        }
+        const data = await response.json();
+        if (data.remark){
+          throw new Error(String(data.remark));
+        }
+        if (!Array.isArray(data.elements)){
+          throw new Error('GIS 데이터 응답 형식이 올바르지 않습니다.');
+        }
+        if (data.elements.length > 8000){
+          throw new Error('조회 결과가 너무 많습니다. 반경을 줄여 다시 시도하세요.');
+        }
+        return data.elements;
+      } catch (error){
+        if (signal.aborted){
+          throw new Error('GIS 조사가 취소되었습니다.');
+        }
+        lastError = error;
+      }
+    }
+    throw new Error('주변 GIS 정보를 가져오지 못했습니다. 네트워크·Overpass 제한을 확인하세요.'
+      + (lastError && lastError.message ? ' (' + lastError.message + ')' : ''));
+  };
+  const categoryFor = tags => {
+    if (tags.highway || tags.railway){
+      return 'transport';
+    }
+    if (tags.waterway || tags.water || tags.natural === 'water'){
+      return 'water';
+    }
+    if (tags.amenity){
+      return 'facility';
+    }
+    if (tags.leisure || (tags.natural && tags.natural !== 'water')){
+      return 'green';
+    }
+    if (tags.landuse){
+      return 'landuse';
+    }
+    return null;
+  };
+  const coordsOf = element => {
+    if (Array.isArray(element.geometry)){
+      return [element.geometry.map(point => [Number(point.lon),Number(point.lat)])];
+    }
+    if (Array.isArray(element.members)){
+      return element.members
+        .filter(member => member.type === 'way' && Array.isArray(member.geometry))
+        .map(member => member.geometry.map(point => [Number(point.lon),Number(point.lat)]))
+        .filter(line => line.length > 0);
+    }
+    if (Number.isFinite(Number(element.lon)) && Number.isFinite(Number(element.lat))){
+      return [[[Number(element.lon),Number(element.lat)]]];
+    }
+    if (element.center && Number.isFinite(Number(element.center.lon))
+      && Number.isFinite(Number(element.center.lat))){
+      return [[[Number(element.center.lon),Number(element.center.lat)]]];
+    }
+    return [];
+  };
+  const distanceMeters = (a, b) => {
+    const rad = Math.PI / 180;
+    const dLat = (b[1] - a[1]) * rad;
+    const dLon = (b[0] - a[0]) * rad;
+    const lat1 = a[1] * rad;
+    const lat2 = b[1] * rad;
+    const h = Math.sin(dLat / 2) ** 2
+      + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
+    return 12742000 * Math.asin(Math.min(1, Math.sqrt(h)));
+  };
+  const createFeatures = (elements, target) => {
+    const out = [];
+    const seen = new Set();
+    for (const element of elements){
+      if (!element || !element.tags || !element.id){
+        continue;
+      }
+      const category = categoryFor(element.tags);
+      if (!category){
+        continue;
+      }
+      const id = String(element.type) + '/' + String(element.id);
+      if (seen.has(id)){
+        continue;
+      }
+      const lines = coordsOf(element);
+      const allPoints = lines.flat();
+      const centerPoint = element.center
+        && Number.isFinite(Number(element.center.lon))
+        && Number.isFinite(Number(element.center.lat))
+        ? [Number(element.center.lon),Number(element.center.lat)]
+        : null;
+      if (!allPoints.length && centerPoint){
+        lines.push([centerPoint]);
+        allPoints.push(centerPoint);
+      }
+      if (!allPoints.length){
+        continue;
+      }
+      const inRadius = (centerPoint && distanceMeters(target.center, centerPoint) <= target.radius)
+        || allPoints.some(point =>
+        Number.isFinite(point[0]) && Number.isFinite(point[1])
+        && distanceMeters(target.center, point) <= target.radius
+      );
+      if (!inRadius){
+        continue;
+      }
+      const projectLine = line => line
+        .filter(point => Number.isFinite(point[0]) && Number.isFinite(point[1])
+          && Math.abs(point[1]) <= 85 && Math.abs(point[0]) <= 180)
+        .map(point => ol.proj.fromLonLat(point));
+      const validLines = lines.map(projectLine).filter(line => line.length > 0);
+      if (!validLines.length){
+        continue;
+      }
+      let geometry;
+      const mainLine = validLines[0];
+      const isClosed = mainLine.length >= 4
+        && Math.abs(mainLine[0][0] - mainLine[mainLine.length - 1][0]) < 0.01
+        && Math.abs(mainLine[0][1] - mainLine[mainLine.length - 1][1]) < 0.01;
+      if (validLines.length === 1 && isClosed){
+        geometry = new ol.geom.Polygon([mainLine]);
+      } else if (validLines.length === 1 && mainLine.length === 1){
+        geometry = new ol.geom.Point(mainLine[0]);
+      } else if (validLines.length === 1){
+        geometry = new ol.geom.LineString(mainLine);
+      } else {
+        const multiLines = validLines.filter(line => line.length > 1);
+        if (multiLines.length > 1){
+          geometry = new ol.geom.MultiLineString(multiLines);
+        } else if (multiLines.length === 1){
+          geometry = new ol.geom.LineString(multiLines[0]);
+        } else {
+          geometry = new ol.geom.Point(validLines[0][0]);
+        }
+      }
+      if (!geometry){
+        continue;
+      }
+      const name = String(element.tags['name:ko'] || element.tags.name
+        || element.tags['name:en'] || labels[category]).slice(0, 100);
+      const feature = new ol.Feature({ geometry });
+      feature.setId(id);
+      feature.setProperties({
+        gisId:id,
+        gisCategory:category,
+        gisCategoryLabel:labels[category],
+        gisName:name,
+        gisLabel:labels[category] + ' · ' + name,
+        source:'OpenStreetMap',
+        tags:element.tags
+      });
+      out.push(feature);
+      seen.add(id);
+      if (out.length > 2500){
+        throw new Error('표시 결과가 2,500개를 초과합니다. 더 좁은 반경으로 조사하세요.');
+      }
+    }
+    return out;
+  };
+  const summarizeFeatures = (items, center) => {
+    const nearest = {};
+    for (const feature of items){
+      const category = feature.get('gisCategory');
+      const geometry = feature.getGeometry();
+      if (!geometry){
+        continue;
+      }
+      const closest = geometry.getClosestPoint(ol.proj.fromLonLat(center));
+      const point = ol.proj.toLonLat(closest);
+      const distance = distanceMeters(center, point);
+      if (Number.isFinite(distance)
+        && (!nearest[category] || distance < nearest[category].distance)){
+        nearest[category] = {
+          distance,
+          name:feature.get('gisName') || labels[category] || 'GIS 객체'
+        };
+      }
+    }
+    const summary = ['transport','water','green','landuse','facility','other']
+      .filter(category => nearest[category])
+      .map(category => labels[category] + ' ' + Math.round(nearest[category].distance)
+        + 'm (' + nearest[category].name + ')');
+    summaryBox.textContent = summary.length
+      ? '중심점 기준 최단 직선거리(참고) · ' + summary.join(' · ')
+      : '';
+  };
+  const readGeoJSON = async file => {
+    if (file.size > 20 * 1024 * 1024){
+      throw new Error('GeoJSON 파일은 20MB 이하로 제한됩니다.');
+    }
+    const input = JSON.parse(await file.text());
+    const collection = input && input.type === 'Feature'
+      ? { type:'FeatureCollection', features:[input] }
+      : input;
+    if (!collection || collection.type !== 'FeatureCollection'
+      || !Array.isArray(collection.features)){
+      throw new Error('GeoJSON Feature 또는 FeatureCollection 파일을 선택하세요.');
+    }
+    if (collection.features.length > 5000){
+      throw new Error('GeoJSON 객체가 5,000개를 초과합니다.');
+    }
+    let vertexCount = 0;
+    const rawFeatures = new ol.format.GeoJSON().readFeatures(collection, {
+      dataProjection:'EPSG:4326',
+      featureProjection:'EPSG:3857'
+    });
+    const supported = new Set([
+      'Point','MultiPoint','LineString','MultiLineString','Polygon','MultiPolygon'
+    ]);
+    rawFeatures.forEach((feature, index) => {
+      const geometry = feature.getGeometry();
+      if (!geometry || !supported.has(geometry.getType())){
+        throw new Error('지원하지 않는 GeoJSON 형식이 포함되어 있습니다. (객체 '
+          + (index + 1) + ')');
+      }
+      const extent = geometry.getExtent();
+      if (extent.some(value => !Number.isFinite(value)
+        || Math.abs(value) > 20037508)){
+        throw new Error('유효한 WGS84 경도·위도 좌표가 아닙니다. (객체 '
+          + (index + 1) + ')');
+      }
+      const stack = [geometry.getCoordinates()];
+      while (stack.length){
+        const value = stack.pop();
+        if (!Array.isArray(value)){
+          continue;
+        }
+        if (typeof value[0] === 'number'){
+          vertexCount++;
+        } else {
+          value.forEach(child => stack.push(child));
+        }
+        if (vertexCount > 250000){
+          throw new Error('GeoJSON 좌표가 250,000개를 초과합니다.');
+        }
+      }
+      const properties = feature.getProperties();
+      const tags = properties.tags && typeof properties.tags === 'object'
+        ? properties.tags
+        : properties;
+      const requestedCategory = properties.gisCategory;
+      const category = Object.prototype.hasOwnProperty.call(labels, requestedCategory)
+        ? requestedCategory
+        : categoryFor(tags) || 'other';
+      const name = String(properties.gisName || properties.name
+        || properties.title || file.name.replace(/\.(geojson|json)$/i, '')
+        || 'GeoJSON 객체').slice(0, 100);
+      feature.setProperties({
+        gisId:String(feature.getId() || 'geojson-' + (index + 1)),
+        gisCategory:category,
+        gisCategoryLabel:labels[category],
+        gisName:name,
+        gisLabel:labels[category] + ' · ' + name,
+        source:properties.source === 'OpenStreetMap'
+          ? 'OpenStreetMap'
+          : 'GeoJSON'
+      });
+    });
+    if (!rawFeatures.length){
+      throw new Error('표시할 GeoJSON 객체가 없습니다.');
+    }
+    return rawFeatures;
+  };
+  const currentTargetIsValid = (target, projectAtStart, originAtStart, viewAtStart) => {
+    if (activeProj !== projectAtStart
+      || S.settings.lat !== originAtStart[0]
+      || S.settings.lon !== originAtStart[1]
+      || scopeSelect.value !== target.scopeId
+      || Number.parseInt(radiusSelect.value, 10) !== target.radius){
+      return false;
+    }
+    if (target.scopeId !== 'view'){
+      const area = (S.areas || []).find(item => item.id === target.scopeId);
+      return !!area && JSON.stringify(area.poly) === target.areaGeometry;
+    }
+    const currentMap = window._map;
+    const center = currentMap && currentMap.getView().getCenter();
+    if (!center || !viewAtStart){
+      return true;
+    }
+    const now = ol.proj.toLonLat(center);
+    return Math.abs(now[0] - viewAtStart[0]) < 1e-6
+      && Math.abs(now[1] - viewAtStart[1]) < 1e-6;
+  };
+  scanButton.addEventListener('click', async () => {
+    if (controller){
+      return;
+    }
+    let target;
+    try {
+      target = getTarget();
+    } catch (error){
+      setStatus(error.message, 'error');
+      return;
+    }
+    const projectAtStart = activeProj;
+    const originAtStart = [S.settings.lat,S.settings.lon];
+    const mapCenter = window._map && window._map.getView().getCenter();
+    const viewAtStart = mapCenter ? ol.proj.toLonLat(mapCenter) : null;
+    const token = ++requestToken;
+    controller = new AbortController();
+    const activeController = controller;
+    const timeout = setTimeout(() => activeController.abort(), 50000);
+    scanButton.disabled = true;
+    clearButton.disabled = false;
+    setStatus(target.label + ' 중심 · 반경 ' + target.radius + 'm GIS 정보를 조회 중…');
+    try {
+      const elements = await fetchElements(target.bbox, activeController.signal);
+      if (activeController.signal.aborted){
+        throw new Error('GIS 조사가 취소되었습니다.');
+      }
+      if (!currentTargetIsValid(target, projectAtStart, originAtStart, viewAtStart)){
+        throw new Error('조사 중 프로젝트·대상 또는 지도 위치가 바뀌었습니다. 안전을 위해 결과를 적용하지 않았습니다.');
+      }
+      const result = createFeatures(elements, target);
+      features = result;
+      const zoom = Math.max(11, Math.min(18,
+        Math.round(17 - Math.log2(target.radius / 250))
+      ));
+      if (typeof window.__setGISContextFeatures !== 'function'){
+        throw new Error('지도 GIS 레이어를 사용할 수 없습니다.');
+      }
+      window.__setGISContextFeatures(result, target.center, zoom);
+      summarizeFeatures(result, target.center);
+      const counts = {};
+      result.forEach(feature => {
+        const category = feature.get('gisCategory');
+        counts[category] = (counts[category] || 0) + 1;
+      });
+      const summary = Object.keys(labels)
+        .filter(category => counts[category])
+        .map(category => labels[category] + ' ' + counts[category])
+        .join(' · ');
+      setStatus(
+        result.length
+          ? '조회 완료 · ' + target.label + ' 반경 ' + target.radius + 'm · '
+            + result.length + '개' + (summary ? ' (' + summary + ')' : '')
+            + ' · OpenStreetMap contributors (ODbL)'
+          : '조회 완료 · 반경 ' + target.radius + 'm 안에 표시할 OSM 정보가 없습니다.',
+        result.length ? 'ok' : 'empty'
+      );
+      setExportEnabled(result.length > 0);
+      Object.entries(categoryChecks).forEach(([category, input]) => {
+        if (typeof window.__setGISCategoryVisibility === 'function'){
+          window.__setGISCategoryVisibility(category, input.checked);
+        }
+      });
+    } catch (error){
+      if (token === requestToken){
+        setStatus(error && error.message ? error.message : String(error), 'error');
+      }
+    } finally {
+      clearTimeout(timeout);
+      if (controller === activeController){
+        controller = null;
+      }
+      if (token === requestToken){
+        scanButton.disabled = false;
+        if (!features.length){
+          clearButton.disabled = true;
+        }
+      }
+    }
+  });
+  visibilityCheck.addEventListener('change', () => {
+    if (typeof window.__setGISContextVisibility === 'function'){
+      window.__setGISContextVisibility(visibilityCheck.checked);
+    }
+  });
+  importButton.addEventListener('click', () => importInput.click());
+  importInput.addEventListener('change', async () => {
+    const file = importInput.files && importInput.files[0];
+    if (!file){
+      return;
+    }
+    importButton.disabled = true;
+    setStatus('GeoJSON을 검증하고 2D·3D 레이어를 만드는 중…');
+    try {
+      const imported = await readGeoJSON(file);
+      if (typeof window.__setGISContextFeatures !== 'function'){
+        throw new Error('지도 GIS 레이어를 사용할 수 없습니다.');
+      }
+      features = imported;
+      window.__setGISContextFeatures(imported);
+      Object.entries(categoryChecks).forEach(([category, input]) => {
+        input.checked = true;
+        if (typeof window.__setGISCategoryVisibility === 'function'){
+          window.__setGISCategoryVisibility(category, true);
+        }
+      });
+      const extent = ol.extent.createEmpty();
+      imported.forEach(feature => {
+        ol.extent.extend(extent, feature.getGeometry().getExtent());
+      });
+      const center3857 = ol.extent.getCenter(extent);
+      const center = ol.proj.toLonLat(center3857);
+      summarizeFeatures(imported, center);
+      if (window._map && window._map.getSize()){
+        window._map.getView().fit(extent, {
+          padding:[30,30,30,30],
+          maxZoom:18,
+          duration:250
+        });
+      }
+      setExportEnabled(true);
+      setStatus(file.name + ' · ' + imported.length
+        + '개 객체를 2D 지도와 3D 장면에 표시했습니다. 프로젝트 모델에는 추가하지 않았습니다.',
+        'ok');
+    } catch (error){
+      setStatus('GeoJSON 불러오기 실패: '
+        + (error && error.message ? error.message : String(error)), 'error');
+    } finally {
+      importButton.disabled = false;
+      importInput.value = '';
+    }
+  });
+  Object.entries(categoryChecks).forEach(([category, input]) => {
+    input.addEventListener('change', () => {
+      if (typeof window.__setGISCategoryVisibility === 'function'){
+        window.__setGISCategoryVisibility(category, input.checked);
+      }
+    });
+  });
+  clearButton.addEventListener('click', () => {
+    requestToken++;
+    if (controller){
+      controller.abort();
+      controller = null;
+    }
+    features = [];
+    summaryBox.textContent = '';
+    if (typeof window.__clearGISContextFeatures === 'function'){
+      window.__clearGISContextFeatures();
+    }
+    Object.entries(categoryChecks).forEach(([category, input]) => {
+      input.checked = true;
+      if (typeof window.__setGISCategoryVisibility === 'function'){
+        window.__setGISCategoryVisibility(category, true);
+      }
+    });
+    setExportEnabled(false);
+    scanButton.disabled = false;
+    setStatus('GIS 레이어를 지웠습니다. 모델과 저장된 프로젝트 객체에는 영향을 주지 않습니다.');
+  });
+  exportButton.addEventListener('click', () => {
+    if (!features.length){
+      setStatus('저장할 GIS 정보가 없습니다. 먼저 주변 조사를 실행하세요.', 'error');
+      return;
+    }
+    try {
+      const format = new ol.format.GeoJSON();
+      const collection = format.writeFeaturesObject(features, {
+        featureProjection:'EPSG:3857',
+        dataProjection:'EPSG:4326'
+      });
+      collection.name = 'Light On GIS context';
+      const includesOSM = features.some(feature =>
+        feature.get('source') === 'OpenStreetMap'
+      );
+      if (includesOSM){
+        collection.license = '© OpenStreetMap contributors · ODbL';
+      }
+      collection.generatedAt = new Date().toISOString();
+      const blob = new Blob([JSON.stringify(collection, null, 2)], {
+        type:'application/geo+json;charset=utf-8'
+      });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'lighton-gis-context-' + new Date().toISOString().slice(0,10) + '.geojson';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setStatus(includesOSM
+        ? 'GeoJSON을 저장했습니다 · OpenStreetMap contributors (ODbL)'
+        : 'GeoJSON을 저장했습니다.', 'ok');
+    } catch (error){
+      setStatus('GeoJSON 저장 실패: ' + (error && error.message ? error.message : String(error)), 'error');
+    }
+  });
+  setExportEnabled(false);
+}
+
     boot();
     cadBooted = true;
+    installTileBuildingImport();
+    installGISContextScan();
     await paint();
     splash.hidden = true;
 
