@@ -878,6 +878,12 @@ body.nobottom #bottom{
   flex:1;
   min-width:100px;
 }
+#timeInput[type="text"]{
+  flex:none;
+  width:82px;
+  min-width:82px;
+  text-align:center;
+}
 #timeLabel{
   min-width:164px;
   font-size:12px;
@@ -1551,7 +1557,7 @@ input[type="checkbox"], input[type="radio"], input[type="range"] {
   accent-color: var(--cad-key-edge);
 }
 input[type="number"], input[type="date"], input[type="time"],
-#hud, #timeLabel, #timeBtns button, #projGeoBadge, #originInfo,
+#timeInput, #hud, #timeLabel, #timeBtns button, #projGeoBadge, #originInfo,
 #skStatus, #skPlaneInfo, #faceBadge, #panel td {
   font-family: var(--cad-mono);
   font-variant-numeric: tabular-nums;
@@ -2601,11 +2607,11 @@ html[data-theme="light"] #projbar { background: #f0eded; }
   top: 12px;
   left: 14px;
   padding: 9px 12px;
-  border: 1px solid rgba(255,255,255,.12);
+  border: 1px solid var(--line);
   border-left: 0;
   border-radius: 6px;
-  color: #f1e9eb;
-  background: rgba(25,20,23,.88);
+  color: var(--txt);
+  background: var(--surface);
   box-shadow: 0 8px 26px rgba(0,0,0,.22);
   backdrop-filter: blur(10px);
 }
@@ -2613,23 +2619,34 @@ html[data-theme="light"] #projbar { background: #f0eded; }
   left: 14px;
   bottom: 14px;
   padding: 7px 11px;
-  border: 1px solid rgba(255,255,255,.12);
+  border: 1px solid var(--line);
   border-radius: 5px;
-  color: #ddd4d7;
-  background: rgba(25,20,23,.82);
+  color: var(--sub);
+  background: var(--surface);
   box-shadow: 0 5px 16px rgba(0,0,0,.18);
 }
 #faceBadge {
-  border-color: var(--cad-key-edge);
-  border-left: 3px solid var(--cad-key);
+  color: var(--txt);
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 5px;
 }
 #compassCv {
   right: 16px;
   bottom: 16px;
-  border: 1px solid rgba(255,255,255,.16);
-  border-radius: 8px;
-  box-shadow: 0 8px 22px rgba(0,0,0,.25);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+#tools .hud-rail-toggle .hud-eye-slash {
+  display: none;
+}
+#tools .hud-rail-toggle[aria-pressed="false"] .hud-eye-slash {
+  display: block;
+}
+#faceBadge.on {
+  top: 52px;
 }
 #progress { height: 3px; background: var(--cad-key-edge); }
 
@@ -3504,6 +3521,26 @@ input[type="range"] {
     aria-hidden="true"><use href="#i-face"/></svg></button>
     <div
     class="toolsep"></div>
+    <button
+    type="button"
+    class="tool hud-rail-toggle"
+    id="hudToggleBtn"
+    title="HUD 표시 전환"
+    aria-label="HUD 표시 전환"
+    aria-pressed="true"><svg
+    viewBox="0 0 24 24"
+    aria-hidden="true"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.7"
+    stroke-linecap="round"
+    stroke-linejoin="round"><path
+    d="M2.5 12s3.4-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.4 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle
+    cx="12"
+    cy="12"
+    r="2.7"/><path
+    class="hud-eye-slash"
+    d="m3 3 18 18"/></svg></button>
     <button
     type="button"
     class="tool"
@@ -4418,6 +4455,17 @@ input[type="range"] {
     step="10">
           <label>아날렘마</label><select
     id="anaHour"></select>
+        </div>
+        <div
+    class="sep"></div>
+        <h3>3D 오버레이</h3>
+        <div class="row">
+          <label style="min-width:auto"><input type="checkbox" id="hudVisibleChk" checked>분석 정보 표시</label>
+        </div>
+        <div class="row">
+          <label for="hudOpacity">투명도</label>
+          <input type="range" id="hudOpacity" min="0" max="100" step="1" value="50" style="flex:1">
+          <span class="small" id="hudOpacityTxt" style="min-width:38px;text-align:right">50%</span>
         </div>
         <div
     class="sep"></div>
@@ -5571,6 +5619,14 @@ input[type="range"] {
     '선택 없음':'Nothing selected',
     '선택 영역':'Selected area',
     '선택 전용 · 클릭으로 선택만 합니다':'Selection only · click to select',
+    '이동 전용 · 드래그 이동, 정밀 이동은 모델 탭':'Move only · drag to move; use the Model tab for precise movement',
+    '건물 벽/상면을 클릭해 스케치 평면으로 지정':'Click a building wall or top face to define the sketch plane',
+    '사각 매스의 두 대각 모서리를 클릭':'Click two opposite corners of the rectangular mass',
+    '건물 외벽 클릭으로 측정점 생성':'Click a building exterior wall to create a measurement point',
+    '바닥 클릭으로 관찰자 배치':'Click the ground to place an observer',
+    '바닥 클릭으로 피관찰자 배치':'Click the ground to place a target',
+    '바닥 클릭으로 타일 중심 지정':'Click the ground to set the tile center',
+    '삭제할 객체 클릭':'Click an object to delete',
     '선택삭제':'Delete selection',
     '선택해제':'Clear selection',
     '세종':'Sejong',
@@ -5606,7 +5662,12 @@ input[type="range"] {
     '실시간 바람길 시뮬레이션':'Live wind-flow simulation',
     '실행 취소':'Undo',
     '아날렘마':'Analemma',
-    '엔티티':'Entity',
+    '엔티티':'Entities',
+    '참조':'References',
+    '도구':'Tool',
+    '끔':'Off',
+    '차집합':'Difference',
+    'HUD 표시 전환':'Toggle HUD visibility',
     '연산 간격':'Calculation interval',
     '연속 수인한도':'Continuous exposure limit',
     '열기(새 탭)':'Open (new tab)',
@@ -5771,7 +5832,7 @@ input[type="range"] {
     '프로젝트와 작업 공간을 초기화하는 중…':'Initializing projects and workspace…',
     '하지':'Summer solstice',
     '한계':'Limit',
-    '한국표준시':'Korea Standard Time',
+    '한국표준시':'Standard time',
     '한글 주소·지명, 좌표 입력, 내장 지명표를 모두 지원합니다. 지도 탭을 열면 자동으로 모델 위치로 이동합니다.':'Supports Korean addresses and place names, coordinates, and built-in locations. Opening the Map tab automatically navigates to the model location.',
     '합성':'Blend',
     '해상도':'Resolution',
@@ -5814,7 +5875,7 @@ input[type="range"] {
     '다크':'Dark',
     '기준일 2026-12-22   원점 37.5665, 126.9780\n진태양시 12:00   표준시 12:30\n고도 29.00°   방위 180.00°':'Date 2026-12-22   Origin 37.5665, 126.9780\nSolar time 12:00   Standard time 12:30\nAltitude 29.00°   Azimuth 180.00°',
     '현재 3D 뷰 → 원점':'Current 3D view → origin',
-    '진태양시 12:00 (KST 12:30)':'Solar time 12:00 (KST 12:30)',
+    '진태양시 12:00 (KST 12:30)':'Solar time 12:00 (standard time 12:30)',
     '원점 37.56650, 126.97800 = 모델 (0,0)':'Origin 37.56650, 126.97800 = model (0,0)',
     '이 탭의 모델 (0,0) = 37.56650, 126.97800 (서울) · 탭을 바꾸면 지도·타일·태양 계산이 모두 그 탭의 좌표로 다시 시작합니다.':'This tab’s model (0,0) = 37.56650, 126.97800 (Seoul). Switching tabs restores that tab’s map, tiles, and solar calculations.',
     '예시 모델 포함 (화정동 아파트 단지)':'Include sample model (Hwajeong-dong apartment complex)',
@@ -5902,6 +5963,9 @@ input[type="range"] {
     '구속 충돌 ':'Constraint conflict ',
     '오차 ':'error ',
     '바닥면 XY · Z ':'Ground plane XY · Z ',
+    '상면 XY':'Top face XY',
+    '하면 XY':'Bottom face XY',
+    '수평면':'Horizontal plane',
     '실시간 계산 시작':'Start live simulation',
     '바람길 표시를 껐습니다.':'Wind-flow display is off.',
     '실시간 업데이트 꺼짐 · 조건 변경 후 다시 계산할 수 있습니다.':'Live updates off · Recalculate after changing conditions.',
@@ -6141,6 +6205,11 @@ input[type="range"] {
     '높이 범위':'Height range',
     '선택 높이':'Selected height',
     '선택된 면':'Selected face',
+    '3D 오버레이':'3D overlay',
+    '분석 정보 표시':'Show analysis information',
+    '투명도':'Opacity',
+    '선택/구속':'Select / constrain',
+    '스케치 모드':'Sketch mode',
     '선택된 점':'Selected point',
     '속성 및 분석':'Properties and analysis',
     '응용 프로그램 메뉴':'Application menu',
@@ -6245,7 +6314,52 @@ input[type="range"] {
     } else if (translated == null && (match = /^(\d+)분\/초$/.exec(key))){
       translated = match[1] + ' min/s';
     } else if (translated == null && (match = /^진태양시 (\d{2}:\d{2}) \(KST (\d{2}:\d{2})\)$/.exec(key))){
-      translated = 'Solar time ' + match[1] + ' (KST ' + match[2] + ')';
+      translated = 'Solar time ' + match[1] + ' (standard time ' + match[2] + ')';
+    } else if (translated == null && (match = /^표준시 (\d{2}:\d{2}) \(TST (\d{2}:\d{2})\)$/.exec(key))){
+      translated = 'Standard time ' + match[1] + ' (solar time ' + match[2] + ')';
+    } else if (translated == null && (match = /^바닥면 XY · Z ([\d.-]+)$/.exec(key))){
+      translated = 'Ground plane XY · Z ' + match[1];
+    } else if (translated == null && (match = /^벽면 (\d+)-(\d+) ([\d.]+)m$/.exec(key))){
+      translated = 'Wall ' + match[1] + '-' + match[2] + ' ' + match[3] + ' m';
+    } else if (translated == null && (match = /^엔티티 (\d+) · 형상 (\d+) · 참조 (\d+) · 구속 (\d+) · 모드$/.exec(key))){
+      translated = 'Entities ' + match[1] + ' · Geometry ' + match[2]
+        + ' · References ' + match[3] + ' · Constraints ' + match[4]
+        + ' · Mode';
+    } else if (translated == null && key === '· 도구'){
+      translated = '· Tool';
+    } else if (translated == null && (match = /^· 격자 (.+)$/.exec(key))){
+      const parts = match[1].split(' · ');
+      const grid = parts.shift() === '끔' ? 'off' : match[1].split(' · ')[0];
+      const flagLabels = { 직교:'orthogonal', 극좌표:'polar', '선택':'selection' };
+      translated = '· Grid ' + grid
+        + parts.map(part => ' · ' + (flagLabels[part] || translateLocaleString(part))).join('');
+    } else if (translated == null && key === '· 선택'){
+      translated = '· Selection';
+    } else if (translated == null && (match = /^구속 충돌 (\d+)$/.exec(key))){
+      translated = 'Constraint conflict ' + match[1];
+    } else if (translated == null && (match = /^오차 ([\d.]+) · (.+)$/.exec(key))){
+      translated = 'Error ' + match[1] + ' · ' + translateLocaleString(match[2]);
+    } else if (translated == null && key === '(생성 안 함)'){
+      translated = '(No geometry created)';
+    } else if (translated == null && (match = /^클릭으로 형상 생성 · 도구 (.+)$/.exec(key))){
+      translated = 'Click to create geometry · Tool ' + translateLocaleString(match[1]);
+    } else if (translated == null && key === '클릭=선택 · Shift+클릭=조합 · 드래그=상자선택 (생성 없음)'){
+      translated = 'Click to select · Shift-click to add · Drag to box-select (no geometry created)';
+    } else if (translated == null && key === '점·선·축 클릭 → 팔레트/단축키로 구속 (생성 없음)'){
+      translated = 'Select a point, line, or axis → use the palette or shortcut to constrain (no geometry created)';
+    } else if (translated == null && key === '작도 모드 · V 선택 / B 구속'){
+      translated = 'Draw mode · V Select / B Constrain';
+    } else if (translated == null && key === '선택 모드 · 생성 안 함 · B 구속 모드'){
+      translated = 'Select mode · No geometry created · B Constraint mode';
+    } else if (translated == null && key === '구속 모드 · Tab 모드전환 · Esc 선택해제'){
+      translated = 'Constraint mode · Tab to switch modes · Esc to clear selection';
+    } else if (translated == null && (match = /^선택 면 · 벽 (\d+)-(\d+) \(([\d.]+) × ([\d.]+)m\)$/.exec(key))){
+      translated = 'Selected face · Wall ' + match[1] + '-' + match[2]
+        + ' (' + match[3] + ' × ' + match[4] + ' m)';
+    } else if (translated == null && key === '선택 면 · 상면'){
+      translated = 'Selected face · Top face';
+    } else if (translated == null && key === '선택 면 · 수평면'){
+      translated = 'Selected face · Horizontal plane';
     } else if (translated == null && (match = /^상단뷰 시간대별 그림자 중첩 · (.+) · (\d+)분 간격 · α([\d.]+)$/.exec(key))){
       translated = 'Top-view shadow overlap by time · ' + match[1] + ' · every '
         + match[2] + ' min · α' + match[3];
@@ -6319,7 +6433,7 @@ input[type="range"] {
     } else if (translated == null && (match = /^그림자 면적비 — (.+)$/.exec(key))){
       translated = 'Shadow area ratio — ' + match[1];
     } else if (translated == null && (match = /^아날렘마 (.+)시\(KST\)$/.exec(key))){
-      translated = 'Analemma · ' + match[1] + ':00 KST';
+      translated = 'Analemma · ' + match[1] + ':00 (standard time)';
     } else if (translated == null && (match = /^구속 참조 선택: (.+)$/.exec(key))){
       translated = 'Constraint reference selected: ' + match[1];
     } else if (translated == null && (match = /^"(.+)" 프로젝트를 닫습니다\. 계속할까요\?$/.exec(key))){
@@ -6414,6 +6528,25 @@ input[type="range"] {
     button.textContent = english ? 'EN' : 'KO';
     button.title = english ? 'Switch to Korean' : 'Switch to English';
     button.setAttribute('aria-label', button.title);
+    updateTimeInputLocale();
+  }
+
+  function updateTimeInputLocale(){
+    const input = document.getElementById('timeInput');
+    if (!input){
+      return;
+    }
+    const type = uiLanguage === 'en' ? 'text' : 'time';
+    const value = input.value || '12:00';
+    if (input.type !== type){
+      input.type = type;
+      input.value = value;
+    }
+    input.lang = uiLanguage;
+    input.placeholder = uiLanguage === 'en' ? 'HH:MM' : '';
+    input.title = uiLanguage === 'en' ? '24-hour time (HH:MM)' : '시각';
+    input.setAttribute('aria-label',
+      uiLanguage === 'en' ? 'Time (24-hour, HH:MM)' : '시각');
   }
 
   function setUiLanguage(language){
@@ -8803,13 +8936,16 @@ window.addEventListener('unhandledrejection', ev => {
 });
 
 function toast(m, ms){
+  const message = String(m);
+  const koreanAction = /오류|실패|없습니다|없음|필요|먼저|선택하세요|입력하세요|클릭하세요|차단|미지원|불가|할 수 없|찾지 못|형식|유효|부족/.test(message);
+  const englishAction = /\b(?:cannot|failed|error|not found|not supported|blocked|required|invalid|enter|select|choose)\b/i.test(message);
+  if (koreanAction || englishAction){
+    console.warn('[Light On]', message);
+  }
   const t = $('toast');
-  t.textContent = m;
-  t.style.display = 'block';
   clearTimeout(t._h);
-  t._h = setTimeout(() => {
-    t.style.display = 'none';
-  }, ms || 2600);
+  t.textContent = '';
+  t.style.display = 'none';
 }
 
 function dl(n, b){
@@ -10441,7 +10577,11 @@ function initCube(){
   const f = ['우측','좌측','후면','전면','상면','하면'];
   cubeMesh = new THREE.Mesh(
     new THREE.BoxGeometry(1.5, 1.5, 1.5),
-    f.map(t => new THREE.MeshBasicMaterial({ map:faceTex(t) }))
+    f.map(t => new THREE.MeshBasicMaterial({
+      map:faceTex(t),
+      transparent:true,
+      opacity:0.9
+    }))
   );
   cubeScene.add(cubeMesh);
   cubeEdges = new THREE.LineSegments(
@@ -10644,6 +10784,19 @@ function updateCameraClipping(){
   });
 }
 
+function viewCubeRect(vw, vh){
+  const size = 80;
+  const right = 16 + 82 + 8;
+  const bottom = 16 + (82 - size) / 2;
+  return {
+    size,
+    left:vw - size - right,
+    top:vh - size - bottom,
+    right,
+    bottom
+  };
+}
+
 function drawCompass(){
   const cv = $('compassCv');
   if (!cv || !controls || !activeCam){
@@ -10676,29 +10829,29 @@ function drawCompass(){
   }
   x.fillStyle = P.accent;
   x.beginPath();
-  x.moveTo(0, -29);
-  x.lineTo(5.5, 4);
+  x.moveTo(0, -17);
+  x.lineTo(4, 3);
   x.lineTo(0, 0);
-  x.lineTo(-5.5, 4);
+  x.lineTo(-4, 3);
   x.closePath();
   x.fill();
   x.fillStyle = P.sub;
   x.beginPath();
-  x.moveTo(0, 29);
-  x.lineTo(5.5, -4);
+  x.moveTo(0, 17);
+  x.lineTo(4, -3);
   x.lineTo(0, 0);
-  x.lineTo(-5.5, -4);
+  x.lineTo(-4, -3);
   x.closePath();
   x.fill();
   x.fillStyle = P.accent;
   x.font = 'bold 11px sans-serif';
   x.textAlign = 'center';
   x.textBaseline = 'middle';
-  x.fillText('N', 0, -20);
+  x.fillText('N', 0, -24);
   x.fillStyle = P.sub;
-  x.fillText('E', 20, 0);
-  x.fillText('S', 0, 20);
-  x.fillText('W', -20, 0);
+  x.fillText('E', 24, 0);
+  x.fillText('S', 0, 24);
+  x.fillText('W', -24, 0);
   x.restore();
 }
 
@@ -12970,16 +13123,18 @@ function animate(ts){
   const s = glSize();
   const vw = s.w;
   const vh = s.h;
-  const sz = 96;
-  const mx = 14;
-  const myTop = 44;
-  if (vw > sz + mx && vh > sz + myTop + 90){
+  const cubeRect = viewCubeRect(vw, vh);
+  if (vw > cubeRect.size + cubeRect.right
+      && vh > cubeRect.size + cubeRect.bottom + 90){
     renderer.autoClear = false;
     renderer.clearDepth();
     renderer.setScissorTest(true);
-    const ox = 0;
-    renderer.setScissor(ox + vw - sz - mx, vh - sz - myTop, sz, sz);
-    renderer.setViewport(ox + vw - sz - mx, vh - sz - myTop, sz, sz);
+    renderer.setScissor(
+      cubeRect.left, cubeRect.bottom, cubeRect.size, cubeRect.size
+    );
+    renderer.setViewport(
+      cubeRect.left, cubeRect.bottom, cubeRect.size, cubeRect.size
+    );
     const dir = activeCam.position.clone().sub(controls.target).normalize();
     cubeCam.position.copy(dir.multiplyScalar(4.2));
     cubeCam.up.set(0, 0, 1);
@@ -13029,7 +13184,7 @@ function setTool(t){
   tool = t;
   drawPts = [];
   clearPreview();
-  document.querySelectorAll('.tool').forEach(el => {
+  document.querySelectorAll('.tool[data-tool]').forEach(el => {
     const current = el.dataset.tool === t;
     el.classList.toggle('on', current);
     el.setAttribute('aria-pressed', String(current));
@@ -13154,13 +13309,16 @@ function onDown(e){
   const py = e.clientY - r.top;
   const vw = r.width;
   const vh = r.height;
-  const sz = 96;
-  const mx = 14;
-  const myTop = 44;
-  if (px >= vw - sz - mx && px <= vw - mx && py >= myTop && py <= myTop + sz){
+  const cubeRect = viewCubeRect(vw, vh);
+  if (vw > cubeRect.size + cubeRect.right
+      && vh > cubeRect.size + cubeRect.bottom + 90
+      && px >= cubeRect.left
+      && px <= cubeRect.left + cubeRect.size
+      && py >= cubeRect.top
+      && py <= cubeRect.top + cubeRect.size){
     cubeRay.setFromCamera({
-      x:((px - (vw - sz - mx)) / sz) * 2 - 1,
-      y:-(((py - myTop) / sz) * 2 - 1)
+      x:((px - cubeRect.left) / cubeRect.size) * 2 - 1,
+      y:-(((py - cubeRect.top) / cubeRect.size) * 2 - 1)
     }, cubeCam);
     const h = cubeRay.intersectObject(cubeMesh, false);
     if (h.length){
@@ -14789,7 +14947,13 @@ async function renderDome(cvId, inv, proj){
   x.lineWidth = 1;
   x.fillStyle = '#ffa94d';
   x.font = '10px sans-serif';
-  x.fillText('아날렘마 ' + hourK + '시(KST)', 8, H - 8);
+  x.fillText(
+    document.documentElement.lang === 'en'
+      ? 'Analemma · ' + String(hourK).padStart(2, '0') + ':00 (standard time)'
+      : '아날렘마 ' + hourK + '시(KST)',
+    8,
+    H - 8
+  );
   busy = false;
   return {
     open:sky / Math.max(1, all),
@@ -18548,10 +18712,15 @@ function skDraw(){
   x.fillStyle = P.sub;
   x.font = '10px sans-serif';
   x.textAlign = 'left';
+  const englishUi = document.documentElement.lang === 'en';
   x.fillText(
-    skIsSel()
-      ? SK.scale.toFixed(2) + ' px/m · 선택/구속: 클릭=선택 · Shift+클릭=추가/토글 · 드래그=상자선택 · 우드래그 이동'
-      : SK.scale.toFixed(2) + ' px/m · 휠 줌 · 우드래그 이동 · Enter 확정 · C 닫기 · R 참조 · V 선택/구속',
+    englishUi
+      ? (skIsSel()
+        ? SK.scale.toFixed(2) + ' px/m · Click to select · Shift-click to add/toggle · Drag to box-select · Right-drag to pan'
+        : SK.scale.toFixed(2) + ' px/m · Scroll to zoom · Right-drag to pan · Enter to finish · C close · R reference · V select/constrain')
+      : (skIsSel()
+        ? SK.scale.toFixed(2) + ' px/m · 선택/구속: 클릭=선택 · Shift+클릭=추가/토글 · 드래그=상자선택 · 우드래그 이동'
+        : SK.scale.toFixed(2) + ' px/m · 휠 줌 · 우드래그 이동 · Enter 확정 · C 닫기 · R 참조 · V 선택/구속'),
     8,
     SK.h - 9
   );
@@ -20909,7 +21078,7 @@ function wire(){
       $('windStatus').textContent = '실시간 업데이트 꺼짐 · 조건 변경 후 다시 계산할 수 있습니다.';
     }
   });
-  document.querySelectorAll('.tool').forEach(t => t.addEventListener('click', () => {
+  document.querySelectorAll('.tool[data-tool]').forEach(t => t.addEventListener('click', () => {
     setTool(t.dataset.tool);
   }));
   $('objTree').addEventListener('click', treeClick);
@@ -21406,6 +21575,58 @@ function wire(){
     autosave();
     toast('계절 조도 대비 ' + Math.round(S.settings.lightContrast * 100) + '%');
   });
+  function initHudControls(){
+    const visibleInput = $('hudVisibleChk');
+    const opacityInput = $('hudOpacity');
+    const opacityLabel = $('hudOpacityTxt');
+    const hud = $('hud');
+    const toggleButton = $('hudToggleBtn');
+    const prefs = { visible:true, opacity:50 };
+    try {
+      const saved = JSON.parse(localStorage.getItem('lighton_hud_prefs') || '{}');
+      if (typeof saved.visible === 'boolean'){
+        prefs.visible = saved.visible;
+      }
+      const opacity = Number(saved.opacity);
+      if (Number.isFinite(opacity)){
+        prefs.opacity = Math.round(clamp(opacity, 0, 100));
+      }
+    } catch (error){
+      console.warn('Could not read 3D overlay preferences', error);
+    }
+    const apply = () => {
+      visibleInput.checked = prefs.visible;
+      opacityInput.value = String(prefs.opacity);
+      opacityLabel.textContent = prefs.opacity + '%';
+      hud.hidden = !prefs.visible;
+      hud.style.opacity = String(prefs.opacity / 100);
+      toggleButton.setAttribute('aria-pressed', String(prefs.visible));
+      toggleButton.classList.toggle('on', prefs.visible);
+    };
+    const save = () => {
+      try {
+        localStorage.setItem('lighton_hud_prefs', JSON.stringify(prefs));
+      } catch (error){
+        console.warn('Could not save 3D overlay preferences', error);
+      }
+    };
+    visibleInput.addEventListener('change', () => {
+      prefs.visible = visibleInput.checked;
+      apply();
+      save();
+    });
+    toggleButton.addEventListener('click', () => {
+      visibleInput.checked = !visibleInput.checked;
+      visibleInput.dispatchEvent(new Event('change', { bubbles:true }));
+    });
+    opacityInput.addEventListener('input', () => {
+      prefs.opacity = clamp(parseInt(opacityInput.value, 10) || 0, 0, 100);
+      apply();
+    });
+    opacityInput.addEventListener('change', save);
+    apply();
+  }
+  initHudControls();
   $('runPts').addEventListener('click', runPts);
   $('fanBtn').addEventListener('click', () => {
     if (!sel || sel.type !== 'point'){
