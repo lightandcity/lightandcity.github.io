@@ -665,6 +665,25 @@ canvas.chart{
 #shadowCv{
   background:var(--paper);
 }
+#shadowViewport{
+  position:relative;
+  width:100%;
+  overflow:hidden;
+  border:1px solid var(--line);
+  margin:5px 0;
+  touch-action:none;
+  user-select:none;
+  cursor:grab;
+}
+#shadowViewport.dragging{
+  cursor:grabbing;
+}
+#shadowCv{
+  border:0;
+  margin:0;
+  touch-action:none;
+  transform-origin:0 0;
+}
 .bad{
   color:var(--danger);
 }
@@ -3240,7 +3259,7 @@ button.on, #skModeSeg button[data-sk-mode].on, #skT_select.on,
           <input type="number" id="windDirection" value="270" min="0" max="359" step="1">
           <span class="small">°</span>
           <label>풍속</label>
-          <input type="number" id="windSpeed" value="4" min="0.1" max="20" step="0.5">
+          <input type="number" id="windSpeed" value="4" min="0.1" max="200" step="0.1">
           <span class="small">m/s</span>
         </div>
         <div class="row">
@@ -3249,9 +3268,9 @@ button.on, #skModeSeg button[data-sk-mode].on, #skT_select.on,
         </div>
         <div class="row">
           <label>높이 범위</label>
-          <input type="number" id="windMinHeight" value="0" min="0" max="50" step="1">
+          <input type="number" id="windMinHeight" value="0" min="0" max="1000" step="1">
           <span class="small">~</span>
-          <input type="number" id="windMaxHeight" value="50" min="0" max="50" step="1">
+          <input type="number" id="windMaxHeight" value="50" min="0" max="1000" step="1">
           <span class="small">m</span>
           <label>층 간격</label>
           <input type="number" id="windLayerStep" value="5" min="1" max="50" step="1">
@@ -3271,6 +3290,9 @@ button.on, #skModeSeg button[data-sk-mode].on, #skT_select.on,
           <button id="windStopBtn">결과 숨기기</button>
           <label style="min-width:auto"><input type="checkbox" id="windLiveChk" checked>건물 편집 시 자동 재계산</label>
         </div>
+        <div class="row">
+          <label style="min-width:auto"><input type="checkbox" id="windSpeedLabelsChk" checked>풍속 라벨 표시</label>
+        </div>
         <div id="windStatus" class="note">계산을 시작하면 3D 바람길이 표시됩니다.</div>
         <div id="windStats" class="note"></div>
         <div class="row" style="gap:7px">
@@ -3278,7 +3300,7 @@ button.on, #skModeSeg button[data-sk-mode].on, #skT_select.on,
           <div style="height:8px;flex:1;border-radius:6px;background:linear-gradient(90deg,#3267ff,#20c5b7,#71d35a,#f7d34a,#f44336)"></div>
           <span class="small">가속</span>
         </div>
-        <p class="note">화살표 옆 숫자는 해당 지점의 국부 속도입니다. 건물 뒤 맴돌이는 수평 단면의 근사 재순환 모델이며, 열·난류·기상 관측값을 포함한 정밀 3D CFD나 법정 판정은 아닙니다.</p>
+        <p class="note">화살표 옆 숫자는 해당 지점의 국부 속도입니다. 장애물 퍼텐셜 흐름, 확산 후류, 다중 쌍와류, 다중 규모 연속 돌풍, 수렴 반복해와 4차 Runge–Kutta 흐름선 적분을 결합한 수평 단면 근사입니다. 실제 열·난류·기상 조건을 푸는 정밀 3D CFD나 법정 판정은 아닙니다.</p>
       </div>
 
       <div
@@ -3381,7 +3403,7 @@ button.on, #skModeSeg button[data-sk-mode].on, #skT_select.on,
         </div>
         <div
     class="row">
-          <label>투명도</label>
+          <label>그림자 투명도</label>
           <input
     type="range"
     id="shAlpha"
@@ -3395,14 +3417,11 @@ button.on, #skModeSeg button[data-sk-mode].on, #skT_select.on,
     id="shAlphaTxt">0.18</span>
           <label>합성</label>
           <select
-    id="shMode">
+    id="shMode"
+    disabled>
             <option
-    value="multiply"
-    selected>곱하기</option>
-            <option
-    value="source-over">일반</option>
-            <option
-    value="darken">어둡게</option>
+    value="source-over"
+    selected>밝게 겹침</option>
           </select>
         </div>
         <div
@@ -3416,23 +3435,39 @@ button.on, #skModeSeg button[data-sk-mode].on, #skT_select.on,
     style="min-width:auto"><input
     type="checkbox"
     id="shLabelChk"
-    checked>시각 라벨</label>
+    checked>시간 라벨</label>
           <label
     style="min-width:auto"><input
     type="checkbox"
-    id="shCountChk"
-    checked>중첩 횟수</label>
+    id="shBuildingLabelChk">건물 라벨</label>
+          <label
+    style="min-width:auto"><input
+    type="checkbox"
+    id="shOutlineChk"
+    checked>그림자 윤곽</label>
+          <label
+    style="min-width:auto"><input
+    type="checkbox"
+    id="shFillChk">그림자 Fill</label>
+          <label
+    style="min-width:auto"><input
+    type="checkbox"
+    id="sh3DChk"
+    checked>3D 투영면</label>
           <button
     id="shRun"
     class="pri">중첩도 생성</button>
-          <button
-    id="shPng">PNG</button>
+          <button id="shReset">화면 맞춤</button>
+          <button id="shPng">PNG 출력</button>
         </div>
+        <div class="small">휠: 확대/축소 · 드래그: 이동 · 더블클릭: 화면 맞춤</div>
+        <div id="shadowViewport">
         <canvas
     id="shadowCv"
     class="chart"
     width="760"
     height="560"></canvas>
+        </div>
         <div
     id="shadowLegend"></div>
         <div
@@ -6016,6 +6051,7 @@ function shadowQuads(b, alt, az){
         ]);
       }
       out.push(ring.map(q => [q[0], q[1]]));
+      out.push(ring.map(q => [q[0] + dx * h, q[1] + dy * h]));
     }
   }
   return out;
@@ -6700,10 +6736,13 @@ function defaultSettings(){
     shFrom:8,
     shTo:16,
     shAlpha:0.18,
-    shMode:'multiply',
+    shMode:'source-over',
     shBld:true,
     shLabel:true,
-    shCount:true,
+    shBuildingLabel:false,
+    shOutline:true,
+    shFill:false,
+    sh3D:true,
     bandTag:true,
     contour:true,
     mapTag:true,
@@ -7057,6 +7096,7 @@ let projMode = 'persp';
 let controls;
 let raycaster;
 let sunLight;
+let sunShadowEnvelope = null;
 let hemi;
 let rimLight;
 let gridHelper;
@@ -7072,6 +7112,7 @@ let gO;
 let gT;
 let gDecor;
 let gGIS;
+let gShadowOverlay;
 let gWind;
 let gFan;
 let gSketch;
@@ -7578,6 +7619,24 @@ function sceneBBox(){
     return [-60, -60, 60, 60];
   }
   return [x0, y0, x1, y1];
+}
+
+function getSunShadowEnvelope(){
+  if (sunShadowEnvelope){
+    return sunShadowEnvelope;
+  }
+  const c = siteCenter();
+  let radius = 40;
+  let height = 0;
+  for (const b of S.buildings){
+    const bb = C.bboxOf(b);
+    const dx = Math.max(Math.abs(bb[0] - c[0]), Math.abs(bb[2] - c[0]));
+    const dy = Math.max(Math.abs(bb[1] - c[1]), Math.abs(bb[3] - c[1]));
+    radius = Math.max(radius, Math.hypot(dx, dy));
+    height = Math.max(height, C.totalHeight(b));
+  }
+  sunShadowEnvelope = { radius, height };
+  return sunShadowEnvelope;
 }
 
 function sceneBounds3D(){
@@ -8388,6 +8447,7 @@ function initThree(){
   sunLight.castShadow = true;
   sunLight.shadow.mapSize.set(2048, 2048);
   const sc = sunLight.shadow.camera;
+  sc.up.set(0, 0, 1);
   sc.left = -320;
   sc.right = 320;
   sc.top = 320;
@@ -8407,13 +8467,14 @@ function initThree(){
   gT = new THREE.Group();
   gDecor = new THREE.Group();
   gGIS = new THREE.Group();
+  gShadowOverlay = new THREE.Group();
   gWind = new THREE.Group();
   gWind.visible = false;
   gFan = new THREE.Group();
   gSketch = new THREE.Group();
   gFloors = new THREE.Group();
   gSkies = new THREE.Group();
-  [gB,gP,gA,gO,gT,gDecor,gGIS,gWind,gFan,gSketch,gFloors,gSkies].forEach(g => scene.add(g));
+  [gB,gP,gA,gO,gT,gDecor,gGIS,gShadowOverlay,gWind,gFan,gSketch,gFloors,gSkies].forEach(g => scene.add(g));
   sunMarker = new THREE.Mesh(
     new THREE.SphereGeometry(4, 20, 14),
     new THREE.MeshBasicMaterial({ color:0xffd54a })
@@ -8744,24 +8805,86 @@ function solveWindField(model, direction, speed){
   const flowY = speed ? uy / speed : 1;
   const sideX = -flowY;
   const sideY = flowX;
-  const vortices = obstacles.map(obstacle => {
+  const wakes = obstacles.map(obstacle => {
     const b = obstacle.bounds;
     const corners = [[b[0],b[1]],[b[0],b[3]],[b[2],b[1]],[b[2],b[3]]];
     const along = corners.map(p => p[0] * flowX + p[1] * flowY);
     const across = corners.map(p => p[0] * sideX + p[1] * sideY);
     const halfLength = (Math.max(...along) - Math.min(...along)) / 2;
     const halfWidth = (Math.max(...across) - Math.min(...across)) / 2;
-    const radiusAlong = Math.max(cell * 2.4, halfLength * 1.1 + cell);
-    const radiusAcross = Math.max(cell * 1.6, halfWidth * 0.9 + cell);
     const centerX = (b[0] + b[2]) / 2;
     const centerY = (b[1] + b[3]) / 2;
+    const wakeLength = Math.max(cell * 8, halfLength * 5 + halfWidth * 2);
+    const eddyAlongRadius = Math.max(cell * 1.4, halfLength * 0.9);
+    const eddyAcrossRadius = Math.max(cell * 1.2, halfWidth * 0.7);
+    const firstEddyDistance = Math.max(cell * 2, halfLength * 0.9);
+    const secondEddyDistance = Math.max(cell * 5, halfLength * 2.2);
     return {
-      x:centerX + flowX * (halfLength + radiusAlong * 0.55),
-      y:centerY + flowY * (halfLength + radiusAlong * 0.55),
-      radiusAlong,
-      radiusAcross
+      x:centerX,
+      y:centerY,
+      halfLength,
+      halfWidth,
+      wakeLength,
+      eddies:[
+        {
+          along:halfLength + firstEddyDistance,
+          across:Math.max(cell * 0.45, halfWidth * 0.3),
+          radiusAlong:eddyAlongRadius,
+          radiusAcross:eddyAcrossRadius,
+          rotation:0.48
+        },
+        {
+          along:halfLength + firstEddyDistance,
+          across:-Math.max(cell * 0.45, halfWidth * 0.3),
+          radiusAlong:eddyAlongRadius,
+          radiusAcross:eddyAcrossRadius,
+          rotation:-0.48
+        },
+        {
+          along:halfLength + secondEddyDistance,
+          across:-Math.max(cell * 0.6, halfWidth * 0.5),
+          radiusAlong:eddyAlongRadius * 1.35,
+          radiusAcross:eddyAcrossRadius * 1.3,
+          rotation:0.32
+        },
+        {
+          along:halfLength + secondEddyDistance,
+          across:Math.max(cell * 0.6, halfWidth * 0.5),
+          radiusAlong:eddyAlongRadius * 1.35,
+          radiusAcross:eddyAcrossRadius * 1.3,
+          rotation:-0.32
+        }
+      ]
     };
   });
+  const domainCorners = [
+    [bounds[0],bounds[1]],[bounds[0],bounds[3]],
+    [bounds[2],bounds[1]],[bounds[2],bounds[3]]
+  ];
+  const alongCoordinates = domainCorners.map(point =>
+    point[0] * flowX + point[1] * flowY
+  );
+  const acrossCoordinates = domainCorners.map(point =>
+    point[0] * sideX + point[1] * sideY
+  );
+  const alongSpan = Math.max(...alongCoordinates) - Math.min(...alongCoordinates);
+  const acrossSpan = Math.max(...acrossCoordinates) - Math.min(...acrossCoordinates);
+  const gustWaves = [
+    {
+      alongLength:Math.max(cell * 10, alongSpan * 0.2),
+      acrossLength:Math.max(cell * 8, acrossSpan * 0.22),
+      amplitude:0.18,
+      phaseAlong:theta * 1.73,
+      phaseAcross:theta * 0.91 + 1.2
+    },
+    {
+      alongLength:Math.max(cell * 22, alongSpan * 0.42),
+      acrossLength:Math.max(cell * 16, acrossSpan * 0.36),
+      amplitude:0.09,
+      phaseAlong:theta * 0.57 + 2.1,
+      phaseAcross:theta * 1.31 + 0.4
+    }
+  ];
   for (let j = 0; j < ny; j++){
     const y = pointY(j);
     for (let i = 0; i < nx; i++){
@@ -8783,7 +8906,10 @@ function solveWindField(model, direction, speed){
       }
     }
   }
-  const iterations = 200;
+  const gridSize = Math.max(nx, ny);
+  const relaxation = 2 / (1 + Math.sin(Math.PI / gridSize));
+  const iterations = Math.min(900, Math.max(360, gridSize * 5));
+  const tolerance = Math.max(1e-6, speed * cell * 1e-5);
   for (let iteration = 0; iteration < iterations; iteration++){
     let maxDelta = 0;
     for (let j = 1; j < ny - 1; j++){
@@ -8797,12 +8923,12 @@ function solveWindField(model, direction, speed){
         const down = solid[k - nx] ? psi[k] : psi[k - nx];
         const up = solid[k + nx] ? psi[k] : psi[k + nx];
         const average = (left + right + down + up) * 0.25;
-        const delta = (average - psi[k]) * 1.55;
+        const delta = (average - psi[k]) * relaxation;
         psi[k] += delta;
         maxDelta = Math.max(maxDelta, Math.abs(delta));
       }
     }
-    if (iteration > 40 && iteration % 20 === 0 && maxDelta < 0.0001){
+    if (iteration > 40 && iteration % 20 === 0 && maxDelta < tolerance){
       break;
     }
   }
@@ -8831,22 +8957,56 @@ function solveWindField(model, direction, speed){
       }
       let alongVelocity = u[k] * flowX + v[k] * flowY;
       let acrossVelocity = u[k] * sideX + v[k] * sideY;
-      for (const vortex of vortices){
-        const dx = x - vortex.x;
-        const dy = y - vortex.y;
-        const along = (dx * flowX + dy * flowY) / vortex.radiusAlong;
-        const across = (dx * sideX + dy * sideY) / vortex.radiusAcross;
-        if (Math.abs(along) > 2.8 || Math.abs(across) > 2.8){
-          continue;
+      for (const wake of wakes){
+        const dx = x - wake.x;
+        const dy = y - wake.y;
+        const along = dx * flowX + dy * flowY;
+        const across = dx * sideX + dy * sideY;
+        const downstream = along - wake.halfLength;
+        if (downstream > 0 && downstream < wake.wakeLength){
+          const spread = wake.halfWidth + cell * 0.8 + downstream * 0.14;
+          const lateral = across / spread;
+          const wakeStrength = Math.exp(
+            -0.5 * lateral * lateral - downstream / wake.wakeLength * 1.8
+          );
+          alongVelocity -= speed * 0.62 * wakeStrength;
+          acrossVelocity += speed * 0.18 * lateral * wakeStrength;
         }
-        const influence = Math.exp(-1.6 * (along * along + across * across));
-        if (influence < 0.008){
-          continue;
+        for (const eddy of wake.eddies){
+          const normalizedAlong = (along - eddy.along) / eddy.radiusAlong;
+          const normalizedAcross = (across - eddy.across) / eddy.radiusAcross;
+          if (Math.abs(normalizedAlong) > 2.8
+            || Math.abs(normalizedAcross) > 2.8){
+            continue;
+          }
+          const influence = Math.exp(
+            -1.6 * (normalizedAlong * normalizedAlong
+              + normalizedAcross * normalizedAcross)
+          );
+          if (influence < 0.008){
+            continue;
+          }
+          alongVelocity -= speed * eddy.rotation * normalizedAcross * influence;
+          acrossVelocity += speed * eddy.rotation * normalizedAlong * influence;
         }
-        const swirl = 1.2 * influence;
-        alongVelocity -= speed * 1.35 * influence
-          + speed * swirl * across * 0.7;
-        acrossVelocity += speed * swirl * along;
+      }
+      const alongPosition = x * flowX + y * flowY;
+      const acrossPosition = x * sideX + y * sideY;
+      for (const gust of gustWaves){
+        const alongPhase = alongPosition / gust.alongLength + gust.phaseAlong;
+        const acrossPhase = acrossPosition / gust.acrossLength + gust.phaseAcross;
+        const sineAlong = Math.sin(alongPhase);
+        const cosineAlong = Math.cos(alongPhase);
+        const sineAcross = Math.sin(acrossPhase);
+        const cosineAcross = Math.cos(acrossPhase);
+        const streamFunctionAmplitude = speed * gust.amplitude
+          * Math.min(gust.alongLength, gust.acrossLength);
+        const streamAlong = streamFunctionAmplitude / gust.alongLength
+          * cosineAlong * sineAcross;
+        const streamAcross = streamFunctionAmplitude / gust.acrossLength
+          * sineAlong * cosineAcross;
+        alongVelocity += streamAcross;
+        acrossVelocity -= streamAlong;
       }
       u[k] = flowX * alongVelocity + sideX * acrossVelocity;
       v[k] = flowY * alongVelocity + sideY * acrossVelocity;
@@ -8938,6 +9098,16 @@ function traceWindPaths(field){
   const pathCount = clamp(Math.round((maxSide - minSide) / cell), 36, 144);
   const step = cell * 0.32;
   const maxSteps = Math.ceil((endFlow - startFlow) / step * 2.2);
+  const sampleDirection = (x, y) => {
+    const sample = sampleWindField(field, x, y);
+    if (!sample || sample.speed < 0.02){
+      return null;
+    }
+    return {
+      x:sample.x / sample.speed,
+      y:sample.y / sample.speed
+    };
+  };
   const paths = [];
   for (let p = 0; p < pathCount; p++){
     const sidePosition = minSide + (p + 0.5)
@@ -9005,16 +9175,30 @@ function traceWindPaths(field){
         }
         visited.set(key, points.length);
       }
-      const magnitude = Math.max(0.02, first.speed);
-      const midX = x + first.x / magnitude * step * 0.5;
-      const midY = y + first.y / magnitude * step * 0.5;
-      const middle = sampleWindField(field, midX, midY);
-      if (!middle || middle.speed < 0.02){
+      const k1 = { x:first.x / first.speed, y:first.y / first.speed };
+      const k2 = sampleDirection(
+        x + k1.x * step * 0.5,
+        y + k1.y * step * 0.5
+      );
+      if (!k2){
         break;
       }
-      const midMagnitude = Math.max(0.02, middle.speed);
-      const nextX = x + middle.x / midMagnitude * step;
-      const nextY = y + middle.y / midMagnitude * step;
+      const k3 = sampleDirection(
+        x + k2.x * step * 0.5,
+        y + k2.y * step * 0.5
+      );
+      if (!k3){
+        break;
+      }
+      const k4 = sampleDirection(
+        x + k3.x * step,
+        y + k3.y * step
+      );
+      if (!k4){
+        break;
+      }
+      const nextX = x + step / 6 * (k1.x + 2 * k2.x + 2 * k3.x + k4.x);
+      const nextY = y + step / 6 * (k1.y + 2 * k2.y + 2 * k3.y + k4.y);
       const next = sampleWindField(field, nextX, nextY);
       if (!next){
         break;
@@ -9128,7 +9312,6 @@ function renderWindLayer(
         cumulative,
         total,
         baseSpeed:field.baseSpeed,
-        showLabel:pathIndex % (vectorPathStep * 12) === 0,
         phase:total * ((pathIndex + layerIndex) % 4) / 4
       });
     }
@@ -9224,9 +9407,8 @@ function createWindVectorDisplay(targetGroup, particles){
   arrows.renderOrder = 7;
   targetGroup.add(arrows);
   particles.forEach(particle => {
-    if (particle.showLabel){
-      particle.label = createWindSpeedLabel(targetGroup);
-    }
+    particle.label = createWindSpeedLabel(targetGroup);
+    particle.label.sprite.visible = $('windSpeedLabelsChk').checked;
   });
   return arrows;
 }
@@ -9279,6 +9461,7 @@ function advanceWindParticles(deltaTime){
     windColor(ratio, arrowColor);
     windVectorMesh.setColorAt(i, arrowColor);
     if (particle.label){
+      particle.label.sprite.visible = $('windSpeedLabelsChk').checked;
       const sideX = -dirY;
       const sideY = dirX;
       particle.label.sprite.position.set(
@@ -9314,9 +9497,9 @@ function runWindSimulation(){
   }
   const runId = ++windRunToken;
   const direction = ((Math.round(parseFloat($('windDirection').value) || 0) % 360) + 360) % 360;
-  const speed = clamp(parseFloat($('windSpeed').value) || 4, 0.1, 20);
-  const firstHeight = clamp(Math.round(parseFloat($('windMinHeight').value) || 0), 0, 50);
-  const lastHeight = clamp(Math.round(parseFloat($('windMaxHeight').value) || 0), 0, 50);
+  const speed = clamp(parseFloat($('windSpeed').value) || 4, 0.1, 200);
+  const firstHeight = clamp(Math.round(parseFloat($('windMinHeight').value) || 0), 0, 1000);
+  const lastHeight = clamp(Math.round(parseFloat($('windMaxHeight').value) || 0), 0, 1000);
   const minimum = Math.min(firstHeight, lastHeight);
   const maximum = Math.max(firstHeight, lastHeight);
   const layerStep = clamp(Math.round(parseFloat($('windLayerStep').value) || 5), 1, 50);
@@ -9455,6 +9638,7 @@ function syncScene(){
   if (!THREEOK){
     return;
   }
+  sunShadowEnvelope = null;
   [gB,gP,gA,gO,gT,gFloors,gSkies].forEach(clearGroup);
   pickables = [];
   for (const b of S.buildings){
@@ -9691,6 +9875,11 @@ function syncScene(){
   }
   buildFan();
   highlightFace();
+  if (R.shadow){
+    renderShadowSceneOverlay();
+  } else {
+    clearGroup(gShadowOverlay);
+  }
 }
 
 function highlightFace(){
@@ -10039,6 +10228,45 @@ function updateSun(){
     Math.max(2, sd.u * 620)
   );
   sunLight.target.position.set(c[0], c[1], 0);
+  const shadowEnvelope = getSunShadowEnvelope();
+  if (sd.u > 0){
+    const alt = clamp(sd.alt, 1, 89) * C.D2R;
+    const shadowLength = Math.min(
+      3000,
+      shadowEnvelope.height / Math.tan(alt)
+    );
+    const shadowHalfWidth = clamp(
+      Math.ceil((shadowEnvelope.radius + 50) / 25) * 25,
+      320,
+      5000
+    );
+    const shadowHalfHeight = clamp(
+      Math.ceil((
+        shadowEnvelope.radius * Math.sin(alt)
+        + shadowLength * Math.sin(alt)
+        + 50
+      ) / 25) * 25,
+      80,
+      5000
+    );
+    const shadowFar = Math.max(
+      1800,
+      620 + 2 * (shadowEnvelope.radius + shadowLength + 50)
+    );
+    const shadowCamera = sunLight.shadow.camera;
+    if (
+      Math.abs(shadowCamera.right - shadowHalfWidth) >= 1
+      || Math.abs(shadowCamera.top - shadowHalfHeight) >= 1
+      || Math.abs(shadowCamera.far - shadowFar) >= 1
+    ){
+      shadowCamera.left = -shadowHalfWidth;
+      shadowCamera.right = shadowHalfWidth;
+      shadowCamera.top = shadowHalfHeight;
+      shadowCamera.bottom = -shadowHalfHeight;
+      shadowCamera.far = shadowFar;
+      shadowCamera.updateProjectionMatrix();
+    }
+  }
   const day = Math.max(0, sd.u);
   /* ── 계절 조도 모델 (요청: 하지·동지 밝기 차이를 크게 줄이기) ──────────
     이전 방식은 태양 고도(u)를 그대로 조도에 써서, 같은 정오라도
@@ -11202,10 +11430,14 @@ function applySettingsToUI(){
   $('shTo').value = st.shTo != null ? st.shTo : 16;
   $('shAlpha').value = Math.round((st.shAlpha || 0.18) * 100);
   $('shAlphaTxt').textContent = (st.shAlpha || 0.18).toFixed(2);
-  $('shMode').value = st.shMode || 'multiply';
+  st.shMode = 'source-over';
+  $('shMode').value = st.shMode;
   $('shBldChk').checked = st.shBld !== false;
   $('shLabelChk').checked = st.shLabel !== false;
-  $('shCountChk').checked = st.shCount !== false;
+  $('shBuildingLabelChk').checked = st.shBuildingLabel === true;
+  $('shOutlineChk').checked = st.shOutline !== false;
+  $('shFillChk').checked = st.shFill === true;
+  $('sh3DChk').checked = st.sh3D !== false;
   $('bandTagChk').checked = st.bandTag !== false;
   $('contourChk').checked = st.contour !== false;
   $('mapTagChk').checked = st.mapTag !== false;
@@ -12504,49 +12736,240 @@ function editSel(fn){
 
 /* ---------- 그림자 중첩 ---------- */
 const SH_COL = [
-  '#1f6fb2',
-  '#1a8fa4',
-  '#2f9f5f',
-  '#7aa300',
-  '#c9a227',
-  '#d97a1a',
-  '#c85a2a',
-  '#bf3428',
-  '#a1389f',
-  '#5b4ad6',
-  '#4a6b8a',
-  '#8a6a3a',
-  '#3f8fbf',
-  '#5fa87a',
-  '#c9a94a',
-  '#d98a6a'
+  '#2785c5',
+  '#179eb5',
+  '#2f9f68',
+  '#80aa1f',
+  '#d0a11b',
+  '#e08a2e',
+  '#df644c',
+  '#d94e70',
+  '#bb55ab',
+  '#7566d4',
+  '#547fb9',
+  '#b17e4f',
+  '#229eb5',
+  '#60a878',
+  '#bd9c39',
+  '#cf765b'
 ];
 
-function runShadowOverlay(){
+const SHADOW_CANVAS_WIDTH = 760;
+const SHADOW_CANVAS_HEIGHT = 560;
+let shadowCanvasView = { zoom:1, panX:0, panY:0 };
+let shadowCanvasDrag = null;
+
+function shadowLayerAlpha(totalAlpha, layerCount){
+  return 1 - Math.pow(
+    1 - totalAlpha,
+    1 / Math.max(1, layerCount)
+  );
+}
+
+function shadowOutlineSegments(
+  ctx,
+  width,
+  height,
+  x0,
+  worldYMax,
+  ox,
+  oy,
+  sc
+){
+  const alpha = ctx.getImageData(0, 0, width, height).data;
+  const pixelSize = SHADOW_CANVAS_WIDTH / width;
+  const segments = [];
+  const filled = (x, y) => x >= 0 && x < width && y >= 0 && y < height
+    && alpha[(y * width + x) * 4 + 3] > 0;
+  const addEdge = (screenX1, screenY1, screenX2, screenY2) => {
+    segments.push(
+      x0 + (screenX1 - ox) / sc,
+      worldYMax - (screenY1 - oy) / sc,
+      x0 + (screenX2 - ox) / sc,
+      worldYMax - (screenY2 - oy) / sc
+    );
+  };
+  for (let py = 0; py < height; py++){
+    const top = py * pixelSize;
+    for (let px = 0; px < width; px++){
+      if (!filled(px, py)){
+        continue;
+      }
+      const left = px * pixelSize;
+      const right = left + pixelSize;
+      const bottom = top + pixelSize;
+      if (!filled(px - 1, py)){
+        addEdge(left, top, left, bottom);
+      }
+      if (!filled(px + 1, py)){
+        addEdge(right, top, right, bottom);
+      }
+      if (!filled(px, py - 1)){
+        addEdge(left, top, right, top);
+      }
+      if (!filled(px, py + 1)){
+        addEdge(left, bottom, right, bottom);
+      }
+    }
+  }
+  return segments;
+}
+
+function applyShadowCanvasTransform(){
+  const viewport = $('shadowViewport');
+  const canvas = $('shadowCv');
+  const sx = viewport.clientWidth / SHADOW_CANVAS_WIDTH;
+  const sy = viewport.clientHeight / SHADOW_CANVAS_HEIGHT;
+  canvas.style.transform = 'translate('
+    + (shadowCanvasView.panX * sx) + 'px,'
+    + (shadowCanvasView.panY * sy) + 'px) scale('
+    + shadowCanvasView.zoom + ')';
+}
+
+function resetShadowCanvasView(){
+  shadowCanvasView = { zoom:1, panX:0, panY:0 };
+  applyShadowCanvasTransform();
+}
+
+function initShadowCanvasNavigation(){
+  const viewport = $('shadowViewport');
+  viewport.addEventListener('wheel', e => {
+    if (!R.shadow){
+      return;
+    }
+    e.preventDefault();
+    const rect = viewport.getBoundingClientRect();
+    const px = (e.clientX - rect.left - viewport.clientLeft)
+      * SHADOW_CANVAS_WIDTH / viewport.clientWidth;
+    const py = (e.clientY - rect.top - viewport.clientTop)
+      * SHADOW_CANVAS_HEIGHT / viewport.clientHeight;
+    const oldZoom = shadowCanvasView.zoom;
+    const newZoom = clamp(oldZoom * Math.exp(-e.deltaY * 0.0015), 0.5, 12);
+    const ratio = newZoom / oldZoom;
+    shadowCanvasView.panX = px - (px - shadowCanvasView.panX) * ratio;
+    shadowCanvasView.panY = py - (py - shadowCanvasView.panY) * ratio;
+    shadowCanvasView.zoom = newZoom;
+    applyShadowCanvasTransform();
+  }, { passive:false });
+  viewport.addEventListener('pointerdown', e => {
+    if (!R.shadow || e.button !== 0){
+      return;
+    }
+    e.preventDefault();
+    shadowCanvasDrag = {
+      pointerId:e.pointerId,
+      x:e.clientX,
+      y:e.clientY
+    };
+    viewport.classList.add('dragging');
+    viewport.setPointerCapture(e.pointerId);
+  });
+  viewport.addEventListener('pointermove', e => {
+    if (!shadowCanvasDrag || shadowCanvasDrag.pointerId !== e.pointerId){
+      return;
+    }
+    shadowCanvasView.panX +=
+      (e.clientX - shadowCanvasDrag.x) * SHADOW_CANVAS_WIDTH
+      / viewport.clientWidth / shadowCanvasView.zoom;
+    shadowCanvasView.panY +=
+      (e.clientY - shadowCanvasDrag.y) * SHADOW_CANVAS_HEIGHT
+      / viewport.clientHeight / shadowCanvasView.zoom;
+    shadowCanvasDrag.x = e.clientX;
+    shadowCanvasDrag.y = e.clientY;
+    applyShadowCanvasTransform();
+  });
+  const endDrag = e => {
+    if (shadowCanvasDrag && shadowCanvasDrag.pointerId === e.pointerId){
+      shadowCanvasDrag = null;
+      viewport.classList.remove('dragging');
+    }
+  };
+  viewport.addEventListener('pointerup', endDrag);
+  viewport.addEventListener('pointercancel', endDrag);
+  viewport.addEventListener('dblclick', e => {
+    e.preventDefault();
+    resetShadowCanvasView();
+  });
+  $('shReset').addEventListener('click', resetShadowCanvasView);
+  window.addEventListener('resize', applyShadowCanvasTransform);
+}
+
+function runShadowOverlay(options = {}){
   const st = S.settings;
   st.shStep = parseInt($('shStep').value, 10) || 60;
   st.shFrom = clamp(parseFloat($('shFrom').value) || 8, 0, 23);
   st.shTo = clamp(parseFloat($('shTo').value) || 16, 1, 24);
   st.shAlpha = clamp(parseInt($('shAlpha').value, 10) / 100, 0.04, 0.6);
-  st.shMode = $('shMode').value;
+  st.shMode = 'source-over';
+  $('shMode').value = st.shMode;
   st.shBld = $('shBldChk').checked;
   st.shLabel = $('shLabelChk').checked;
-  st.shCount = $('shCountChk').checked;
+  st.shBuildingLabel = $('shBuildingLabelChk').checked;
+  st.shOutline = $('shOutlineChk').checked;
+  st.shFill = $('shFillChk').checked;
+  st.sh3D = $('sh3DChk').checked;
   $('shAlphaTxt').textContent = st.shAlpha.toFixed(2);
   if (!S.buildings.length){
-    toast('건물이 없습니다');
+    if (!options.exportOnly){
+      toast('건물이 없습니다');
+    }
     return;
   }
   const bb = sceneBBox();
-  const pad = Math.max(40, (bb[2] - bb[0]) * 0.28);
-  const x0 = bb[0] - pad;
-  const y0 = bb[1] - pad;
-  const x1 = bb[2] + pad;
-  const y1 = bb[3] + pad;
-  const cv = $('shadowCv');
+  let x0 = bb[0];
+  let y0 = bb[1];
+  let x1 = bb[2];
+  let y1 = bb[3];
+  const sp = C.solarParams(C.baseMs(st.date) + 12 * 3600000);
+  const times = [];
+  for (let t = st.shFrom * 60; t <= st.shTo * 60; t += st.shStep){
+    times.push(t);
+  }
+  const shadowLayers = [];
+  times.forEach((t, i) => {
+    const tst = st.timeMode === 'KST'
+      ? C.kstToTst(t / 60, sp.eot, st.lon)
+      : t / 60;
+    const sd = C.sunDir(st.lat, sp.dec, (tst - 12) * 15);
+    if (sd.alt <= 0.2){
+      return;
+    }
+    const polygons = [];
+    for (const b of S.buildings){
+      if (b.kind === 'new' && !$('newChk').checked){
+        continue;
+      }
+      for (const polygon of C.shadowQuads(b, sd.alt, sd.az)){
+        polygons.push(polygon);
+        for (const p of polygon){
+          x0 = Math.min(x0, p[0]);
+          y0 = Math.min(y0, p[1]);
+          x1 = Math.max(x1, p[0]);
+          y1 = Math.max(y1, p[1]);
+        }
+      }
+    }
+    shadowLayers.push({
+      t,
+      sd,
+      index:i,
+      col:SH_COL[i % SH_COL.length],
+      polygons,
+      outlineSegments:[]
+    });
+  });
+  const pad = Math.max(30, Math.max(x1 - x0, y1 - y0) * 0.04);
+  x0 -= pad;
+  y0 -= pad;
+  x1 += pad;
+  y1 += pad;
+  const cv = options.canvas || $('shadowCv');
   const x = cv.getContext('2d');
-  const W = cv.width;
-  const H = cv.height;
+  const W = SHADOW_CANVAS_WIDTH;
+  const H = SHADOW_CANVAS_HEIGHT;
+  const pixelRatio = cv.width / W;
+  x.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+  x.clearRect(0, 0, W, H);
   const margin = 48;
   const sc = Math.min(
     (W - margin * 2) / (x1 - x0),
@@ -12554,6 +12977,8 @@ function runShadowOverlay(){
   );
   const ox = margin + ((W - margin * 2) - (x1 - x0) * sc) / 2;
   const oy = margin + ((H - margin * 2) - (y1 - y0) * sc) / 2;
+  const plotWidth = (x1 - x0) * sc;
+  const plotHeight = (y1 - y0) * sc;
   const PX = p => ox + (p[0] - x0) * sc;
   const PY = p => oy + (y1 - p[1]) * sc;
   x.globalCompositeOperation = 'source-over';
@@ -12573,161 +12998,248 @@ function runShadowOverlay(){
     x.lineTo(ox + (x1 - x0) * sc, PY([0, gy]));
   }
   x.stroke();
-  const sp = C.solarParams(C.baseMs(st.date) + 12 * 3600000);
-  const times = [];
-  for (let t = st.shFrom * 60; t <= st.shTo * 60; t += st.shStep){
-    times.push(t);
-  }
+  x.save();
+  x.beginPath();
+  x.rect(ox, oy, plotWidth, plotHeight);
+  x.clip();
   const legend = [];
-  const counts = new Map();
-  const cell = Math.max(2, (x1 - x0) / 220);
-  times.forEach((t, i) => {
-    const tst = st.timeMode === 'KST'
-      ? C.kstToTst(t / 60, sp.eot, st.lon)
-      : t / 60;
-    const sd = C.sunDir(st.lat, sp.dec, (tst - 12) * 15);
-    if (sd.alt <= 0.2){
-      return;
-    }
-    const col = SH_COL[i % SH_COL.length];
+  const timeLabels = [];
+  const layerCanvas = st.shFill || st.shOutline
+    ? document.createElement('canvas')
+    : null;
+  if (layerCanvas){
+    layerCanvas.width = cv.width;
+    layerCanvas.height = cv.height;
+  }
+  const layerCtx = layerCanvas
+    ? layerCanvas.getContext('2d', {
+      willReadFrequently:st.shOutline
+    })
+    : null;
+  const layerAlpha = shadowLayerAlpha(st.shAlpha, shadowLayers.length);
+  if (st.shOutline){
+    x.beginPath();
+  }
+  shadowLayers.forEach(layer => {
+    const { t, sd, col, polygons } = layer;
     legend.push({
       t,
       col,
       alt:sd.alt,
       az:sd.az
     });
-    x.globalCompositeOperation = st.shMode;
-    x.globalAlpha = st.shAlpha;
-    x.fillStyle = col;
-    for (const b of S.buildings){
-      if (b.kind === 'new' && !$('newChk').checked){
-        continue;
+    if (layerCtx){
+      layerCtx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+      layerCtx.clearRect(0, 0, W, H);
+      layerCtx.save();
+      layerCtx.beginPath();
+      layerCtx.rect(ox, oy, plotWidth, plotHeight);
+      layerCtx.clip();
+      layerCtx.fillStyle = col;
+      for (const polygon of polygons){
+        layerCtx.beginPath();
+        polygon.forEach((p, k) => k
+          ? layerCtx.lineTo(PX(p), PY(p))
+          : layerCtx.moveTo(PX(p), PY(p)));
+        layerCtx.closePath();
+        layerCtx.fill();
       }
-      for (const q of C.shadowQuads(b, sd.alt, sd.az)){
-        x.beginPath();
-        q.forEach((p, k) => k
-          ? x.lineTo(PX(p), PY(p))
-          : x.moveTo(PX(p), PY(p)));
-        x.closePath();
-        x.fill();
+      layerCtx.restore();
+      if (st.shFill){
+        x.globalCompositeOperation = 'source-over';
+        x.globalAlpha = layerAlpha;
+        x.drawImage(layerCanvas, 0, 0, W, H);
+        x.globalCompositeOperation = 'source-over';
+        x.globalAlpha = 1;
       }
-    }
-    x.globalCompositeOperation = 'source-over';
-    x.globalAlpha = 1;
-    if (st.shCount){
-      const L = 1 / Math.tan(Math.max(0.2, sd.alt) * C.D2R);
-      const dx = -L * Math.sin(sd.az * C.D2R);
-      const dy = -L * Math.cos(sd.az * C.D2R);
-      for (const b of S.buildings){
-        if (b.kind === 'new' && !$('newChk').checked){
-          continue;
+      if (st.shOutline){
+        layer.outlineSegments = shadowOutlineSegments(
+          layerCtx,
+          cv.width,
+          cv.height,
+          x0,
+          y1,
+          ox,
+          oy,
+          sc
+        );
+        for (let i = 0; i < layer.outlineSegments.length; i += 4){
+          const a = [
+            layer.outlineSegments[i],
+            layer.outlineSegments[i + 1]
+          ];
+          const b = [
+            layer.outlineSegments[i + 2],
+            layer.outlineSegments[i + 3]
+          ];
+          x.moveTo(PX(a), PY(a));
+          x.lineTo(PX(b), PY(b));
         }
-        const H2 = (b.baseZ || 0) + C.totalHeight(b);
-        for (const s of C.buildIslands(b)){
-          const c0 = C.centroid(s.outer);
-          for (let f = 0.1; f <= 1.001; f += 0.1){
-            const px = c0[0] + dx * H2 * f;
-            const py = c0[1] + dy * H2 * f;
-            const key = Math.round(px / cell) + '_' + Math.round(py / cell);
-            counts.set(key, (counts.get(key) || 0) + 1);
-          }
-        }
+      } else {
+        layer.outlineSegments = [];
       }
     }
     if (st.shLabel){
       const R2 = Math.max(x1 - x0, y1 - y0) * 0.47;
-      const lx = (x0 + x1) / 2 - Math.sin(sd.az * C.D2R) * R2;
-      const ly = (y0 + y1) / 2 - Math.cos(sd.az * C.D2R) * R2;
-      x.fillStyle = col;
-      x.beginPath();
-      x.arc(PX([lx, ly]), PY([lx, ly]), 4.5, 0, Math.PI * 2);
-      x.fill();
-      x.strokeStyle = '#ffffff';
-      x.lineWidth = 1.4;
-      x.stroke();
-      x.font = 'bold 11px sans-serif';
-      x.textAlign = 'center';
-      x.textBaseline = 'middle';
-      const lb = C.fmtHM(t);
-      const tw = x.measureText(lb).width + 9;
-      x.fillStyle = col;
-      x.fillRect(PX([lx, ly]) - tw / 2, PY([lx, ly]) - 20, tw, 15);
-      x.strokeStyle = 'rgba(255,255,255,.85)';
-      x.lineWidth = 1;
-      x.strokeRect(PX([lx, ly]) - tw / 2, PY([lx, ly]) - 20, tw, 15);
-      x.fillStyle = '#ffffff';
-      x.fillText(lb, PX([lx, ly]), PY([lx, ly]) - 12.5);
+      timeLabels.push({
+        t,
+        col,
+        lx:(x0 + x1) / 2 - Math.sin(sd.az * C.D2R) * R2,
+        ly:(y0 + y1) / 2 - Math.cos(sd.az * C.D2R) * R2
+      });
     }
   });
-  if (st.shCount && counts.size){
-    let maxC = 0;
-    counts.forEach(v => {
-      maxC = Math.max(maxC, v);
-    });
+  if (st.shOutline){
+    x.strokeStyle = '#41464f';
+    x.lineWidth = 0.9;
+    x.lineJoin = 'round';
     x.globalAlpha = 0.9;
-    x.font = 'bold 9px sans-serif';
-    x.textAlign = 'center';
-    x.textBaseline = 'middle';
-    let drawn = 0;
-    counts.forEach((v, key) => {
-      if (v < Math.max(2, maxC * 0.55) || drawn > 60){
-        return;
-      }
-      const parts = key.split('_');
-      const px = (+parts[0]) * cell;
-      const py = (+parts[1]) * cell;
-      if (px < x0 || px > x1 || py < y0 || py > y1){
-        return;
-      }
-      const sx = PX([px, py]);
-      const sy = PY([px, py]);
-      x.fillStyle = 'rgba(20,26,34,0.82)';
-      x.fillRect(sx - 8, sy - 6, 16, 12);
-      x.fillStyle = '#ffd54a';
-      x.fillText(String(v), sx, sy + 0.5);
-      drawn++;
-    });
+    x.stroke();
     x.globalAlpha = 1;
   }
-  if (st.shBld){
-    x.lineWidth = 1.7;
-    for (const b of S.buildings){
+  for (const { t, col, lx, ly } of timeLabels){
+    x.fillStyle = col;
+    x.beginPath();
+    x.arc(PX([lx, ly]), PY([lx, ly]), 4.5, 0, Math.PI * 2);
+    x.fill();
+    x.strokeStyle = '#ffffff';
+    x.lineWidth = 1.4;
+    x.stroke();
+    x.font = 'bold 11px sans-serif';
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    const lb = C.fmtHM(t);
+    const tw = x.measureText(lb).width + 9;
+    x.fillStyle = col;
+    x.fillRect(PX([lx, ly]) - tw / 2, PY([lx, ly]) - 20, tw, 15);
+    x.strokeStyle = 'rgba(255,255,255,.85)';
+    x.lineWidth = 1;
+    x.strokeRect(PX([lx, ly]) - tw / 2, PY([lx, ly]) - 20, tw, 15);
+    x.fillStyle = '#ffffff';
+    x.fillText(lb, PX([lx, ly]), PY([lx, ly]) - 12.5);
+  }
+  const occupiedLabels = [];
+  if (st.shBld || st.shBuildingLabel){
+    x.lineWidth = 1.3;
+    const buildings = S.buildings.map(b => {
+      const bounds = C.bboxOf(b);
+      return {
+        b,
+        area:Math.max(0, bounds[2] - bounds[0])
+          * Math.max(0, bounds[3] - bounds[1])
+      };
+    }).sort((a, b) =>
+      Number(b.b.kind === 'new') - Number(a.b.kind === 'new')
+      || b.area - a.area
+    );
+    for (const { b } of buildings){
       if (b.kind === 'new' && !$('newChk').checked){
         continue;
       }
-      x.strokeStyle = b.kind === 'new' ? '#8F1427' : '#2c3a4a';
-      x.fillStyle = b.kind === 'new'
-        ? 'rgba(232,131,58,0.42)'
-        : 'rgba(120,140,168,0.38)';
-      for (const s of C.buildIslands(b)){
-        x.beginPath();
-        s.outer.forEach((p, k) => k
-          ? x.lineTo(PX(p), PY(p))
-          : x.moveTo(PX(p), PY(p)));
-        x.closePath();
-        for (const hh of s.holes){
-          hh.forEach((p, k) => k
+      if (st.shBld){
+        x.strokeStyle = b.kind === 'new' ? '#8F1427' : '#2c3a4a';
+        x.fillStyle = b.kind === 'new'
+          ? 'rgba(232,131,58,0.24)'
+          : 'rgba(120,140,168,0.12)';
+        for (const s of C.buildIslands(b)){
+          x.beginPath();
+          s.outer.forEach((p, k) => k
             ? x.lineTo(PX(p), PY(p))
             : x.moveTo(PX(p), PY(p)));
           x.closePath();
+          for (const hh of s.holes){
+            hh.forEach((p, k) => k
+              ? x.lineTo(PX(p), PY(p))
+              : x.moveTo(PX(p), PY(p)));
+            x.closePath();
+          }
+          x.fill('evenodd');
+          x.stroke();
         }
-        x.fill('evenodd');
-        x.stroke();
       }
-      const isl = C.buildIslands(b);
-      if (isl.length){
+      if (st.shBuildingLabel){
+        const isl = C.buildIslands(b);
+        if (!isl.length){
+          continue;
+        }
         const c = C.centroid(isl[0].outer);
-        x.fillStyle = '#16202b';
         x.font = 'bold 11px sans-serif';
         x.textAlign = 'center';
         x.textBaseline = 'middle';
-        x.fillText(b.name, PX(c), PY(c));
+        const labelWidth = x.measureText(b.name).width + 8;
+        const labelHeight = 16;
+        const px = PX(c);
+        const py = PY(c);
+        const candidates = [
+          [0, 0],
+          [0, -18],
+          [0, 18],
+          [-(labelWidth / 2 + 8), 0],
+          [labelWidth / 2 + 8, 0],
+          [0, -36],
+          [0, 36]
+        ];
+        let label = null;
+        for (const [dx, dy] of candidates){
+          const cx = px + dx;
+          const cy = py + dy;
+          const rect = [
+            cx - labelWidth / 2,
+            cy - labelHeight / 2,
+            cx + labelWidth / 2,
+            cy + labelHeight / 2
+          ];
+          if (
+            rect[0] < ox || rect[2] > ox + plotWidth
+            || rect[1] < oy || rect[3] > oy + plotHeight
+            || occupiedLabels.some(r =>
+              rect[0] < r[2] + 3 && rect[2] + 3 > r[0]
+              && rect[1] < r[3] + 3 && rect[3] + 3 > r[1]
+            )
+          ){
+            continue;
+          }
+          label = { cx, cy, rect };
+          break;
+        }
+        if (label){
+          occupiedLabels.push(label.rect);
+          x.fillStyle = 'rgba(255,255,255,0.92)';
+          x.fillRect(
+            label.rect[0],
+            label.rect[1],
+            labelWidth,
+            labelHeight
+          );
+          x.strokeStyle = 'rgba(74,86,102,0.35)';
+          x.lineWidth = 0.7;
+          x.strokeRect(
+            label.rect[0],
+            label.rect[1],
+            labelWidth,
+            labelHeight
+          );
+          x.fillStyle = '#243244';
+          x.fillText(b.name, label.cx, label.cy);
+        }
       }
     }
   }
+  x.restore();
   x.strokeStyle = '#9aa8b8';
   x.lineWidth = 1;
-  x.strokeRect(ox, oy, (x1 - x0) * sc, (y1 - y0) * sc);
+  x.strokeRect(ox, oy, plotWidth, plotHeight);
+  x.fillStyle = '#556173';
+  x.font = '10px sans-serif';
+  x.textBaseline = 'middle';
+  x.textAlign = 'center';
+  for (let gx = Math.ceil(x0 / gstep) * gstep; gx <= x1; gx += gstep){
+    x.fillText(String(Math.round(gx)), PX([gx, 0]), oy + plotHeight + 15);
+  }
+  x.textAlign = 'right';
+  for (let gy = Math.ceil(y0 / gstep) * gstep; gy <= y1; gy += gstep){
+    x.fillText(String(Math.round(gy)), ox - 5, PY([0, gy]));
+  }
   x.fillStyle = '#8F1427';
   x.font = 'bold 13px sans-serif';
   x.textAlign = 'left';
@@ -12741,8 +13253,8 @@ function runShadowOverlay(){
   x.fillStyle = '#556173';
   x.font = '11px sans-serif';
   x.fillText(
-    'N ↑   1px = ' + (1 / sc).toFixed(2)
-    + 'm   겹칠수록 진해짐 · 숫자는 중첩 횟수',
+    'N ↑ · 격자 ' + gstep + 'm · X/Y 좌표(m) · 1px = '
+    + (1 / sc).toFixed(2) + 'm',
     14,
     38
   );
@@ -12764,22 +13276,124 @@ function runShadowOverlay(){
   x.font = 'bold 11px sans-serif';
   x.textAlign = 'center';
   x.fillText('N', nx, ny + 26);
-  $('shadowLegend').innerHTML = legend.map(l =>
-    '<span class="chip"><i style="background:' + l.col + '"></i>'
-    + C.fmtHM(l.t) + ' · ' + l.alt.toFixed(0) + '°</span>'
-  ).join('');
-  $('shadowStats').innerHTML = '시간대 <b>' + legend.length
-    + '</b>개 중첩 · 영역 ' + (x1 - x0).toFixed(0)
-    + ' × ' + (y1 - y0).toFixed(0)
-    + 'm · 건물 ' + S.buildings.length
-    + '동 · 합성 ' + st.shMode
-    + ' · 투명도 ' + st.shAlpha.toFixed(2);
-  R.shadow = {
-    times:legend.length,
-    date:st.date
-  };
-  autosave();
-  toast('그림자 중첩도 생성');
+  if (!options.exportOnly && !options.interaction){
+    $('shadowLegend').innerHTML = legend.map(l =>
+      '<span class="chip"><i style="background:' + l.col + '"></i>'
+      + C.fmtHM(l.t) + ' · ' + l.alt.toFixed(0) + '°</span>'
+    ).join('');
+    $('shadowStats').innerHTML = '시간대 <b>' + legend.length
+      + '</b>개 · 영역 ' + (x1 - x0).toFixed(0)
+      + ' × ' + (y1 - y0).toFixed(0)
+      + 'm · 건물 ' + S.buildings.length
+      + '동 · 밝은 합성 · 전체 투명도 ' + st.shAlpha.toFixed(2);
+    R.shadow = {
+      times:legend.length,
+      date:st.date,
+      layers:shadowLayers
+    };
+    renderShadowSceneOverlay();
+    autosave();
+    toast('그림자 중첩도 생성');
+  }
+}
+
+function renderShadowSceneOverlay(){
+  if (!THREEOK || !gShadowOverlay || !S){
+    return;
+  }
+  clearGroup(gShadowOverlay);
+  if (
+    !R.shadow || !Array.isArray(R.shadow.layers)
+    || !$('sh3DChk').checked || !S.buildings.length
+  ){
+    return;
+  }
+  const st = S.settings;
+  const shadowLayers = R.shadow.layers;
+  const layerAlpha = shadowLayerAlpha(st.shAlpha, shadowLayers.length);
+  for (const layer of shadowLayers){
+    const {
+      index,
+      col,
+      polygons,
+      outlineSegments
+    } = layer;
+    const vertices = [];
+    const outlineVertices = [];
+    const addPoint = (target, p, zOffset) => {
+      target.push(
+        p[0],
+        p[1],
+        Z_MAP + terrainOffsetAt(p[0], p[1]) + zOffset
+      );
+    };
+    if (st.shFill){
+      for (const polygon of polygons){
+        for (const tri of C.earcut(polygon)){
+          addPoint(vertices, polygon[tri[0]], 0.08);
+          addPoint(vertices, polygon[tri[1]], 0.08);
+          addPoint(vertices, polygon[tri[2]], 0.08);
+        }
+      }
+    }
+    if (st.shOutline){
+      for (let i = 0; i < outlineSegments.length; i += 4){
+        outlineVertices.push(
+          outlineSegments[i],
+          outlineSegments[i + 1],
+          Z_MAP + terrainOffsetAt(
+            outlineSegments[i],
+            outlineSegments[i + 1]
+          ) + 0.12,
+          outlineSegments[i + 2],
+          outlineSegments[i + 3],
+          Z_MAP + terrainOffsetAt(
+            outlineSegments[i + 2],
+            outlineSegments[i + 3]
+          ) + 0.12
+        );
+      }
+    }
+    if (vertices.length){
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute(
+        'position',
+        new THREE.Float32BufferAttribute(vertices, 3)
+      );
+      const mesh = new THREE.Mesh(
+        geometry,
+        new THREE.MeshBasicMaterial({
+          color:col,
+          transparent:true,
+          opacity:layerAlpha,
+          side:THREE.DoubleSide,
+          depthWrite:false,
+          toneMapped:false
+        })
+      );
+      mesh.renderOrder = 20 + index * 2;
+      gShadowOverlay.add(mesh);
+    }
+    if (outlineVertices.length){
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute(
+        'position',
+        new THREE.Float32BufferAttribute(outlineVertices, 3)
+      );
+      const outlines = new THREE.LineSegments(
+        geometry,
+        new THREE.LineBasicMaterial({
+          color:0x41464f,
+          transparent:true,
+          opacity:0.9,
+          depthWrite:false,
+          toneMapped:false
+        })
+      );
+      outlines.renderOrder = 21 + index * 2;
+      gShadowOverlay.add(outlines);
+    }
+  }
 }
 
 /* ---------- 내보내기 ---------- */
@@ -17493,6 +18107,14 @@ function wire(){
     $('windStatus').textContent = '바람길 표시를 껐습니다.';
     $('windStats').textContent = '';
   });
+  $('windSpeedLabelsChk').addEventListener('change', () => {
+    const visible = $('windSpeedLabelsChk').checked;
+    windParticles.forEach(particle => {
+      if (particle.label){
+        particle.label.sprite.visible = visible;
+      }
+    });
+  });
   const syncWindDirection = value => {
     const parsed = Number(value);
     if (!Number.isFinite(parsed)){
@@ -18039,17 +18661,52 @@ function wire(){
     autosave();
   });
   $('runWall').addEventListener('click', runWall);
-  $('shRun').addEventListener('click', runShadowOverlay);
-  $('shPng').addEventListener('click', () => {
-    const u = $('shadowCv').toDataURL('image/png');
-    const a = document.createElement('a');
-    a.href = u;
-    a.download = 'lighton_그림자중첩.png';
-    a.click();
+  $('shRun').addEventListener('click', () => {
+    resetShadowCanvasView();
+    runShadowOverlay();
   });
-  ['shStep','shFrom','shTo','shMode'].forEach(id => {
+  initShadowCanvasNavigation();
+  $('shPng').addEventListener('click', () => {
+    if (!R.shadow){
+      toast('중첩도를 먼저 생성하세요');
+      return;
+    }
+    const exportScale = 4;
+    const exportCanvas = document.createElement('canvas');
+    exportCanvas.width = SHADOW_CANVAS_WIDTH * exportScale;
+    exportCanvas.height = SHADOW_CANVAS_HEIGHT * exportScale;
+    runShadowOverlay({
+      canvas:exportCanvas,
+      exportOnly:true
+    });
+    const output = document.createElement('canvas');
+    output.width = exportCanvas.width;
+    output.height = exportCanvas.height;
+    const out = output.getContext('2d');
+    out.setTransform(exportScale, 0, 0, exportScale, 0, 0);
+    out.fillStyle = '#f7f9fb';
+    out.fillRect(0, 0, SHADOW_CANVAS_WIDTH, SHADOW_CANVAS_HEIGHT);
+    out.translate(shadowCanvasView.panX, shadowCanvasView.panY);
+    out.scale(shadowCanvasView.zoom, shadowCanvasView.zoom);
+    out.drawImage(
+      exportCanvas,
+      0,
+      0,
+      SHADOW_CANVAS_WIDTH,
+      SHADOW_CANVAS_HEIGHT
+    );
+    output.toBlob(blob => {
+      if (!blob){
+        toast('PNG 생성을 완료하지 못했습니다');
+        return;
+      }
+      dl('lighton_그림자중첩_고화질.png', blob);
+    }, 'image/png');
+  });
+  ['shStep','shFrom','shTo'].forEach(id => {
     $(id).addEventListener('change', () => {
       if (R.shadow){
+        resetShadowCanvasView();
         runShadowOverlay();
       }
     });
@@ -18063,7 +18720,10 @@ function wire(){
       runShadowOverlay();
     }
   });
-  ['shBldChk','shLabelChk','shCountChk'].forEach(id => {
+  [
+    'shBldChk','shLabelChk','shBuildingLabelChk',
+    'shOutlineChk','shFillChk','sh3DChk'
+  ].forEach(id => {
     $(id).addEventListener('change', () => {
       if (R.shadow){
         runShadowOverlay();
