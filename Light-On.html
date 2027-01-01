@@ -1553,7 +1553,6 @@ input[type="number"], input[type="date"], input[type="time"],
 #top .navbtn:hover { background: var(--overlay); border-color: var(--line); }
 #top .navbtn.on { background: var(--surface); border-color: var(--line2); }
 #top svg.icn, #tools .tool svg { width: 16px; height: 16px; stroke-width: 1.5; }
-#top .cad-spacer { flex: 1; min-width: 0; }
 .cad-mark {
   display: inline-grid;
   place-items: center;
@@ -1849,7 +1848,7 @@ button.on, #skModeSeg button[data-sk-mode].on, #skT_select.on,
   #top .docname { display: none; }
 }
 @media (max-width: 680px) {
-  #top > .navbtn { display: none; }
+  #top .cad-header-actions > .navbtn { display: none; }
 }
 @media (max-width: 360px) {
   #top .logo > .cad-brand-name { display: none; }
@@ -1922,6 +1921,975 @@ button.on, #skModeSeg button[data-sk-mode].on, #skT_select.on,
   .trace-form { grid-template-columns: 1fr; }
   .trace-field.wide { grid-column: auto; }
   .trace-foot { align-items: flex-start; flex-direction: column; }
+}
+</style>
+<style>
+/* Professional workspace skin */
+:root {
+  --cad-key: #430000;
+  --cad-key-hover: #5b1414;
+  --cad-key-edge: #915858;
+  --cad-key-ink: #fff8f8;
+  --cad-focus: #c28b8b;
+  --cad-section: #242326;
+  --cad-input: #141316;
+  --brand: var(--cad-key);
+  --brand2: var(--cad-key-edge);
+  --brand3: var(--cad-key-edge);
+  --brand4: var(--cad-key-edge);
+  --accent: #d0a2a2;
+  --bg: #111418;
+  --bg2: #171b20;
+  --surface: #1c2127;
+  --surface2: #232930;
+  --overlay: #2b333d;
+  --line: #303841;
+  --line2: #46515e;
+  --txt: #e6eaf0;
+  --sub: #aab4c0;
+  --dim: #7e8996;
+  --info: #b98585;
+  --toolw: 74px;
+  --panelw: 438px;
+  --bottomh: 82px;
+  --projh: 38px;
+}
+
+html[data-theme="light"] {
+  --cad-key: #430000;
+  --cad-key-hover: #5b1414;
+  --cad-key-edge: #814848;
+  --cad-key-ink: #ffffff;
+  --cad-focus: #7a3336;
+  --cad-section: #f0eded;
+  --cad-input: #ffffff;
+  --accent: #742f32;
+  --bg: #e8e6e6;
+  --bg2: #f5f3f3;
+  --surface: #ffffff;
+  --surface2: #f0eded;
+  --overlay: #e9e2e2;
+  --line: #d6cece;
+  --line2: #b9aaaa;
+  --txt: #252122;
+  --sub: #5e5556;
+  --dim: #807576;
+  --info: #742f32;
+}
+
+html, body { font-size: 13px; }
+body { background: var(--bg); }
+button, input, select, textarea, .cad-dropdown, .cad-section {
+  border-radius: 4px;
+}
+button, input, select, textarea {
+  transition: background-color .14s ease, border-color .14s ease, color .14s ease;
+}
+button, select, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]) {
+  min-height: 28px;
+  padding: 3px 8px;
+}
+button.pri {
+  background: var(--cad-key);
+  border-color: var(--cad-key);
+  color: var(--cad-key-ink);
+}
+button.pri:hover {
+  background: var(--cad-key-hover);
+  border-color: var(--cad-key-hover);
+  color: #fff;
+}
+button.warn { color: var(--danger); }
+input:focus, select:focus, textarea:focus { border-color: var(--cad-focus); }
+
+#top {
+  height: 42px;
+  gap: 5px;
+  padding: 0 10px;
+  background: var(--surface);
+  border-bottom-color: var(--line);
+}
+#top .logo { gap: 7px; font-size: 13px; }
+#top .cad-mark { width: 23px; height: 23px; border-radius: 4px; }
+#top .docname {
+  max-width: 24ch;
+  padding-left: 10px;
+  color: var(--sub);
+}
+#cadMenu { gap: 2px; }
+.cad-menu > summary {
+  min-height: 28px;
+  padding: 0 8px;
+  color: var(--sub);
+}
+.cad-menu[open] > summary, .cad-menu > summary:hover {
+  background: var(--overlay);
+  border-color: var(--line);
+  color: var(--txt);
+}
+.cad-dropdown {
+  min-width: 184px;
+  padding: 4px;
+  box-shadow: 0 10px 28px rgba(0,0,0,.24);
+}
+.cad-dropdown > button { min-height: 30px; padding-inline: 9px; }
+#top .navbtn {
+  width: 32px;
+  height: 30px;
+  min-height: 30px;
+  padding: 0;
+  color: var(--sub);
+}
+#top .navbtn:hover { color: var(--txt); }
+#top #projBtn, #top #themeBtn, #top #helpBtn {
+  width: auto;
+  padding: 0 8px;
+}
+#top .navbtn svg { width: 16px; height: 16px; }
+
+#projbar {
+  background: var(--bg2);
+  border-bottom-color: var(--line);
+}
+.ptab {
+  min-height: var(--projh);
+  padding-inline: 12px;
+  background: transparent;
+  border-right-color: transparent;
+}
+.ptab.on {
+  background: var(--surface);
+  color: var(--txt);
+  box-shadow: inset 0 -2px var(--cad-key-edge);
+}
+.ptab .px { border-radius: 3px; }
+#projAdd {
+  min-width: 38px;
+  background: transparent;
+  border-right-color: var(--line);
+}
+#projAdd:hover { color: var(--txt); background: var(--overlay); }
+#projTools button { min-height: 25px; padding-inline: 9px; }
+
+#tools {
+  width: var(--toolw);
+  max-width: var(--toolw);
+  min-width: var(--toolw);
+  padding: 8px 5px;
+  gap: 3px;
+  background: var(--surface);
+  border-right-color: var(--line);
+}
+#tools .tool {
+  width: 36px;
+  height: 34px;
+  border-radius: 4px;
+  color: var(--sub);
+}
+#tools .tool:hover { background: var(--overlay); color: var(--txt); }
+#tools .tool.on {
+  background: color-mix(in srgb, var(--cad-key) 20%, var(--surface));
+  border-color: color-mix(in srgb, var(--cad-key-edge) 55%, var(--surface));
+  color: var(--cad-key-ink);
+}
+#tools .tool svg { width: 18px; height: 18px; }
+.toolsep { background: var(--line); }
+.splitter.v { width: 5px; background: var(--bg2); }
+.splitter.h { height: 5px; background: var(--bg2); }
+.splitter:hover { background: var(--cad-key-edge); }
+
+#view3d { background: #101317; }
+#hud, #hint, #faceBadge, #compassCv {
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.16);
+}
+#hud {
+  padding: 7px 9px;
+  background: rgba(25,29,34,.9);
+  border-color: rgba(126,137,150,.25);
+  color: #d8dee7;
+}
+#hint {
+  padding: 6px 9px;
+  background: rgba(25,29,34,.9);
+  border-color: rgba(126,137,150,.25);
+}
+#compassCv { border-color: var(--line); }
+#progress { background: var(--cad-key-edge); }
+
+#panel {
+  background: var(--surface);
+  border-left-color: var(--line);
+}
+#tabs {
+  min-height: 38px;
+  background: var(--surface);
+  border-bottom-color: var(--line);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+#tabs::-webkit-scrollbar { display: none; }
+.tab {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 38px;
+  padding: 0 4px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.tab:hover { background: transparent; color: var(--txt); }
+.tab.on {
+  background: transparent;
+  border-bottom-color: var(--cad-key-edge);
+  color: var(--txt);
+}
+#tabbody { padding: 10px 12px; }
+#sec-wind input[type="number"] { width: 54px; }
+#windHeightRow {
+  display: grid;
+  grid-template-columns: max-content 54px max-content 54px max-content max-content 54px max-content;
+  gap: 1px;
+}
+.cad-section {
+  margin-bottom: 8px;
+  border-color: var(--line);
+  background: var(--surface);
+}
+.cad-section > summary {
+  min-height: 32px;
+  gap: 8px;
+  padding: 4px 9px;
+  background: var(--surface2);
+}
+.cad-section > summary h3 {
+  font-size: 12px;
+  font-weight: 600;
+}
+.cad-section-body {
+  padding: 8px 9px;
+  border-top-color: var(--line);
+}
+h3 {
+  margin: 14px 0 8px;
+  border-left: 0;
+  padding-left: 0;
+  font-size: 12px;
+  font-weight: 600;
+}
+.row { gap: 7px; margin: 7px 0; }
+.row > label { color: var(--sub); font-size: 12px; }
+.note {
+  margin: 4px 0;
+  color: var(--dim);
+  font-size: 10.5px;
+  line-height: 1.4;
+}
+table { font-size: 11.5px; }
+th, td { padding: 5px 6px; }
+.tblwrap { border-radius: 4px; }
+canvas.chart, #shadowViewport { border-radius: 4px; }
+
+#bottom {
+  padding: 6px 10px 8px;
+  gap: 6px;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+#timeBtns {
+  gap: 4px;
+  padding-bottom: 2px;
+  scrollbar-width: thin;
+}
+#timeBtns button {
+  min-height: 25px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--sub);
+}
+#timeBtns button:hover { background: var(--overlay); color: var(--txt); }
+#bottomrow {
+  min-width: 0;
+  gap: 7px;
+  align-items: center;
+}
+#bottomrow > label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  color: var(--sub);
+}
+#bottomrow button, #bottomrow select, #bottomrow input:not([type="range"]) {
+  min-height: 28px;
+}
+#bottomrow #timeSlider { min-width: 70px; }
+#timeLabel { font-size: 11px; }
+
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-track { background: transparent; border-left: 0; }
+::-webkit-scrollbar-thumb {
+  background: var(--line2);
+  border: 2px solid var(--surface);
+}
+::-webkit-scrollbar-thumb:hover { background: var(--dim); }
+
+@media (max-width: 1024px) {
+  :root { --panelw: 360px; }
+  #tabbody { padding: 8px; }
+}
+@media (max-width: 760px) {
+  :root { --panelw: min(42vw, 330px); --toolw: 42px; }
+  #tools { min-width: var(--toolw); width: var(--toolw); }
+  #tools .tool { width: 32px; }
+  #windHeightRow { display: flex; }
+  #top { gap: 2px; padding-inline: 5px; }
+  #top #helpBtn, #top #themeBtn { display: none; }
+  #bottomrow { overflow-x: auto; }
+}
+</style>
+<style>
+/* 3DEXPERIENCE-informed command workspace */
+:root {
+  --cad-key: #430000;
+  --cad-key-hover: #5b1616;
+  --cad-key-edge: #936262;
+  --cad-key-ink: #fffafa;
+  --cad-focus: #c58f8f;
+  --cad-section: #272326;
+  --cad-input: #141316;
+  --selection-surface: #353438;
+  --selection-line: #626166;
+  --brand: var(--cad-key);
+  --brand2: var(--cad-key-edge);
+  --brand3: var(--cad-key-edge);
+  --brand4: var(--cad-key-edge);
+  --accent: #d3aaaa;
+  --info: #c18b8b;
+  --bg: #0e0d0f;
+  --bg2: #151316;
+  --surface: #1b191c;
+  --surface2: #242124;
+  --overlay: #302a2d;
+  --line: #353034;
+  --line2: #55494d;
+  --txt: #eee9eb;
+  --sub: #b6aaae;
+  --dim: #887b80;
+  --toolw: 74px;
+  --panelw: 438px;
+  --bottomh: 82px;
+  --projh: 38px;
+}
+
+html[data-theme="light"] {
+  --cad-key: #430000;
+  --cad-key-hover: #5b1616;
+  --cad-key-edge: #814848;
+  --cad-key-ink: #ffffff;
+  --cad-focus: #7a3336;
+  --cad-section: #f0eded;
+  --cad-input: #ffffff;
+  --selection-surface: #e8e7e7;
+  --selection-line: #c4c0c1;
+  --brand: var(--cad-key);
+  --brand2: var(--cad-key-edge);
+  --brand3: var(--cad-key-edge);
+  --brand4: var(--cad-key-edge);
+  --accent: #742f32;
+  --info: #742f32;
+  --bg: #e8e6e6;
+  --bg2: #f5f3f3;
+  --surface: #ffffff;
+  --surface2: #f0eded;
+  --overlay: #e9e2e2;
+  --line: #d6cece;
+  --line2: #b9aaaa;
+  --txt: #252122;
+  --sub: #5e5556;
+  --dim: #807576;
+}
+
+#top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, min(360px, 18vw)) minmax(0, 1fr);
+  align-items: center;
+  height: 50px;
+  gap: 8px;
+  padding: 0 14px;
+  overflow: visible;
+  background: var(--cad-key);
+  border: 0;
+  box-shadow: 0 2px 9px rgba(0,0,0,.24);
+}
+#top .cad-header-start,
+#top .cad-header-actions {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 8px;
+}
+#top .cad-header-start { grid-column: 1; }
+#top .cad-header-actions {
+  grid-column: 3;
+  justify-self: end;
+  gap: 4px;
+}
+#top::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 1px;
+  background: rgba(255,255,255,.16);
+}
+#top .logo {
+  gap: 8px;
+  color: #fff;
+  font-size: 15px;
+  letter-spacing: -.3px;
+}
+#top .cad-mark {
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgba(255,255,255,.3);
+  border-radius: 50%;
+  background: rgba(255,255,255,.12);
+  color: #fff;
+  box-shadow: inset 0 0 0 3px rgba(255,255,255,.05);
+}
+#top .docname {
+  max-width: 22ch;
+  padding-left: 12px;
+  border-left-color: rgba(255,255,255,.25);
+  color: rgba(255,255,255,.78);
+}
+#cadMenu { gap: 2px; }
+.cad-menu > summary {
+  min-height: 32px;
+  padding: 0 9px;
+  color: rgba(255,255,255,.86);
+  border-radius: 4px;
+}
+.cad-menu[open] > summary, .cad-menu > summary:hover {
+  color: #fff;
+  border-color: rgba(255,255,255,.2);
+  background: rgba(255,255,255,.12);
+}
+.cad-dropdown {
+  min-width: 196px;
+  padding: 5px;
+  border-color: var(--line2);
+  border-radius: 6px;
+  box-shadow: 0 14px 36px rgba(0,0,0,.32);
+}
+.cad-dropdown > button {
+  min-height: 32px;
+  border-radius: 3px;
+}
+.cad-global-search {
+  display: flex;
+  flex: 0 1 360px;
+  align-items: center;
+  gap: 9px;
+  min-width: 150px;
+  height: 34px;
+  margin-left: auto;
+  padding: 0 10px;
+  color: #6a5e61;
+  background: #fff;
+  border: 1px solid rgba(255,255,255,.8);
+  border-radius: 18px;
+  box-shadow: inset 0 1px 2px rgba(30,10,10,.08);
+}
+#top .cad-global-search {
+  grid-column: 2;
+  justify-self: center;
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  min-width: 0;
+  margin: 0;
+  transform: none;
+}
+.cad-global-search:focus-within {
+  border-color: #fff;
+  box-shadow: 0 0 0 3px rgba(255,255,255,.2);
+}
+.cad-global-search > svg { width: 16px; height: 16px; color: #76686b; }
+.cad-global-search input {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  color: #292326;
+  background: transparent;
+  font-size: 12px;
+}
+.cad-global-search input:focus { border: 0; outline: 0; }
+.cad-global-search input::placeholder { color: #93888b; }
+#top .cad-global-search input {
+  border: 0;
+  color: #292326;
+  background: transparent;
+  box-shadow: none;
+}
+#top .cad-global-search input:focus { border: 0; background: transparent; }
+.cad-global-search kbd {
+  flex: none;
+  padding: 2px 5px;
+  border: 1px solid #e4dfe1;
+  border-radius: 4px;
+  color: #84787b;
+  font: 10px var(--cad-mono);
+  white-space: nowrap;
+}
+#top .navbtn {
+  display: inline-flex;
+  flex: none;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  min-height: 34px;
+  padding: 0;
+  color: rgba(255,255,255,.88);
+  border-color: transparent;
+  border-radius: 5px;
+  background: transparent;
+}
+#top .navbtn:hover, #top .navbtn.on {
+  color: #fff;
+  border-color: rgba(255,255,255,.18);
+  background: rgba(255,255,255,.12);
+}
+#top #projBtn, #top #themeBtn, #top #helpBtn {
+  width: auto;
+  padding: 0 9px;
+}
+#top .navbtn svg { width: 17px; height: 17px; }
+#projAdd {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  line-height: 1;
+}
+
+#projbar {
+  height: var(--projh);
+  background: #191619;
+  border-bottom: 1px solid var(--line);
+}
+html[data-theme="light"] #projbar { background: #f0eded; }
+.ptab {
+  min-width: 160px;
+  max-width: 260px;
+  padding: 0 13px;
+  color: var(--sub);
+  border-right: 1px solid var(--line);
+  background: transparent;
+}
+.ptab.on {
+  color: var(--txt);
+  background: var(--surface);
+  box-shadow: inset 0 -2px var(--cad-key);
+}
+.ptab .pd { display: inline-block; width: 6px; height: 6px; background: var(--cad-key-edge); }
+#projAdd {
+  min-width: 40px;
+  color: var(--cad-key-ink);
+  background: var(--cad-key);
+  border-right: 1px solid var(--cad-key-edge);
+}
+#projAdd:hover { background: var(--cad-key-hover); color: #fff; }
+#projTools { gap: 5px; }
+#projTools button {
+  min-height: 26px;
+  padding: 2px 9px;
+  border-radius: 4px;
+}
+
+#main, body.nobottom #main { min-height: 0; }
+#tools {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: stretch;
+  width: max(74px, var(--toolw));
+  min-width: 74px;
+  max-width: none;
+  padding: 9px 6px;
+  gap: 4px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+}
+#tools::before {
+  display: none;
+}
+#tools .tool {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 0;
+  width: 42px;
+  height: 40px;
+  margin: 0 auto;
+  padding: 3px 1px;
+  color: var(--sub);
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  font-size: 9px;
+  line-height: 1;
+  white-space: nowrap;
+}
+#tools .tool::after {
+  display: none;
+}
+#tools .tool svg { width: 18px; height: 18px; }
+#tools .tool:hover {
+  color: var(--txt);
+  background: var(--overlay);
+  border-color: var(--line2);
+}
+#tools .tool.on {
+  color: var(--txt);
+  background: var(--selection-surface);
+  border-color: var(--selection-line);
+  box-shadow: none;
+}
+#tools .toolsep {
+  flex: 0 0 1px;
+  width: 100%;
+  margin: 3px 0;
+  background: var(--line);
+}
+.splitter.v, .splitter.h { background: var(--bg2); }
+.splitter:hover { background: var(--cad-key-edge); }
+
+#view3d { min-width: 0; background: #0c0b0d; }
+#hud {
+  top: 12px;
+  left: 14px;
+  padding: 9px 12px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-left: 3px solid var(--cad-key-edge);
+  border-radius: 6px;
+  color: #f1e9eb;
+  background: rgba(25,20,23,.88);
+  box-shadow: 0 8px 26px rgba(0,0,0,.22);
+  backdrop-filter: blur(10px);
+}
+#hint {
+  left: 14px;
+  bottom: 14px;
+  padding: 7px 11px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 5px;
+  color: #ddd4d7;
+  background: rgba(25,20,23,.82);
+  box-shadow: 0 5px 16px rgba(0,0,0,.18);
+}
+#faceBadge {
+  border-color: var(--cad-key-edge);
+  border-left: 3px solid var(--cad-key);
+  border-radius: 5px;
+}
+#compassCv {
+  right: 16px;
+  bottom: 16px;
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 8px;
+  box-shadow: 0 8px 22px rgba(0,0,0,.25);
+}
+#progress { height: 3px; background: var(--cad-key-edge); }
+
+#panel {
+  width: var(--panelw);
+  min-width: 0;
+  max-width: calc(100vw - var(--toolw) - 220px);
+  background: var(--surface);
+  border-left: 1px solid var(--line);
+  box-shadow: -8px 0 24px rgba(0,0,0,.08);
+}
+#panel::before {
+  content: "검토 패널";
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 27px;
+  padding: 0 12px;
+  color: var(--dim);
+  background: var(--bg2);
+  border-bottom: 1px solid var(--line);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+#tabs {
+  min-height: 39px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 39px;
+  padding: 0 4px;
+  color: var(--sub);
+  border-bottom: 2px solid transparent;
+  font-size: 11px;
+}
+.tab.on {
+  color: var(--txt);
+  border-bottom-color: var(--cad-key);
+}
+#tabbody { padding: 9px 11px 14px; }
+.cad-section {
+  margin-bottom: 8px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  box-shadow: 0 2px 7px rgba(0,0,0,.06);
+}
+.cad-section > summary {
+  min-height: 34px;
+  padding: 5px 10px;
+  background: var(--surface2);
+  border-bottom: 1px solid transparent;
+}
+.cad-section[open] > summary { border-bottom-color: var(--line); }
+.cad-section > summary::before { color: var(--cad-key-edge); }
+.cad-section > summary h3 { font-size: 12px; font-weight: 650; }
+.cad-section-body { padding: 8px 10px 10px; }
+h3 {
+  margin: 13px 0 8px;
+  color: var(--txt);
+  border: 0;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 650;
+}
+.row { gap: 6px 7px; margin: 6px 0; }
+.row > label { color: var(--sub); font-size: 11px; }
+.note { color: var(--dim); font-size: 10px; line-height: 1.35; }
+button, select, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]) {
+  min-height: 28px;
+}
+button, input, select, textarea { border-radius: 4px; }
+button, button.ghost {
+  color: var(--txt);
+  background: var(--surface2);
+  border-color: var(--line2);
+}
+button:hover, button.ghost:hover {
+  color: var(--txt);
+  background: var(--overlay);
+  border-color: var(--cad-key-edge);
+}
+button.pri, button.on, .tab.on, .ptab.on,
+#panel .tleaf.sel, .skEnt.sel, #skModeSeg button[data-sk-mode].on,
+#skT_select.on, #cadSkCommit {
+  background: var(--cad-key);
+  border-color: var(--cad-key-edge);
+  color: var(--cad-key-ink);
+}
+button.on:not(.pri),
+.tab.on,
+#panel .tleaf.sel,
+.skEnt.sel,
+#skModeSeg button[data-sk-mode].on,
+#skT_select.on {
+  background: var(--selection-surface);
+  border-color: var(--selection-line);
+  color: var(--txt);
+}
+.ptab.on {
+  color: var(--txt);
+  background: var(--surface);
+  border-color: var(--line);
+  box-shadow: inset 0 -2px var(--selection-line);
+}
+.ptab.on .px { color: var(--sub); }
+button.pri:hover, #cadSkCommit:hover { background: var(--cad-key-hover); }
+input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color: var(--cad-key-edge); }
+input:focus, select:focus, textarea:focus { border-color: var(--cad-focus); }
+th { background: var(--surface2); }
+.tblwrap, canvas.chart, #shadowViewport { border: 1px solid var(--line); border-radius: 5px; }
+
+#bottom {
+  min-height: 68px;
+  padding: 4px 12px;
+  gap: 3px;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -4px 18px rgba(0,0,0,.08);
+}
+#timeBtns {
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  padding: 0 2px 3px;
+  border-bottom: 1px solid var(--line);
+}
+#timeBtns button {
+  min-height: 25px;
+  padding: 2px 4px;
+  color: var(--dim);
+  border: 0;
+  border-radius: 3px 3px 0 0;
+  background: transparent;
+  font-size: 10px;
+}
+#timeBtns button:hover { color: var(--txt); background: var(--overlay); }
+#timeBtns button.on {
+  color: var(--cad-key-ink);
+  background: var(--cad-key);
+}
+#bottomrow {
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+#bottomrow > label {
+  gap: 4px;
+  color: var(--sub);
+  font-size: 10px;
+}
+#bottomrow button, #bottomrow select, #bottomrow input:not([type="range"]) {
+  min-height: 27px;
+}
+#bottomrow #timeSlider { accent-color: var(--cad-key-edge); }
+#timeLabel { color: var(--txt); }
+.wind-flow-scale {
+  display: flex;
+  flex: 1;
+  height: 8px;
+  overflow: hidden;
+  border: 1px solid var(--line2);
+}
+.wind-flow-scale > span { flex: 1 1 0; }
+.wind-flow-scale > span:nth-child(1) { background: #3267ff; }
+.wind-flow-scale > span:nth-child(2) { background: #20c5b7; }
+.wind-flow-scale > span:nth-child(3) { background: #71d35a; }
+.wind-flow-scale > span:nth-child(4) { background: #f7d34a; }
+.wind-flow-scale > span:nth-child(5) { background: #f44336; }
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; border: 0; }
+::-webkit-scrollbar-thumb { background: var(--line2); border: 2px solid var(--surface); border-radius: 6px; }
+::-webkit-scrollbar-thumb:hover { background: var(--cad-key-edge); }
+
+@media (max-width: 1100px) {
+  :root { --panelw: 390px; }
+  #top {
+    grid-template-columns: minmax(0, 1fr) minmax(150px, 18vw) minmax(0, 1fr);
+    gap: 5px;
+    padding-inline: 8px;
+  }
+  #top .cad-header-start,
+  #top .cad-header-actions { gap: 5px; }
+  #top .cad-header-start { overflow: hidden; }
+  #top .cad-header-actions { white-space: nowrap; }
+  #top .logo { font-size: 13px; }
+  #top .docname { display: none; }
+  #top .cad-header-actions #helpBtn,
+  #top .cad-header-actions #themeBtn { display: none; }
+  .cad-global-search { flex-basis: 260px; }
+}
+@media (max-width: 900px) {
+  #top {
+    display: flex;
+    overflow-x: auto;
+  }
+  #top .cad-header-start,
+  #top .cad-header-actions { flex: none; }
+  #top .cad-global-search {
+    position: relative;
+    flex: 0 0 190px;
+    width: 190px;
+    margin: 0;
+  }
+}
+@media (max-width: 760px) {
+  :root { --toolw: 60px; --panelw: min(46vw, 340px); }
+  #tools { width: var(--toolw); min-width: var(--toolw); max-width: var(--toolw); padding-inline: 4px; }
+  #tools .tool { width: 42px; height: 40px; }
+  #top {
+    display: flex;
+    overflow-x: auto;
+  }
+  #top .cad-header-start,
+  #top .cad-header-actions { flex: none; }
+  #top .cad-global-search {
+    position: relative;
+    flex: 0 0 190px;
+    width: 190px;
+    min-width: 120px;
+    margin: 0;
+    transform: none;
+  }
+  #top .cad-header-actions > .navbtn { display: inline-flex; }
+  .cad-global-search kbd { display: none; }
+  #windHeightRow { display: flex; }
+}
+@media (max-width: 520px) {
+  :root { --toolw: 48px; --panelw: min(52vw, 290px); }
+  #tools { width: var(--toolw); min-width: var(--toolw); max-width: var(--toolw); padding-inline: 2px; }
+  #tools .tool { width: 42px; height: 40px; }
+  #tools .tool::after { font-size: 7px; }
+  #top .cad-global-search { flex-basis: 150px; width: 150px; }
+  #cadMenu { display: none; }
+  #projTools button { padding-inline: 5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}
+
+/* Compact tool rail and neutral project-tab state */
+#tools {
+  width: 54px;
+  min-width: 54px;
+  max-width: 54px;
+  padding: 6px 2px;
+  gap: 2px;
+}
+#tools .tool {
+  width: 34px;
+  height: 32px;
+  padding: 0;
+  border-radius: 4px;
+}
+#tools .tool svg { width: 16px; height: 16px; }
+#tools .toolsep { width: 28px; }
+#projAdd {
+  background: #fff;
+  color: var(--cad-key);
+  border-right-color: var(--line);
+}
+#projAdd:hover {
+  background: #f2f0f0;
+  color: var(--cad-key);
+}
+.ptab .pd,
+.ptab.on .pd {
+  background: #9e999a;
+}
+.ptab.on {
+  background: var(--surface);
+  color: var(--txt);
+  box-shadow: inset 0 -2px #70696b;
 }
 </style>
 </head>
@@ -2103,6 +3071,7 @@ button.on, #skModeSeg button[data-sk-mode].on, #skT_select.on,
 
 <div
     id="top">
+  <div class="cad-header-start">
   <span
     class="logo"><span
     class="cad-mark"
@@ -2218,8 +3187,13 @@ button.on, #skModeSeg button[data-sk-mode].on, #skT_select.on,
     </div>
   </details>
 </nav>
-  <span
-    class="cad-spacer"></span>
+  </div>
+  <div class="cad-global-search" role="search" aria-label="객체 검색">
+    <svg class="icn" aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/></svg>
+    <input id="cadGlobalSearch" type="search" aria-label="객체 검색" aria-keyshortcuts="Control+K" placeholder="객체 검색">
+    <kbd>Ctrl K</kbd>
+  </div>
+  <div class="cad-header-actions">
   <button
     class="navbtn"
     id="tglTools"
@@ -2265,6 +3239,7 @@ button.on, #skModeSeg button[data-sk-mode].on, #skT_select.on,
     class="navbtn"
     id="helpBtn"><svg
     class="icn"><use href="#i-help"/></svg>도움말</button>
+  </div>
 </div>
 
 <div
@@ -2884,7 +3859,7 @@ button.on, #skModeSeg button[data-sk-mode].on, #skT_select.on,
         </div>
         <div
     id="objTree"></div>
-        <p class="note">스케치는 패드하지 않아도 저장됩니다. REFERENCE 엔티티는 점선으로 표시되고 형상 생성에 참여하지 않지만 구속 기준으로 사용할 수 있습니다.</p>
+        <p class="note">REFERENCE 스케치는 저장되며, 형상 생성에는 포함되지 않고 구속 기준으로 쓸 수 있습니다.</p>
         <div
     class="sep"></div>
         <h3>정밀 이동</h3>
@@ -3067,7 +4042,7 @@ button.on, #skModeSeg button[data-sk-mode].on, #skT_select.on,
           <button
     id="pReset">배치 초기화</button>
         </div>
-        <p class="note">패널 경계선을 드래그해 폭·높이를 조절합니다.</p>
+        <p class="note">분할선을 드래그해 패널 크기를 조절합니다.</p>
       </div>
 
       <div
@@ -3093,7 +4068,7 @@ button.on, #skModeSeg button[data-sk-mode].on, #skT_select.on,
     placeholder="예: 고양 화정동 / 대구 수성구"
     style="flex:1">
         </div>
-        <p class="note" id="projGeoInfo">이 탭의 모델 (0,0) 이 기준 좌표입니다. 탭을 바꾸면 지도·타일·태양 계산이 모두 그 탭의 좌표로 다시 시작합니다.</p>
+        <p class="note" id="projGeoInfo">모델 원점 (0,0)을 기준으로 지도·타일·태양 분석을 수행합니다.</p>
         <div
     class="row">
           <button
@@ -3248,12 +4223,12 @@ button.on, #skModeSeg button[data-sk-mode].on, #skT_select.on,
     id="lightContrastTxt"
     style="min-width:38px;text-align:right">4%</span>
         </div>
-        <p class="note">0% = 하지·동지 밝기가 거의 같습니다. 기본 4%는 계절 분위기만 아주 옅게 남기고, 동지가 어둡게 죽지 않도록 저고도 보정을 함께 적용한 값입니다. 그림자 방향·길이와 일조 판정은 실제 태양 고도를 그대로 씁니다.</p>
+        <p class="note">계절별 밝기 차이를 조정합니다. 그림자와 일조 판정은 실제 태양 고도를 사용합니다.</p>
       </div>
 
       <div class="sec" id="sec-wind">
         <h3>실시간 바람길 시뮬레이션</h3>
-        <p class="note">실제 건물 형상을 바탕으로 지정한 높이 범위의 바람길을 계산해 3D 층으로 표시합니다. 방위는 북쪽 0°부터 시계 방향입니다.</p>
+        <p class="note">건물 영향을 반영한 높이별 바람 분포입니다. 방향은 북쪽 기준 시계 방향입니다.</p>
         <div class="row">
           <label>진행 방위</label>
           <input type="number" id="windDirection" value="270" min="0" max="359" step="1">
@@ -3266,7 +4241,7 @@ button.on, #skModeSeg button[data-sk-mode].on, #skT_select.on,
           <input type="range" id="windDirectionSlider" aria-label="진행 방위 1도 단위" value="270" min="0" max="359" step="1" style="flex:1">
           <span class="small" id="windDirectionLabel">270°</span>
         </div>
-        <div class="row">
+        <div class="row" id="windHeightRow">
           <label>높이 범위</label>
           <input type="number" id="windMinHeight" value="0" min="0" max="1000" step="1">
           <span class="small">~</span>
@@ -3284,7 +4259,7 @@ button.on, #skModeSeg button[data-sk-mode].on, #skT_select.on,
             <option value="128">정밀</option>
           </select>
         </div>
-        <p class="note">범위의 시작·끝 높이를 모두 포함합니다. 층 간격으로 나누어지지 않으면 끝 높이에 마지막 층을 추가합니다.</p>
+        <p class="note">시작 높이와 끝 높이를 모두 포함합니다.</p>
         <div class="row">
           <button id="windRunBtn" class="pri">실시간 계산 시작</button>
           <button id="windStopBtn">결과 숨기기</button>
@@ -3297,10 +4272,12 @@ button.on, #skModeSeg button[data-sk-mode].on, #skT_select.on,
         <div id="windStats" class="note"></div>
         <div class="row" style="gap:7px">
           <span class="small">정체·맴돌이</span>
-          <div style="height:8px;flex:1;border-radius:6px;background:linear-gradient(90deg,#3267ff,#20c5b7,#71d35a,#f7d34a,#f44336)"></div>
+          <div class="wind-flow-scale" role="img" aria-label="풍속 낮음에서 높음">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
           <span class="small">가속</span>
         </div>
-        <p class="note">화살표 옆 숫자는 해당 지점의 국부 속도입니다. 장애물 퍼텐셜 흐름, 확산 후류, 다중 쌍와류, 다중 규모 연속 돌풍, 수렴 반복해와 4차 Runge–Kutta 흐름선 적분을 결합한 수평 단면 근사입니다. 실제 열·난류·기상 조건을 푸는 정밀 3D CFD나 법정 판정은 아닙니다.</p>
+        <p class="note">화살표는 국부 풍속입니다. 개략적 수평 흐름 분석이며 정밀 CFD·인허가 판정용은 아닙니다.</p>
       </div>
 
       <div
@@ -3784,7 +4761,7 @@ button.on, #skModeSeg button[data-sk-mode].on, #skT_select.on,
         </div>
         <div id="gisStatus" class="note" role="status" aria-live="polite">지도에서 조회한 주변 GIS와 GeoJSON을 2D 지도·3D 장면에 표시합니다.</div>
         <div id="gisSummary" class="note"></div>
-        <p class="note">인터넷 필요 · 조회 시 선택 중심 좌표가 공개 Overpass API로 전달됩니다. OSM 참고 정보이며 공식 용도지역·지적·인허가 판정이 아닙니다. 조회 범위는 선택 중심점 기준 원형 반경입니다. © OpenStreetMap contributors · ODbL</p>
+        <p class="note">조회 시 중심 좌표가 Overpass API로 전달됩니다. OSM 참고 정보이며 공식 인허가 자료가 아닙니다. © OpenStreetMap contributors · ODbL</p>
         <div
     class="sep"></div>
         <h3>3D 바닥 타일</h3>
@@ -3833,8 +4810,8 @@ button.on, #skModeSeg button[data-sk-mode].on, #skT_select.on,
         <div class="row">
           <button type="button" id="tileBuildingImportBtn" class="pri">타일 범위 건물 윤곽 가져오기</button>
         </div>
-        <p class="note">타일의 지리 범위에서 OpenStreetMap 건물 외곽선을 받아 스케치와 3D 매스를 생성합니다. 인터넷 연결이 필요합니다.</p>
-        <p class="note">지형 고도는 Mapzen Terrarium 공개 DEM(SRTM 등 공개 고도자료) 기반이며, 해상도와 정확도는 지역별로 다릅니다.</p>
+        <p class="note">타일 범위의 OSM 건물 외곽선으로 스케치와 3D 매스를 생성합니다. 인터넷 연결이 필요합니다.</p>
+        <p class="note">공개 DEM 기반 지형 고도입니다. 지역별 해상도와 정확도는 다를 수 있습니다.</p>
         <div
     class="row">
           <label>타일 밝기</label>
@@ -3851,7 +4828,7 @@ button.on, #skModeSeg button[data-sk-mode].on, #skT_select.on,
     id="mapDimTxt"
     style="min-width:38px;text-align:right">62%</span>
         </div>
-        <p class="note">어두운 테마에서는 타일을 살짝 어둡게 올려야 건물·그림자가 잘 보입니다. 밝기는 프로젝트마다 저장됩니다.</p>
+        <p class="note">타일 밝기는 프로젝트별로 저장됩니다.</p>
       </div>
 
       <div
@@ -4119,7 +5096,7 @@ button.on, #skModeSeg button[data-sk-mode].on, #skT_select.on,
     class="mbox"
     style="max-width:430px">
   <h2>새 프로젝트</h2>
-  <p class="note">탭마다 원점(위도/경도)이 완전히 독립됩니다. 모델의 (0,0)이 여기서 지정한 위치가 되고, 지도·바닥 타일·태양 계산이 모두 그 탭의 좌표를 따릅니다.</p>
+  <p class="note">위치와 좌표 원점은 프로젝트 탭별로 저장됩니다.</p>
   <div
     class="row"><label>이름</label><input
     type="text"
@@ -6988,7 +7965,8 @@ function starterModel(){
 
 function prepareStarterArea(project){
   if (!project || project.id !== 'P1'
-    || project.name !== '고양 화정동 · 자동 3D' || !project.model){
+    || !['고양 화정동 · 자동 3D','고양 화정동 일대'].includes(project.name)
+    || !project.model){
     return false;
   }
   const M = project.model;
@@ -7056,7 +8034,7 @@ function removeStarterDemoData(project){
   );
   seedSite.name = '데모 측정 영역';
   M.settings = Object.assign(defaultSettings(), M.settings || {});
-  project.name = '고양 화정동 · 자동 3D';
+  project.name = '고양 화정동 일대';
   project.map3dOn = true;
   project.tileRegion = project.tileRegion || {
     lat:M.settings.lat,
@@ -13289,12 +14267,82 @@ function runShadowOverlay(options = {}){
     R.shadow = {
       times:legend.length,
       date:st.date,
+      bounds:{ x0, y0, x1, y1 },
       layers:shadowLayers
     };
     renderShadowSceneOverlay();
     autosave();
     toast('그림자 중첩도 생성');
   }
+}
+
+function shadowOverlayTerrainGeometry(bounds){
+  const spanX = Math.max(1, bounds.x1 - bounds.x0);
+  const spanY = Math.max(1, bounds.y1 - bounds.y0);
+  const nx = clamp(Math.ceil(spanX / 12), 12, 128);
+  const ny = clamp(Math.ceil(spanY / 12), 12, 128);
+  const positions = [];
+  const uvs = [];
+  const indices = [];
+  for (let j = 0; j <= ny; j++){
+    const v = j / ny;
+    const y = bounds.y0 + spanY * v;
+    for (let i = 0; i <= nx; i++){
+      const u = i / nx;
+      const x = bounds.x0 + spanX * u;
+      positions.push(
+        x,
+        y,
+        Z_MAP + terrainOffsetAt(x, y) + 0.08
+      );
+      uvs.push(u, v);
+      if (i < nx && j < ny){
+        const a = j * (nx + 1) + i;
+        const b = a + 1;
+        const d = a + nx + 1;
+        const c = d + 1;
+        indices.push(a, b, d, b, c, d);
+      }
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute(
+    'position',
+    new THREE.Float32BufferAttribute(positions, 3)
+  );
+  geometry.setAttribute(
+    'uv',
+    new THREE.Float32BufferAttribute(uvs, 2)
+  );
+  geometry.setIndex(indices);
+  return geometry;
+}
+
+function shadowOverlayFillTexture(layer, bounds, width, height){
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = layer.col;
+  for (const polygon of layer.polygons){
+    ctx.beginPath();
+    polygon.forEach((p, i) => {
+      const px = (p[0] - bounds.x0) / (bounds.x1 - bounds.x0) * width;
+      const py = (bounds.y1 - p[1]) / (bounds.y1 - bounds.y0) * height;
+      if (i){
+        ctx.lineTo(px, py);
+      } else {
+        ctx.moveTo(px, py);
+      }
+    });
+    ctx.closePath();
+    ctx.fill();
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  if (THREE.SRGBColorSpace){
+    texture.colorSpace = THREE.SRGBColorSpace;
+  }
+  return texture;
 }
 
 function renderShadowSceneOverlay(){
@@ -13311,31 +14359,51 @@ function renderShadowSceneOverlay(){
   const st = S.settings;
   const shadowLayers = R.shadow.layers;
   const layerAlpha = shadowLayerAlpha(st.shAlpha, shadowLayers.length);
-  for (const layer of shadowLayers){
-    const {
-      index,
-      col,
-      polygons,
-      outlineSegments
-    } = layer;
-    const vertices = [];
-    const outlineVertices = [];
-    const addPoint = (target, p, zOffset) => {
-      target.push(
-        p[0],
-        p[1],
-        Z_MAP + terrainOffsetAt(p[0], p[1]) + zOffset
-      );
-    };
-    if (st.shFill){
-      for (const polygon of polygons){
-        for (const tri of C.earcut(polygon)){
-          addPoint(vertices, polygon[tri[0]], 0.08);
-          addPoint(vertices, polygon[tri[1]], 0.08);
-          addPoint(vertices, polygon[tri[2]], 0.08);
+  let bounds = R.shadow.bounds;
+  if (!bounds || ![bounds.x0, bounds.y0, bounds.x1, bounds.y1].every(Number.isFinite)){
+    let minX = Infinity;
+    let minY = Infinity;
+    let maxX = -Infinity;
+    let maxY = -Infinity;
+    for (const layer of shadowLayers){
+      for (const polygon of layer.polygons){
+        for (const p of polygon){
+          minX = Math.min(minX, p[0]);
+          minY = Math.min(minY, p[1]);
+          maxX = Math.max(maxX, p[0]);
+          maxY = Math.max(maxY, p[1]);
         }
       }
     }
+    if (!Number.isFinite(minX)){
+      return;
+    }
+    const pad = Math.max(30, Math.max(maxX - minX, maxY - minY) * 0.04);
+    bounds = {
+      x0:minX - pad,
+      y0:minY - pad,
+      x1:maxX + pad,
+      y1:maxY + pad
+    };
+  }
+  const textureScale = Math.min(
+    1,
+    Math.sqrt(24 / Math.max(1, shadowLayers.length))
+  );
+  const textureWidth = Math.max(
+    256,
+    Math.round(SHADOW_CANVAS_WIDTH * textureScale)
+  );
+  const textureHeight = Math.max(
+    192,
+    Math.round(SHADOW_CANVAS_HEIGHT * textureScale)
+  );
+  for (const layer of shadowLayers){
+    const {
+      index,
+      outlineSegments
+    } = layer;
+    const outlineVertices = [];
     if (st.shOutline){
       for (let i = 0; i < outlineSegments.length; i += 4){
         outlineVertices.push(
@@ -13354,16 +14422,18 @@ function renderShadowSceneOverlay(){
         );
       }
     }
-    if (vertices.length){
-      const geometry = new THREE.BufferGeometry();
-      geometry.setAttribute(
-        'position',
-        new THREE.Float32BufferAttribute(vertices, 3)
+    if (st.shFill && layer.polygons.length){
+      const geometry = shadowOverlayTerrainGeometry(bounds);
+      const map = shadowOverlayFillTexture(
+        layer,
+        bounds,
+        textureWidth,
+        textureHeight
       );
       const mesh = new THREE.Mesh(
         geometry,
         new THREE.MeshBasicMaterial({
-          color:col,
+          map,
           transparent:true,
           opacity:layerAlpha,
           side:THREE.DoubleSide,
@@ -17999,7 +19069,7 @@ function wireLayout(){
       const width = Number(l.toolw);
       l.toolw = old && !(width >= 42 && width <= 48) ? 44 : clamp(width || 44, 42, 48);
       l.panelw = old && +l.panelw === 426 ? 378 : clamp(+l.panelw || 378, 286, 760);
-      l.bottomh = old && +l.bottomh === 88 ? 68 : clamp(+l.bottomh || 68, 60, 260);
+      l.bottomh = old && +l.bottomh === 88 ? 68 : clamp(+l.bottomh || 68, 68, 260);
     }
   } catch(e){}
   const tog = k => () => {
@@ -18056,7 +19126,7 @@ function wireLayout(){
     window._layout.panelw = clamp(st.l.panelw - dx, 286, 760);
   });
   dragSplit($('splitB'), (st, dx, dy) => {
-    window._layout.bottomh = clamp(st.l.bottomh - dy, 60, 260);
+    window._layout.bottomh = clamp(st.l.bottomh - dy, 68, 260);
   });
   applyLayout();
 }
@@ -18156,7 +19226,24 @@ function wire(){
   }));
   $('objTree').addEventListener('click', treeClick);
   $('objTree').addEventListener('change', treeChange);
-  $('objSearch').addEventListener('input', e => treeSearch(e.target.value));
+  const syncObjectSearch = value => {
+    $('objSearch').value = value;
+    $('cadGlobalSearch').value = value;
+    treeSearch(value);
+  };
+  $('objSearch').addEventListener('input', e => syncObjectSearch(e.target.value));
+  $('cadGlobalSearch').addEventListener('input', e => syncObjectSearch(e.target.value));
+  $('cadGlobalSearch').addEventListener('keydown', e => {
+    if (e.key === 'Escape'){
+      syncObjectSearch('');
+    }
+  });
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k'){
+      e.preventDefault();
+      $('cadGlobalSearch').focus();
+    }
+  });
   $('selAllBtn').addEventListener('click', () => {
     document.querySelectorAll('#objTree .lchk').forEach(c => {
       if (!c.closest('.tleaf').hidden){
@@ -19384,7 +20471,7 @@ function boot(){
     const model = starterModel();
     PROJECTS = [{
       id:'P1',
-      name:'고양 화정동 · 자동 3D',
+      name:'고양 화정동 일대',
       model,
       sel:null,
       multi:[],
@@ -19407,6 +20494,11 @@ function boot(){
     projSeq = 2;
     activeProj = 'P1';
   }
+  PROJECTS.forEach(project => {
+    if (project.id === 'P1' && project.name === '고양 화정동 · 자동 3D'){
+      project.name = '고양 화정동 일대';
+    }
+  });
   const cur = PROJECTS.find(p => p.id === activeProj) || PROJECTS[0];
   activeProj = cur.id;
   S = cur.model;
