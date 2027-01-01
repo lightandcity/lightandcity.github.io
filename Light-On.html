@@ -2830,6 +2830,9 @@ button.on, #skModeSeg button[data-sk-mode].on, #skT_select.on,
     data-tab="grade">채광</div>
       <div
     class="tab"
+    data-tab="wind">바람</div>
+      <div
+    class="tab"
     data-tab="farm">농지</div>
       <div
     class="tab"
@@ -3227,6 +3230,55 @@ button.on, #skModeSeg button[data-sk-mode].on, #skT_select.on,
     style="min-width:38px;text-align:right">4%</span>
         </div>
         <p class="note">0% = 하지·동지 밝기가 거의 같습니다. 기본 4%는 계절 분위기만 아주 옅게 남기고, 동지가 어둡게 죽지 않도록 저고도 보정을 함께 적용한 값입니다. 그림자 방향·길이와 일조 판정은 실제 태양 고도를 그대로 씁니다.</p>
+      </div>
+
+      <div class="sec" id="sec-wind">
+        <h3>실시간 바람길 시뮬레이션</h3>
+        <p class="note">실제 건물 형상을 바탕으로 지정한 높이 범위의 바람길을 계산해 3D 층으로 표시합니다. 방위는 북쪽 0°부터 시계 방향입니다.</p>
+        <div class="row">
+          <label>진행 방위</label>
+          <input type="number" id="windDirection" value="270" min="0" max="359" step="1">
+          <span class="small">°</span>
+          <label>풍속</label>
+          <input type="number" id="windSpeed" value="4" min="0.1" max="20" step="0.5">
+          <span class="small">m/s</span>
+        </div>
+        <div class="row">
+          <input type="range" id="windDirectionSlider" aria-label="진행 방위 1도 단위" value="270" min="0" max="359" step="1" style="flex:1">
+          <span class="small" id="windDirectionLabel">270°</span>
+        </div>
+        <div class="row">
+          <label>높이 범위</label>
+          <input type="number" id="windMinHeight" value="0" min="0" max="50" step="1">
+          <span class="small">~</span>
+          <input type="number" id="windMaxHeight" value="50" min="0" max="50" step="1">
+          <span class="small">m</span>
+          <label>층 간격</label>
+          <input type="number" id="windLayerStep" value="5" min="1" max="50" step="1">
+          <span class="small">m</span>
+        </div>
+        <div class="row">
+          <label>격자 해상도</label>
+          <select id="windResolution">
+            <option value="64">빠름</option>
+            <option value="96" selected>균형</option>
+            <option value="128">정밀</option>
+          </select>
+        </div>
+        <p class="note">범위의 시작·끝 높이를 모두 포함합니다. 층 간격으로 나누어지지 않으면 끝 높이에 마지막 층을 추가합니다.</p>
+        <div class="row">
+          <button id="windRunBtn" class="pri">실시간 계산 시작</button>
+          <button id="windStopBtn">결과 숨기기</button>
+          <label style="min-width:auto"><input type="checkbox" id="windLiveChk" checked>건물 편집 시 자동 재계산</label>
+        </div>
+        <div id="windStatus" class="note">계산을 시작하면 3D 바람길이 표시됩니다.</div>
+        <div id="windStats" class="note"></div>
+        <div class="row" style="gap:7px">
+          <span class="small">정체·맴돌이</span>
+          <div style="height:8px;flex:1;border-radius:6px;background:linear-gradient(90deg,#3267ff,#20c5b7,#71d35a,#f7d34a,#f44336)"></div>
+          <span class="small">가속</span>
+        </div>
+        <p class="note">화살표 옆 숫자는 해당 지점의 국부 속도입니다. 건물 뒤 맴돌이는 수평 단면의 근사 재순환 모델이며, 열·난류·기상 관측값을 포함한 정밀 3D CFD나 법정 판정은 아닙니다.</p>
       </div>
 
       <div
@@ -7020,10 +7072,16 @@ let gO;
 let gT;
 let gDecor;
 let gGIS;
+let gWind;
 let gFan;
 let gSketch;
 let gFloors;
 let gSkies;
+let windSimEnabled = false;
+let windTimer = 0;
+let windRunToken = 0;
+let windParticles = [];
+let windVectorMesh = null;
 let sunMarker;
 let pickables = [];
 let drag = null;
@@ -7247,6 +7305,7 @@ function loadProj(id){
   if (THREEOK){
     clearGroup(gSketch);
     syncScene();
+    windModelChanged();
     buildPaths();
     updateSun();
     if (p.cam){
@@ -7389,6 +7448,7 @@ function markStale(){
 function afterModel(){
   markStale();
   syncScene();
+  windModelChanged();
   renderProps();
   refreshLists();
   renderFloorTable();
@@ -7413,6 +7473,7 @@ function doUndo(){
   multiSel.clear();
   R.stale = true;
   syncScene();
+  windModelChanged();
   renderProps();
   refreshLists();
   applySettingsToUI();
@@ -7435,6 +7496,7 @@ function doRedo(){
   multiSel.clear();
   R.stale = true;
   syncScene();
+  windModelChanged();
   renderProps();
   refreshLists();
   applySettingsToUI();
@@ -8307,9 +8369,6 @@ function initThree(){
       activeCam.zoom = clamp(activeCam.zoom * factor, 0.0001, 1000);
       activeCam.updateProjectionMatrix();
       controls.update();
-      if (deltaY > 0){
-        fitCameraToModel();
-      }
     }
   }, {capture:true, passive:false});
   controls = createOrbitControls(activeCam, new THREE.Vector3(0, 0, 12));
@@ -8348,11 +8407,13 @@ function initThree(){
   gT = new THREE.Group();
   gDecor = new THREE.Group();
   gGIS = new THREE.Group();
+  gWind = new THREE.Group();
+  gWind.visible = false;
   gFan = new THREE.Group();
   gSketch = new THREE.Group();
   gFloors = new THREE.Group();
   gSkies = new THREE.Group();
-  [gB,gP,gA,gO,gT,gDecor,gGIS,gFan,gSketch,gFloors,gSkies].forEach(g => scene.add(g));
+  [gB,gP,gA,gO,gT,gDecor,gGIS,gWind,gFan,gSketch,gFloors,gSkies].forEach(g => scene.add(g));
   sunMarker = new THREE.Mesh(
     new THREE.SphereGeometry(4, 20, 14),
     new THREE.MeshBasicMaterial({ color:0xffd54a })
@@ -8531,6 +8592,863 @@ function drapeAreaGeometry(sourceGeometry, elevationAt){
   geometry.computeBoundingBox();
   geometry.computeBoundingSphere();
   return geometry;
+}
+
+function windPointInRing(x, y, ring){
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++){
+    const a = ring[i];
+    const b = ring[j];
+    if ((a[1] > y) !== (b[1] > y)
+      && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]){
+      inside = !inside;
+    }
+  }
+  return inside;
+}
+
+function windPointInIsland(x, y, island){
+  if (!windPointInRing(x, y, island.outer)){
+    return false;
+  }
+  return !island.holes.some(ring => windPointInRing(x, y, ring));
+}
+
+function clearWindGroup(group){
+  if (!group){
+    return;
+  }
+  while (group.children.length){
+    const child = group.children.pop();
+    if (child.children){
+      clearWindGroup(child);
+    }
+    disposeObj(child);
+  }
+}
+
+function windCollectModel(height){
+  const obstacles = [];
+  let x0 = Infinity;
+  let y0 = Infinity;
+  let x1 = -Infinity;
+  let y1 = -Infinity;
+  let buildings = 0;
+  for (const source of S.buildings){
+    if (source.kind === 'new' && !$('newChk').checked){
+      continue;
+    }
+    const building = buildingOnTerrain(source);
+    const bounds = C.bboxOf(building);
+    if (!bounds.every(Number.isFinite)){
+      continue;
+    }
+    buildings++;
+    x0 = Math.min(x0, bounds[0]);
+    y0 = Math.min(y0, bounds[1]);
+    x1 = Math.max(x1, bounds[2]);
+    y1 = Math.max(y1, bounds[3]);
+    const prisms = C.prisms(building);
+    const base = Math.min(...prisms.map(prism => prism.z0));
+    for (const prism of prisms){
+      if (height < prism.z0 - base - 0.02
+        || height > prism.z1 - base + 0.02){
+        continue;
+      }
+      for (const island of prism.islands){
+        if (!island.outer || island.outer.length < 3){
+          continue;
+        }
+        const holes = island.holes || [];
+        let bx0 = Infinity;
+        let by0 = Infinity;
+        let bx1 = -Infinity;
+        let by1 = -Infinity;
+        island.outer.forEach(point => {
+          bx0 = Math.min(bx0, point[0]);
+          by0 = Math.min(by0, point[1]);
+          bx1 = Math.max(bx1, point[0]);
+          by1 = Math.max(by1, point[1]);
+        });
+        obstacles.push({
+          outer:island.outer,
+          holes,
+          bounds:[bx0, by0, bx1, by1],
+          signature:JSON.stringify([island.outer, holes])
+        });
+      }
+    }
+  }
+  if (!buildings || ![x0,y0,x1,y1].every(Number.isFinite)){
+    return null;
+  }
+  const span = Math.max(x1 - x0, y1 - y0, 40);
+  const padding = Math.max(35, span * 0.28);
+  x0 -= padding;
+  y0 -= padding;
+  x1 += padding;
+  y1 += padding;
+  const targetCells = clamp(
+    parseInt($('windResolution').value, 10) || 96,
+    48,
+    144
+  );
+  let cell = Math.max(2, Math.max(x1 - x0, y1 - y0) / targetCells);
+  cell = Math.max(cell, (x1 - x0) / 140, (y1 - y0) / 140);
+  const nx = Math.max(16, Math.ceil((x1 - x0) / cell) + 1);
+  const ny = Math.max(16, Math.ceil((y1 - y0) / cell) + 1);
+  return {
+    obstacles,
+    bounds:[x0,y0,x1,y1],
+    buildings,
+    cell,
+    nx,
+    ny,
+    signature:obstacles.map(obstacle => obstacle.signature).sort().join('|')
+  };
+}
+
+function solveWindField(model, direction, speed){
+  const { obstacles, bounds, cell, nx, ny } = model;
+  const count = nx * ny;
+  const solid = new Uint8Array(count);
+  const u = new Float32Array(count);
+  const v = new Float32Array(count);
+  const ratio = new Float32Array(count);
+  const theta = direction * C.D2R;
+  const ux = Math.sin(theta) * speed;
+  const uy = Math.cos(theta) * speed;
+  if (!obstacles.length){
+    u.fill(ux);
+    v.fill(uy);
+    ratio.fill(1);
+    return {
+      model,
+      solid,
+      u,
+      v,
+      ratio,
+      minSpeed:speed,
+      maxSpeed:speed,
+      averageSpeed:speed,
+      baseSpeed:speed,
+      ux:speed ? ux / speed : 0,
+      uy:speed ? uy / speed : 1
+    };
+  }
+  const psi = new Float32Array(count);
+  const idx = (i, j) => j * nx + i;
+  const pointX = i => bounds[0] + (i + 0.5) * cell;
+  const pointY = j => bounds[1] + (j + 0.5) * cell;
+  const flowX = speed ? ux / speed : 0;
+  const flowY = speed ? uy / speed : 1;
+  const sideX = -flowY;
+  const sideY = flowX;
+  const vortices = obstacles.map(obstacle => {
+    const b = obstacle.bounds;
+    const corners = [[b[0],b[1]],[b[0],b[3]],[b[2],b[1]],[b[2],b[3]]];
+    const along = corners.map(p => p[0] * flowX + p[1] * flowY);
+    const across = corners.map(p => p[0] * sideX + p[1] * sideY);
+    const halfLength = (Math.max(...along) - Math.min(...along)) / 2;
+    const halfWidth = (Math.max(...across) - Math.min(...across)) / 2;
+    const radiusAlong = Math.max(cell * 2.4, halfLength * 1.1 + cell);
+    const radiusAcross = Math.max(cell * 1.6, halfWidth * 0.9 + cell);
+    const centerX = (b[0] + b[2]) / 2;
+    const centerY = (b[1] + b[3]) / 2;
+    return {
+      x:centerX + flowX * (halfLength + radiusAlong * 0.55),
+      y:centerY + flowY * (halfLength + radiusAlong * 0.55),
+      radiusAlong,
+      radiusAcross
+    };
+  });
+  for (let j = 0; j < ny; j++){
+    const y = pointY(j);
+    for (let i = 0; i < nx; i++){
+      const x = pointX(i);
+      const k = idx(i, j);
+      psi[k] = ux * y - uy * x;
+      if (i === 0 || j === 0 || i === nx - 1 || j === ny - 1){
+        continue;
+      }
+      for (const obstacle of obstacles){
+        const b = obstacle.bounds;
+        if (x < b[0] || x > b[2] || y < b[1] || y > b[3]){
+          continue;
+        }
+        if (windPointInIsland(x, y, obstacle)){
+          solid[k] = 1;
+          break;
+        }
+      }
+    }
+  }
+  const iterations = 200;
+  for (let iteration = 0; iteration < iterations; iteration++){
+    let maxDelta = 0;
+    for (let j = 1; j < ny - 1; j++){
+      for (let i = 1; i < nx - 1; i++){
+        const k = idx(i, j);
+        if (solid[k]){
+          continue;
+        }
+        const left = solid[k - 1] ? psi[k] : psi[k - 1];
+        const right = solid[k + 1] ? psi[k] : psi[k + 1];
+        const down = solid[k - nx] ? psi[k] : psi[k - nx];
+        const up = solid[k + nx] ? psi[k] : psi[k + nx];
+        const average = (left + right + down + up) * 0.25;
+        const delta = (average - psi[k]) * 1.55;
+        psi[k] += delta;
+        maxDelta = Math.max(maxDelta, Math.abs(delta));
+      }
+    }
+    if (iteration > 40 && iteration % 20 === 0 && maxDelta < 0.0001){
+      break;
+    }
+  }
+  let minSpeed = Infinity;
+  let maxSpeed = 0;
+  let totalSpeed = 0;
+  let fluidCells = 0;
+  for (let j = 0; j < ny; j++){
+    for (let i = 0; i < nx; i++){
+      const k = idx(i, j);
+      const x = pointX(i);
+      const y = pointY(j);
+      if (solid[k]){
+        continue;
+      }
+      const left = i > 0 && !solid[k - 1] ? psi[k - 1] : psi[k];
+      const right = i < nx - 1 && !solid[k + 1] ? psi[k + 1] : psi[k];
+      const down = j > 0 && !solid[k - nx] ? psi[k - nx] : psi[k];
+      const up = j < ny - 1 && !solid[k + nx] ? psi[k + nx] : psi[k];
+      if (i === 0 || j === 0 || i === nx - 1 || j === ny - 1){
+        u[k] = ux;
+        v[k] = uy;
+      } else {
+        u[k] = (up - down) / (2 * cell);
+        v[k] = -(right - left) / (2 * cell);
+      }
+      let alongVelocity = u[k] * flowX + v[k] * flowY;
+      let acrossVelocity = u[k] * sideX + v[k] * sideY;
+      for (const vortex of vortices){
+        const dx = x - vortex.x;
+        const dy = y - vortex.y;
+        const along = (dx * flowX + dy * flowY) / vortex.radiusAlong;
+        const across = (dx * sideX + dy * sideY) / vortex.radiusAcross;
+        if (Math.abs(along) > 2.8 || Math.abs(across) > 2.8){
+          continue;
+        }
+        const influence = Math.exp(-1.6 * (along * along + across * across));
+        if (influence < 0.008){
+          continue;
+        }
+        const swirl = 1.2 * influence;
+        alongVelocity -= speed * 1.35 * influence
+          + speed * swirl * across * 0.7;
+        acrossVelocity += speed * swirl * along;
+      }
+      u[k] = flowX * alongVelocity + sideX * acrossVelocity;
+      v[k] = flowY * alongVelocity + sideY * acrossVelocity;
+      let magnitude = Math.hypot(u[k], v[k]);
+      if (magnitude > speed * 2.8){
+        const scale = speed * 2.8 / magnitude;
+        u[k] *= scale;
+        v[k] *= scale;
+        magnitude = speed * 2.8;
+      }
+      ratio[k] = magnitude / speed;
+      minSpeed = Math.min(minSpeed, magnitude);
+      maxSpeed = Math.max(maxSpeed, magnitude);
+      totalSpeed += magnitude;
+      fluidCells++;
+    }
+  }
+  return {
+    model,
+    solid,
+    u,
+    v,
+    ratio,
+    minSpeed:Number.isFinite(minSpeed) ? minSpeed : 0,
+    maxSpeed,
+    averageSpeed:fluidCells ? totalSpeed / fluidCells : 0,
+    baseSpeed:speed,
+    ux:speed ? ux / speed : 0,
+    uy:speed ? uy / speed : 1
+  };
+}
+
+function sampleWindField(field, x, y){
+  const { bounds, cell, nx, ny } = field.model;
+  const fx = (x - bounds[0]) / cell - 0.5;
+  const fy = (y - bounds[1]) / cell - 0.5;
+  if (fx < 0 || fy < 0 || fx > nx - 1 || fy > ny - 1){
+    return null;
+  }
+  const i0 = Math.min(nx - 2, Math.max(0, Math.floor(fx)));
+  const j0 = Math.min(ny - 2, Math.max(0, Math.floor(fy)));
+  const tx = clamp(fx - i0, 0, 1);
+  const ty = clamp(fy - j0, 0, 1);
+  const index = (i, j) => j * nx + i;
+  const nearest = index(
+    Math.min(nx - 1, Math.max(0, Math.round(fx))),
+    Math.min(ny - 1, Math.max(0, Math.round(fy)))
+  );
+  if (field.solid[nearest]){
+    return null;
+  }
+  const mix = values => {
+    const a = values[index(i0, j0)] * (1 - tx)
+      + values[index(i0 + 1, j0)] * tx;
+    const b = values[index(i0, j0 + 1)] * (1 - tx)
+      + values[index(i0 + 1, j0 + 1)] * tx;
+    return a * (1 - ty) + b * ty;
+  };
+  const vx = mix(field.u);
+  const vy = mix(field.v);
+  return {
+    x:vx,
+    y:vy,
+    speed:Math.hypot(vx, vy),
+    ratio:Math.hypot(vx, vy) / Math.max(0.01, field.baseSpeed)
+  };
+}
+
+function traceWindPaths(field){
+  const { bounds, cell } = field.model;
+  const direction = { x:field.ux, y:field.uy };
+  const side = { x:-direction.y, y:direction.x };
+  const domain = [
+    bounds[0] + cell * 0.5,
+    bounds[1] + cell * 0.5,
+    bounds[2] - cell * 0.5,
+    bounds[3] - cell * 0.5
+  ];
+  const corners = [
+    [domain[0],domain[1]],[domain[0],domain[3]],
+    [domain[2],domain[1]],[domain[2],domain[3]]
+  ];
+  const flowProjection = corners.map(p => p[0] * direction.x + p[1] * direction.y);
+  const sideProjection = corners.map(p => p[0] * side.x + p[1] * side.y);
+  const startFlow = Math.min(...flowProjection) - cell;
+  const endFlow = Math.max(...flowProjection) - cell * 0.5;
+  const minSide = Math.min(...sideProjection) + cell * 0.4;
+  const maxSide = Math.max(...sideProjection) - cell * 0.4;
+  const pathCount = clamp(Math.round((maxSide - minSide) / cell), 36, 144);
+  const step = cell * 0.32;
+  const maxSteps = Math.ceil((endFlow - startFlow) / step * 2.2);
+  const paths = [];
+  for (let p = 0; p < pathCount; p++){
+    const sidePosition = minSide + (p + 0.5)
+      * (maxSide - minSide) / pathCount;
+    const originX = direction.x * startFlow + side.x * sidePosition;
+    const originY = direction.y * startFlow + side.y * sidePosition;
+    let enter = 0;
+    let exit = Infinity;
+    let intersectsDomain = true;
+    for (const axis of [
+      { origin:originX, direction:direction.x, minimum:domain[0], maximum:domain[2] },
+      { origin:originY, direction:direction.y, minimum:domain[1], maximum:domain[3] }
+    ]){
+      if (Math.abs(axis.direction) < 1e-8){
+        if (axis.origin < axis.minimum || axis.origin > axis.maximum){
+          intersectsDomain = false;
+          break;
+        }
+        continue;
+      }
+      const first = (axis.minimum - axis.origin) / axis.direction;
+      const last = (axis.maximum - axis.origin) / axis.direction;
+      enter = Math.max(enter, Math.min(first, last));
+      exit = Math.min(exit, Math.max(first, last));
+      if (exit < enter){
+        intersectsDomain = false;
+        break;
+      }
+    }
+    if (!intersectsDomain || exit <= 0){
+      continue;
+    }
+    let x = 0;
+    let y = 0;
+    let seed = null;
+    const seedStart = Math.max(0, enter) + cell * 0.2;
+    for (let distance = seedStart; distance <= exit; distance += cell * 0.35){
+      const candidateX = originX + direction.x * distance;
+      const candidateY = originY + direction.y * distance;
+      const candidate = sampleWindField(field, candidateX, candidateY);
+      if (candidate && candidate.speed > 0.02){
+        x = candidateX;
+        y = candidateY;
+        seed = candidate;
+        break;
+      }
+    }
+    if (!seed){
+      continue;
+    }
+    const points = [];
+    const visited = new Map();
+    for (let n = 0; n < maxSteps; n++){
+      const first = sampleWindField(field, x, y);
+      if (!first || first.speed < 0.02){
+        break;
+      }
+      points.push([x,y,first.ratio]);
+      if (n % 2 === 0){
+        const key = Math.round((x - bounds[0]) / cell)
+          + ':' + Math.round((y - bounds[1]) / cell);
+        const previous = visited.get(key);
+        if (previous !== undefined && points.length - previous > 16){
+          break;
+        }
+        visited.set(key, points.length);
+      }
+      const magnitude = Math.max(0.02, first.speed);
+      const midX = x + first.x / magnitude * step * 0.5;
+      const midY = y + first.y / magnitude * step * 0.5;
+      const middle = sampleWindField(field, midX, midY);
+      if (!middle || middle.speed < 0.02){
+        break;
+      }
+      const midMagnitude = Math.max(0.02, middle.speed);
+      const nextX = x + middle.x / midMagnitude * step;
+      const nextY = y + middle.y / midMagnitude * step;
+      const next = sampleWindField(field, nextX, nextY);
+      if (!next){
+        break;
+      }
+      x = nextX;
+      y = nextY;
+    }
+    if (points.length >= 8){
+      paths.push(points);
+    }
+  }
+  return paths;
+}
+
+function windGroundZ(x, y, height){
+  const terrain = terrainElevationAt ? terrainElevationAt(x, y) : null;
+  return (Number.isFinite(terrain) ? terrain : Z_MAP) + height + 0.28;
+}
+
+function windColor(ratio, target){
+  const hue = 0.66 * (1 - clamp(ratio, 0, 2.2) / 2.2);
+  return (target || new THREE.Color()).setHSL(hue, 0.92, 0.5);
+}
+
+function renderWindLayer(
+  targetGroup,
+  field,
+  paths,
+  height,
+  particles,
+  layerIndex,
+  layerCount
+){
+  const { bounds, cell, nx, ny } = field.model;
+  const vertexCount = nx * ny;
+  const positions = new Float32Array(vertexCount * 3);
+  const colors = new Float32Array(vertexCount * 3);
+  const vertexColor = new THREE.Color();
+  for (let j = 0; j < ny; j++){
+    for (let i = 0; i < nx; i++){
+      const k = j * nx + i;
+      const offset = k * 3;
+      const x = bounds[0] + i * cell;
+      const y = bounds[1] + j * cell;
+      positions[offset] = x;
+      positions[offset + 1] = y;
+      positions[offset + 2] = windGroundZ(x, y, height);
+      windColor(field.ratio[k], vertexColor);
+      colors[offset] = vertexColor.r;
+      colors[offset + 1] = vertexColor.g;
+      colors[offset + 2] = vertexColor.b;
+    }
+  }
+  const indices = [];
+  for (let j = 0; j < ny - 1; j++){
+    for (let i = 0; i < nx - 1; i++){
+      const k = j * nx + i;
+      if (field.solid[k] || field.solid[k + 1]
+        || field.solid[k + nx] || field.solid[k + nx + 1]){
+        continue;
+      }
+      indices.push(k, k + 1, k + nx + 1, k, k + nx + 1, k + nx);
+    }
+  }
+  const surfaceGeometry = new THREE.BufferGeometry();
+  surfaceGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  surfaceGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  surfaceGeometry.setIndex(new THREE.Uint16BufferAttribute(indices, 1));
+  surfaceGeometry.computeVertexNormals();
+  const surface = new THREE.Mesh(surfaceGeometry, new THREE.MeshBasicMaterial({
+    vertexColors:true,
+    transparent:true,
+    opacity:clamp(0.3 / layerCount, 0.006, 0.22),
+    side:THREE.DoubleSide,
+    depthWrite:false
+  }));
+  surface.renderOrder = 3;
+  targetGroup.add(surface);
+  const linePositions = [];
+  const lineColors = [];
+  const colorA = new THREE.Color();
+  const colorB = new THREE.Color();
+  const vectorLayerStep = Math.max(1, Math.ceil(layerCount / 6));
+  const vectorPathStep = Math.max(1, Math.ceil(paths.length / 18));
+  paths.forEach((path, pathIndex) => {
+    const points = path.map(p => new THREE.Vector3(
+      p[0], p[1], windGroundZ(p[0], p[1], height)
+    ));
+    const cumulative = [0];
+    for (let i = 1; i < points.length; i++){
+      cumulative.push(cumulative[i - 1] + points[i - 1].distanceTo(points[i]));
+    }
+    for (let i = 1; i < points.length; i++){
+      const a = points[i - 1];
+      const b = points[i];
+      const colorStart = windColor(path[i - 1][2], colorA);
+      const colorEnd = windColor(path[i][2], colorB);
+      linePositions.push(a.x, a.y, a.z, b.x, b.y, b.z);
+      lineColors.push(
+        colorStart.r, colorStart.g, colorStart.b,
+        colorEnd.r, colorEnd.g, colorEnd.b
+      );
+    }
+    const total = cumulative[cumulative.length - 1];
+    if (total > cell * 3
+      && layerIndex % vectorLayerStep === 0
+      && pathIndex % vectorPathStep === 0){
+      particles.push({
+        points,
+        ratios:path.map(point => point[2]),
+        cumulative,
+        total,
+        baseSpeed:field.baseSpeed,
+        showLabel:pathIndex % (vectorPathStep * 12) === 0,
+        phase:total * ((pathIndex + layerIndex) % 4) / 4
+      });
+    }
+  });
+  if (linePositions.length){
+    const lineGeometry = new THREE.BufferGeometry();
+    lineGeometry.setAttribute(
+      'position',
+      new THREE.Float32BufferAttribute(linePositions, 3)
+    );
+    lineGeometry.setAttribute(
+      'color',
+      new THREE.Float32BufferAttribute(lineColors, 3)
+    );
+    const lines = new THREE.LineSegments(lineGeometry, new THREE.LineBasicMaterial({
+      vertexColors:true,
+      transparent:true,
+      opacity:clamp(0.82 / Math.sqrt(layerCount), 0.14, 0.82),
+      depthWrite:false
+    }));
+    lines.renderOrder = 6;
+    targetGroup.add(lines);
+  }
+}
+
+function createWindSpeedLabel(targetGroup){
+  const canvas = document.createElement('canvas');
+  canvas.width = 128;
+  canvas.height = 40;
+  const context = canvas.getContext('2d');
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.minFilter = THREE.LinearFilter;
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+    map:texture,
+    transparent:true,
+    depthTest:false,
+    depthWrite:false
+  }));
+  sprite.scale.set(34, 10.625, 1);
+  sprite.renderOrder = 8;
+  targetGroup.add(sprite);
+  return { sprite, context, texture, lastText:'' };
+}
+
+function drawWindSpeedLabel(label, speed){
+  const text = speed.toFixed(1) + ' m/s';
+  if (label.lastText === text){
+    return;
+  }
+  label.context.clearRect(0, 0, 128, 40);
+  label.context.fillStyle = 'rgba(24,92,112,0.48)';
+  label.context.fillRect(2, 2, 124, 36);
+  label.context.fillStyle = '#ffffff';
+  label.context.font = 'bold 26px sans-serif';
+  label.context.textAlign = 'center';
+  label.context.textBaseline = 'middle';
+  label.context.shadowColor = 'rgba(0,0,0,0.75)';
+  label.context.shadowBlur = 3;
+  label.context.shadowOffsetY = 1;
+  label.context.fillText(text, 64, 21);
+  label.context.shadowColor = 'transparent';
+  label.context.shadowBlur = 0;
+  label.context.shadowOffsetY = 0;
+  label.texture.needsUpdate = true;
+  label.lastText = text;
+}
+
+function createWindVectorDisplay(targetGroup, particles){
+  if (!particles.length){
+    return null;
+  }
+  const shape = new THREE.Shape();
+  shape.moveTo(-0.5, -0.12);
+  shape.lineTo(0.08, -0.12);
+  shape.lineTo(0.08, -0.32);
+  shape.lineTo(0.5, 0);
+  shape.lineTo(0.08, 0.32);
+  shape.lineTo(0.08, 0.12);
+  shape.lineTo(-0.5, 0.12);
+  shape.closePath();
+  const arrows = new THREE.InstancedMesh(
+    new THREE.ShapeGeometry(shape),
+    new THREE.MeshBasicMaterial({
+      color:0xffffff,
+      side:THREE.DoubleSide,
+      transparent:true,
+      opacity:0.98,
+      depthWrite:false
+    }),
+    particles.length
+  );
+  arrows.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  arrows.renderOrder = 7;
+  targetGroup.add(arrows);
+  particles.forEach(particle => {
+    if (particle.showLabel){
+      particle.label = createWindSpeedLabel(targetGroup);
+    }
+  });
+  return arrows;
+}
+
+function advanceWindParticles(deltaTime){
+  if (!windVectorMesh || !windParticles.length || !gWind || !gWind.visible){
+    return;
+  }
+  const transform = new THREE.Object3D();
+  const arrowColor = new THREE.Color();
+  windParticles.forEach((particle, i) => {
+    let low = 0;
+    let high = particle.cumulative.length - 1;
+    while (low < high){
+      const middle = Math.floor((low + high) / 2);
+      if (particle.cumulative[middle] < particle.phase){
+        low = middle + 1;
+      } else {
+        high = middle;
+      }
+    }
+    let segment = Math.min(particle.cumulative.length - 2, Math.max(0, low - 1));
+    const start = particle.cumulative[segment];
+    const length = Math.max(1e-6, particle.cumulative[segment + 1] - start);
+    const fraction = clamp((particle.phase - start) / length, 0, 1);
+    const a = particle.points[segment];
+    const b = particle.points[segment + 1];
+    let dx = b.x - a.x;
+    let dy = b.y - a.y;
+    let directionLength = Math.hypot(dx, dy);
+    if (directionLength < 1e-6){
+      dx = Math.sin(parseFloat($('windDirection').value) * C.D2R);
+      dy = Math.cos(parseFloat($('windDirection').value) * C.D2R);
+      directionLength = Math.hypot(dx, dy) || 1;
+    }
+    const dirX = dx / directionLength;
+    const dirY = dy / directionLength;
+    const centerX = a.x + (b.x - a.x) * fraction;
+    const centerY = a.y + (b.y - a.y) * fraction;
+    const centerZ = a.z + (b.z - a.z) * fraction;
+    const ratio = particle.ratios[segment]
+      + (particle.ratios[segment + 1] - particle.ratios[segment]) * fraction;
+    const localSpeed = particle.baseSpeed * ratio;
+    const arrowLength = clamp(7 + localSpeed * 1.1, 7, 17);
+    transform.position.set(centerX, centerY, centerZ + 0.55);
+    transform.rotation.set(0, 0, Math.atan2(dirY, dirX));
+    transform.scale.set(arrowLength, arrowLength, 1);
+    transform.updateMatrix();
+    windVectorMesh.setMatrixAt(i, transform.matrix);
+    windColor(ratio, arrowColor);
+    windVectorMesh.setColorAt(i, arrowColor);
+    if (particle.label){
+      const sideX = -dirY;
+      const sideY = dirX;
+      particle.label.sprite.position.set(
+        centerX + sideX * 8,
+        centerY + sideY * 8,
+        centerZ + 5
+      );
+      drawWindSpeedLabel(particle.label, localSpeed);
+    }
+    particle.phase = (particle.phase
+      + Math.max(0, deltaTime) * Math.max(0.1, localSpeed)) % particle.total;
+  });
+  windVectorMesh.instanceMatrix.needsUpdate = true;
+  if (windVectorMesh.instanceColor){
+    windVectorMesh.instanceColor.needsUpdate = true;
+  }
+}
+
+function windHeightLevels(minimum, maximum, step){
+  const heights = [];
+  for (let height = minimum; height <= maximum; height += step){
+    heights.push(height);
+  }
+  if (heights[heights.length - 1] < maximum){
+    heights.push(maximum);
+  }
+  return heights;
+}
+
+function runWindSimulation(){
+  if (!windSimEnabled || !gWind || !THREEOK){
+    return;
+  }
+  const runId = ++windRunToken;
+  const direction = ((Math.round(parseFloat($('windDirection').value) || 0) % 360) + 360) % 360;
+  const speed = clamp(parseFloat($('windSpeed').value) || 4, 0.1, 20);
+  const firstHeight = clamp(Math.round(parseFloat($('windMinHeight').value) || 0), 0, 50);
+  const lastHeight = clamp(Math.round(parseFloat($('windMaxHeight').value) || 0), 0, 50);
+  const minimum = Math.min(firstHeight, lastHeight);
+  const maximum = Math.max(firstHeight, lastHeight);
+  const layerStep = clamp(Math.round(parseFloat($('windLayerStep').value) || 5), 1, 50);
+  const heights = windHeightLevels(minimum, maximum, layerStep);
+  $('windDirection').value = String(Math.round(direction));
+  $('windDirectionSlider').value = String(direction);
+  $('windDirectionLabel').textContent = direction + '°';
+  $('windSpeed').value = String(speed);
+  $('windMinHeight').value = String(minimum);
+  $('windMaxHeight').value = String(maximum);
+  $('windLayerStep').value = String(layerStep);
+  windTimer = 0;
+  clearWindGroup(gWind);
+  gWind.visible = false;
+  windParticles = [];
+  windVectorMesh = null;
+  $('windStatus').textContent = '실제 3D 건물의 높이층 0/' + heights.length + ' 계산 중…';
+  setTimeout(() => {
+    if (runId !== windRunToken || !windSimEnabled){
+      return;
+    }
+    const resultGroup = new THREE.Group();
+    const fieldCache = new Map();
+    const particles = [];
+    let layerIndex = 0;
+    let buildingCount = 0;
+    let obstacleCount = 0;
+    let pathCount = 0;
+    let speedTotal = 0;
+    let maxSpeed = 0;
+    const processLayer = () => {
+      if (runId !== windRunToken || !windSimEnabled){
+        clearWindGroup(resultGroup);
+        return;
+      }
+    try {
+      const height = heights[layerIndex];
+      const model = windCollectModel(height);
+      if (!model){
+        clearWindGroup(resultGroup);
+        $('windStatus').textContent = '분석할 3D 건물이 없습니다.';
+        $('windStats').textContent = '';
+        return;
+      }
+      const cacheKey = model.signature + '|' + model.nx + 'x' + model.ny;
+      const cached = fieldCache.get(cacheKey);
+      let field;
+      let paths;
+      if (cached){
+        field = { ...cached.field, model };
+        paths = cached.paths;
+      } else {
+        field = solveWindField(model, direction, speed);
+        paths = traceWindPaths(field);
+        fieldCache.set(cacheKey, { field, paths });
+      }
+      const layerGroup = new THREE.Group();
+      layerGroup.name = 'wind-layer-' + height + 'm';
+      renderWindLayer(
+        layerGroup,
+        field,
+        paths,
+        height,
+        particles,
+        layerIndex,
+        heights.length
+      );
+      resultGroup.add(layerGroup);
+      buildingCount = model.buildings;
+      obstacleCount += model.obstacles.length;
+      pathCount += paths.length;
+      speedTotal += field.averageSpeed;
+      maxSpeed = Math.max(maxSpeed, field.maxSpeed);
+      layerIndex++;
+      $('windStatus').textContent = '높이층 계산 중 · '
+        + layerIndex + '/' + heights.length + ' (' + height + 'm)';
+      if (layerIndex < heights.length){
+        setTimeout(processLayer, 0);
+        return;
+      }
+      const vectorMesh = createWindVectorDisplay(resultGroup, particles);
+      if (runId !== windRunToken || !windSimEnabled){
+        clearWindGroup(resultGroup);
+        return;
+      }
+      clearWindGroup(gWind);
+      gWind.add(resultGroup);
+      gWind.visible = true;
+      windParticles = particles;
+      windVectorMesh = vectorMesh;
+      advanceWindParticles(0);
+      $('windStats').textContent = minimum + '–' + maximum + 'm · '
+        + layerStep + 'm 간격 · ' + heights.length + '개 높이층 · '
+        + buildingCount + '개 건물 · ' + obstacleCount + '개 단면 · '
+        + heights[0] + 'm ' + field.model.nx + '×' + field.model.ny + ' 격자 · '
+        + pathCount + '개 흐름선 · 평균 '
+        + (speedTotal / heights.length).toFixed(1) + 'm/s · 최대 '
+        + maxSpeed.toFixed(1) + 'm/s';
+      $('windStatus').textContent = '완료 · ' + heights.length
+        + '개 높이층에 3D 건물 단면을 반영했습니다.';
+    } catch(error){
+      clearWindGroup(resultGroup);
+      $('windStatus').textContent = '바람길 계산 실패 · ' + error.message;
+      $('windStats').textContent = '';
+      console.error('바람길 시뮬레이션 오류', error);
+    }
+    };
+    processLayer();
+  }, 0);
+}
+
+function scheduleWindSimulation(delay){
+  if (!windSimEnabled){
+    return;
+  }
+  windRunToken++;
+  clearTimeout(windTimer);
+  $('windStatus').textContent = '조건 변경 · 재계산 대기 중…';
+  windTimer = setTimeout(() => {
+    runWindSimulation();
+  }, Number.isFinite(delay) ? delay : 280);
+}
+
+function windModelChanged(){
+  if (!windSimEnabled){
+    return;
+  }
+  if ($('windLiveChk').checked){
+    scheduleWindSimulation();
+  } else {
+    $('windStatus').textContent = '모델 변경 · 자동 재계산 꺼짐 · 다시 계산해 결과를 갱신하세요.';
+  }
 }
 
 function syncScene(){
@@ -9229,6 +10147,7 @@ function animate(ts){
     }
   }
   controls.update();
+  advanceWindParticles(dt);
   renderer.render(scene, activeCam);
   const s = glSize();
   const vw = s.w;
@@ -16556,6 +17475,60 @@ function wire(){
       window.onMapTabShown();
     }
   }));
+  $('windRunBtn').addEventListener('click', () => {
+    windSimEnabled = true;
+    $('windRunBtn').textContent = '바람길 다시 계산';
+    scheduleWindSimulation(0);
+  });
+  $('windStopBtn').addEventListener('click', () => {
+    windSimEnabled = false;
+    windRunToken++;
+    clearTimeout(windTimer);
+    windTimer = 0;
+    clearWindGroup(gWind);
+    gWind.visible = false;
+    windParticles = [];
+    windVectorMesh = null;
+    $('windRunBtn').textContent = '실시간 계산 시작';
+    $('windStatus').textContent = '바람길 표시를 껐습니다.';
+    $('windStats').textContent = '';
+  });
+  const syncWindDirection = value => {
+    const parsed = Number(value);
+    if (!Number.isFinite(parsed)){
+      return;
+    }
+    const direction = ((Math.round(parsed) % 360) + 360) % 360;
+    $('windDirection').value = String(direction);
+    $('windDirectionSlider').value = String(direction);
+    $('windDirectionLabel').textContent = direction + '°';
+    if (windSimEnabled){
+      scheduleWindSimulation();
+    }
+  };
+  $('windDirection').addEventListener('input', () => {
+    syncWindDirection($('windDirection').value);
+  });
+  $('windDirectionSlider').addEventListener('input', () => {
+    syncWindDirection($('windDirectionSlider').value);
+  });
+  ['windSpeed','windMinHeight','windMaxHeight','windLayerStep','windResolution'].forEach(id => {
+    $(id).addEventListener('input', () => {
+      if (windSimEnabled){
+        scheduleWindSimulation();
+      }
+    });
+  });
+  $('windLiveChk').addEventListener('change', () => {
+    if (windSimEnabled && $('windLiveChk').checked){
+      scheduleWindSimulation(0);
+    } else if (windSimEnabled){
+      windRunToken++;
+      clearTimeout(windTimer);
+      windTimer = 0;
+      $('windStatus').textContent = '실시간 업데이트 꺼짐 · 조건 변경 후 다시 계산할 수 있습니다.';
+    }
+  });
   document.querySelectorAll('.tool').forEach(t => t.addEventListener('click', () => {
     setTool(t.dataset.tool);
   }));
@@ -17259,6 +18232,7 @@ function wire(){
     };
     applySettingsToUI();
     syncScene();
+    windModelChanged();
     buildPaths();
     updateSun();
     refreshLists();
@@ -17287,6 +18261,7 @@ function wire(){
     pickedFace = null;
     applySettingsToUI();
     syncScene();
+    windModelChanged();
     buildPaths();
     updateSun();
     refreshLists();
@@ -17354,6 +18329,7 @@ function wire(){
   });
   $('newChk').addEventListener('change', () => {
     syncScene();
+    windModelChanged();
     if (R.shadow){
       runShadowOverlay();
     }
@@ -17812,6 +18788,7 @@ function boot(){
   if (THREEOK){
     initThree();
     syncScene();
+    windModelChanged();
     buildPaths();
     updateSun();
     applyLayerVisibility();
