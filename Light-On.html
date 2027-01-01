@@ -3137,7 +3137,7 @@ input[type="range"] {
     decoding="async"
     referrerpolicy="no-referrer">
 </span>
-      <div><strong>Light On</strong><span>주식회사 빛과도시</span></div>
+      <div><strong>Light On</strong><span>빛과도시 | Bit Gwa Do Shi Co., Ltd.</span></div>
     </div>
     <div
     class="cad-start-track"
@@ -5405,11 +5405,6 @@ input[type="range"] {
     style="flex:1">
   </div>
   <div
-    class="row"><label
-    style="min-width:auto"><input
-    type="checkbox"
-    id="npDemo">예시 모델 포함 (화정동 아파트 단지)</label></div>
-  <div
     class="row"
     style="justify-content:flex-end"><button
     id="npCancel">취소</button><button
@@ -5676,7 +5671,6 @@ input[type="range"] {
     '영역 그리기':'Draw area',
     '영역 분석':'Area analysis',
     '영향 반경':'Influence radius',
-    '예시 모델 포함 (화정동 아파트 단지)':'Include sample model (Hwajeong-dong apartment complex)',
     '오늘':'Today',
     '옥상 포함':'Include rooftop',
     '완료':'Done',
@@ -5738,7 +5732,7 @@ input[type="range"] {
     '주변 GIS 정보':'Nearby GIS data',
     '주변 조사':'Nearby survey',
     '주소 검색':'Search address',
-    '주식회사 빛과도시':'Light & City Inc.',
+    '주식회사 빛과도시':'빛과도시 | Bit Gwa Do Shi Co., Ltd.',
     '주요시설':'Key facilities',
     '중심경도':'Center longitude',
     '중심위도':'Center latitude',
@@ -5878,7 +5872,6 @@ input[type="range"] {
     '진태양시 12:00 (KST 12:30)':'Solar time 12:00 (standard time 12:30)',
     '원점 37.56650, 126.97800 = 모델 (0,0)':'Origin 37.56650, 126.97800 = model (0,0)',
     '이 탭의 모델 (0,0) = 37.56650, 126.97800 (서울) · 탭을 바꾸면 지도·타일·태양 계산이 모두 그 탭의 좌표로 다시 시작합니다.':'This tab’s model (0,0) = 37.56650, 126.97800 (Seoul). Switching tabs restores that tab’s map, tiles, and solar calculations.',
-    '예시 모델 포함 (화정동 아파트 단지)':'Include sample model (Hwajeong-dong apartment complex)',
     '선택된 객체가 없습니다':'No objects selected.',
     '선택 없음':'Nothing selected',
     '완료 · 11개 높이층에 3D 건물 단면을 반영했습니다.':'Done · 3D building sections applied to 11 height layers.',
@@ -5942,7 +5935,6 @@ input[type="range"] {
     '경도':'Longitude',
     '주소 · 지명 · 위도,경도':'Address · place name · latitude, longitude',
     '패드 생성':'Create pad',
-    '예시 모델 포함 (화정동 아파트 단지)':'Include sample model (Hwajeong-dong apartment complex)',
     '측정점 분석 후 그래프가 표시됩니다':'The chart appears after measurement-point analysis.',
     '일조구간':'Sunlight interval',
     '총 ':'Total ',
@@ -6220,7 +6212,6 @@ input[type="range"] {
     '예: 고양 화정동 / 대구 수성구':'e.g. Hwajeong-dong, Goyang / Suseong-gu, Daegu',
     '예: 대구 수성구 부지':'e.g. Site in Suseong-gu, Daegu',
     '주소 · 지명 · 위도,경도':'Address · place name · latitude, longitude',
-    '예시 모델 포함 (화정동 아파트 단지)':'Include sample model (Hwajeong-dong apartment complex)',
     '작도 모드 · 클릭으로 점·선·도형을 만듭니다 (D)':'Draw mode · Click to create points, lines, and shapes (D)',
     '선택 모드 · 클릭해도 형상이 생성되지 않습니다 (V)':'Select mode · Clicking will not create geometry (V)',
     '구속 모드 · 점/선/축을 골라 구속조건을 부여합니다 (B)':'Constraint mode · Select points, lines, or axes to apply constraints (B)',
@@ -9874,6 +9865,13 @@ function switchProject(id){
   toast('프로젝트 전환: ' + (PROJECTS.find(p => p.id === id) || {}).name);
 }
 
+function defaultProjectName(number){
+  const prefix = document.documentElement.lang === 'en'
+    ? 'Project '
+    : '프로젝트 ';
+  return prefix + number;
+}
+
 function addProject(name, model, geo){
   const id = 'P' + (projSeq++);
   const M = model || newModel();
@@ -9887,7 +9885,7 @@ function addProject(name, model, geo){
   }
   PROJECTS.push({
     id,
-    name:name || ('프로젝트 ' + projSeq),
+    name:name || defaultProjectName(projSeq),
     model:M,
     sel:null,
     multi:[],
@@ -10433,11 +10431,11 @@ function clearGroup(g){
   }
 }
 
-function makeLabel(t, c, size){
+function makeLabel(t, c, size, fontSize){
   const cv = document.createElement('canvas');
   cv.width = cv.height = 64;
   const x = cv.getContext('2d');
-  x.font = 'bold 40px sans-serif';
+  x.font = 'bold ' + (fontSize || 40) + 'px sans-serif';
   x.textAlign = 'center';
   x.textBaseline = 'middle';
   x.fillStyle = c;
@@ -12736,6 +12734,10 @@ const MONTH_COL = [
   0x8b7bff,
   0x6f87b8
 ];
+const MONTH_LABEL_EN = [
+  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+];
 
 function buildPaths(){
   if (!THREEOK){
@@ -12895,10 +12897,12 @@ function buildPaths(){
         sd.u * Rr
       );
       gDecor.add(dot);
+      const english = document.documentElement.lang === 'en';
       const lb = makeLabel(
-        (m + 1) + '월',
+        english ? MONTH_LABEL_EN[m] : (m + 1) + '월',
         '#' + new THREE.Color(MONTH_COL[m]).getHexString(),
-        7
+        7,
+        english ? 26 : 40
       );
       lb.position.set(dot.position.x, dot.position.y, dot.position.z + 6);
       gDecor.add(lb);
@@ -16424,7 +16428,7 @@ function exportReport(){
     + '.meta{color:#666;font-size:12px}'
     + '@media print{.noprint{display:none}}</style></head><body>';
   h += '<h1>Light On 종합 분석 리포트</h1>';
-  h += '<p class="meta">주식회사 빛과도시 · ' + esc(pname)
+  h += '<p class="meta">빛과도시 | Bit Gwa Do Shi Co., Ltd. · ' + esc(pname)
     + ' · ' + new Date().toLocaleString('ko-KR') + '</p>';
   h += '<h2>1. 분석 조건</h2><table>'
     + settingsRows()
@@ -21429,7 +21433,7 @@ function wire(){
   npFill();
   $('npCity').addEventListener('change', npFill);
   $('projAdd').addEventListener('click', () => {
-    $('npName').value = '프로젝트 ' + (PROJECTS.length + 1);
+    $('npName').value = defaultProjectName(PROJECTS.length + 1);
     $('newProjModal').classList.add('on');
     setTimeout(() => $('npName').focus(), 30);
   });
@@ -21445,8 +21449,8 @@ function wire(){
       return;
     }
     const nm = $('npName').value.trim()
-      || ('프로젝트 ' + (PROJECTS.length + 1));
-    const M = $('npDemo').checked ? demoModel() : newModel();
+      || defaultProjectName(PROJECTS.length + 1);
+    const M = newModel();
     const c = CITY[+$('npCity').value];
     $('newProjModal').classList.remove('on');
     addProject(nm, M, {
@@ -22070,7 +22074,8 @@ function wire(){
     if (!p){
       return;
     }
-    addProject(p.name + ' 사본', JSON.parse(JSON.stringify(p.model)));
+    const suffix = document.documentElement.lang === 'en' ? ' copy' : ' 사본';
+    addProject(p.name + suffix, JSON.parse(JSON.stringify(p.model)));
     toast('프로젝트 복제');
   });
   $('projClose').addEventListener('click', () => closeProject(activeProj));
