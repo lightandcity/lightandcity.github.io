@@ -1869,6 +1869,7 @@ button.on, #skModeSeg button[data-sk-mode].on, #skT_select.on,
 }
 @media (max-width: 680px) {
   #top .cad-header-actions > .navbtn { display: none; }
+  #top #languageBtn { display: inline-flex; }
 }
 @media (max-width: 360px) {
   #top .logo > .cad-brand-name { display: none; }
@@ -2061,7 +2062,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--cad-focus); }
   color: var(--sub);
 }
 #top .navbtn:hover { color: var(--txt); }
-#top #projBtn, #top #themeBtn, #top #helpBtn {
+#top #projBtn, #top #themeBtn, #top #helpBtn, #top #languageBtn {
   width: auto;
   padding: 0 8px;
 }
@@ -2601,7 +2602,7 @@ html[data-theme="light"] #projbar { background: #f0eded; }
   left: 14px;
   padding: 9px 12px;
   border: 1px solid rgba(255,255,255,.12);
-  border-left: 3px solid var(--cad-key-edge);
+  border-left: 0;
   border-radius: 6px;
   color: #f1e9eb;
   background: rgba(25,20,23,.88);
@@ -2654,10 +2655,18 @@ html[data-theme="light"] #projbar { background: #f0eded; }
   font-weight: 700;
   letter-spacing: .08em;
 }
+html[lang="en"] #panel::before {
+  content: "Review panel";
+}
 #tabs {
   min-height: 39px;
   background: var(--surface);
   border-bottom: 1px solid var(--line);
+}
+html[lang="en"] #tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+  min-height: 0;
 }
 .tab {
   display: flex;
@@ -2668,6 +2677,12 @@ html[data-theme="light"] #projbar { background: #f0eded; }
   color: var(--sub);
   border-bottom: 2px solid transparent;
   font-size: 11px;
+}
+html[lang="en"] #tabs .tab {
+  min-width: 0;
+  padding: 0 4px;
+  white-space: normal;
+  line-height: 1.15;
 }
 .tab.on {
   color: var(--txt);
@@ -3420,6 +3435,13 @@ input[type="range"] {
     id="redoBtn"
     title="재실행"><svg
     class="icn"><use href="#i-redo"/></svg></button>
+  <button
+    class="navbtn"
+    id="languageBtn"
+    type="button"
+    data-i18n-ignore
+    aria-label="영어로 전환"
+    title="영어로 전환">EN</button>
   <button
     class="navbtn"
     id="themeBtn"><svg
@@ -5353,6 +5375,1120 @@ input[type="range"] {
   const status = document.getElementById('cadBootStatus');
   const retry = document.getElementById('cadRetry');
   let cadBooted = false;
+  const EN_TEXT = Object.freeze({
+    '2D·3D에 표시됩니다.':'Shown in 2D and 3D.',
+    '3D 바닥 타일':'3D ground tiles',
+    '3D 분할':'3D split',
+    '3D 속도 분포면':'3D wind-speed surface',
+    '3D 유선':'3D streamlines',
+    '3D 일조도표':'3D sun-path chart',
+    '3D 지도 타일':'3D map tiles',
+    '3D 투영면':'3D projection plane',
+    '3D·지도 연동':'Link 3D and map',
+    'DXF 가져오기':'Import DXF',
+    'DXF 가져오기…':'Import DXF…',
+    'DXF 내보내기':'Export DXF',
+    'DXF 층 매핑':'DXF floor mapping',
+    'GeoJSON 불러오기':'Import GeoJSON',
+    'GeoJSON 저장':'Export GeoJSON',
+    'Light On 사용 안내':'Light On Guide',
+    'OSM 표준':'OSM Standard',
+    'OSM에 건물 높이 또는 층수가 있으면 우선 반영하고, 없으면 위 기본값을 씁니다. 선택 영역은 그 영역과 겹치는 건물을 포함하며 경계에 걸친 건물은 원래 외곽선 전체를 생성합니다.':'Use OSM building height or floor count when available; otherwise use the defaults above. Buildings intersecting the selected area are included, and buildings crossing its boundary are generated with their full original footprint.',
+    'PNG 출력':'Export PNG',
+    'REFERENCE 스케치는 저장되며, 형상 생성에는 포함되지 않고 구속 기준으로 쓸 수 있습니다.':'REFERENCE sketches are saved but excluded from solid generation; use them as constraint references.',
+    'REFERENCE 전환':'Toggle reference geometry',
+    'Shift+클릭 = 점·선·축 조합선택':'Shift-click to multi-select points, lines, and axes',
+    'X+ 동':'X+ East',
+    'X- 서':'X− West',
+    'X축':'X axis',
+    'Y+ 북':'Y+ North',
+    'Y- 남':'Y− South',
+    'Y축':'Y axis',
+    'Z+ 상':'Z+ Up',
+    'Z- 하':'Z− Down',
+    '가속':'Acceleration',
+    '가져오기':'Import',
+    '가져올 범위':'Import extent',
+    '각도':'Angle',
+    '각도자유':'Free angle',
+    '간격':'Spacing',
+    '값':'Value',
+    '객체':'Object',
+    '객체 갱신':'Update objects',
+    '객체 트리 · 다중선택':'Object tree · multi-select',
+    '객체를 선택하면 속성이 표시됩니다.':'Select an object to view its properties.',
+    '거리(mm)':'Distance (mm)',
+    '건물':'Building',
+    '건물 높이':'Building height',
+    '건물 라벨':'Building labels',
+    '건물 영향을 반영한 높이별 바람 분포입니다. 방향은 북쪽 기준 시계 방향입니다.':'Height-dependent wind flow accounts for buildings. Direction is clockwise from north.',
+    '건물 윤곽':'Building outlines',
+    '건물 편집 시 자동 재계산':'Recalculate when buildings change',
+    '건물을 선택하세요':'Select a building.',
+    '검색':'Search',
+    '검색 주소':'Search address',
+    '검색 후 생성':'Search and create',
+    '격자':'Grid',
+    '격자 해상도':'Grid resolution',
+    '격자표시':'Show grid',
+    '격자흡착':'Grid snap',
+    '결과 숨기기':'Hide results',
+    '경도':'Longitude',
+    '계절 조도 차이':'Seasonal illumination contrast',
+    '계절 조명':'Seasonal lighting',
+    '계절별 밝기 차이를 조정합니다. 그림자와 일조 판정은 실제 태양 고도를 사용합니다.':'Adjust seasonal brightness. Shadow and sunlight calculations use the actual solar altitude.',
+    '고양 화정동':'Goyang, Hwajeong-dong',
+    '고양 화정동 일대':'Goyang · Hwajeong-dong',
+    '고양시청':'Goyang City Hall',
+    '고품질':'High',
+    '공개 DEM 기반 지형 고도입니다. 지역별 해상도와 정확도는 다를 수 있습니다.':'Terrain elevation is based on public DEM data. Resolution and accuracy vary by region.',
+    '공개 DEM 높낮이로 3D 지형을 만듭니다.':'Create 3D terrain from public DEM elevation data.',
+    '공원·녹지':'Parks and green space',
+    '관통':'Through all',
+    '광주':'Gwangju',
+    '구분':'Category',
+    '구속':'Constraints',
+    '구속목록':'Constraint list',
+    '구속조건':'Constraint',
+    '구속해제':'Remove constraint',
+    '궤적':'Sun path',
+    '궤적 반경':'Path radius',
+    '궤적도 생성':'Generate sun-path chart',
+    '균등 분할':'Divide evenly',
+    '균형':'Balanced',
+    '그리드':'Grid',
+    '그림자':'Shadows',
+    '그림자 Fill':'Shadow fill',
+    '그림자 녹화':'Record shadow study',
+    '그림자 윤곽':'Shadow outline',
+    '그림자 중첩도 생성':'Generate shadow overlap',
+    '그림자 투명도':'Shadow opacity',
+    '극배치':'Polar placement',
+    '극좌표':'Polar coordinates',
+    '글로우':'Glow',
+    '기본은 2D와 배경 참조입니다. 3D 분할은 선택적으로 켤 수 있습니다.':'The default view uses 2D with a background reference. 3D splitting is optional.',
+    '기존':'Existing',
+    '기준':'Reference',
+    '기준일':'Date',
+    '기준축':'Reference axis',
+    '길이':'Length',
+    '깊이 시작':'Start depth',
+    '끄면 건물·GIS 이름을 숨깁니다. 배경지도 라벨은 지도 종류에 따라 표시됩니다.':'Turn off to hide building and GIS names. Basemap labels depend on the selected map style.',
+    '끝':'End',
+    '남동+남서':'Southeast + southwest',
+    '남향':'South-facing',
+    '농지':'Farmland',
+    '농지 일조방해율':'Farmland sunlight obstruction',
+    '높이 범위':'Height range',
+    '높이 정보가 없을 때 층수':'Floors when height is unknown',
+    '높이(m)':'Height (m)',
+    '다각형':'Polygon',
+    '다시 시도':'Retry',
+    '다시 실행':'Redo',
+    '단일삭제':'Delete selected',
+    '단축키':'Shortcut',
+    '닫기':'Close',
+    '닫기 · Esc':'Close · Esc',
+    '대구':'Daegu',
+    '대상':'Target',
+    '대전':'Daejeon',
+    '대칭':'Mirror',
+    '데모 다시':'Reload demo',
+    '도구 패널':'Tool panel',
+    '도로·철도':'Roads and railways',
+    '도시':'City',
+    '도움말':'Help',
+    '동+서':'East + west',
+    '동지':'Winter solstice',
+    '등급기준':'Rating criteria',
+    '등길':'Equal length',
+    '등시간선':'Isochrone',
+    '라이트':'Light',
+    '라이트 / 다크 테마':'Light / dark theme',
+    '레이어 지우기':'Clear layers',
+    '를 누르면 두 선 사이 각도가 구속됩니다.':' to constrain the angle between the two lines.',
+    '만드는 중인 형상이 실시간으로':'The geometry being created updates in real time',
+    '매스':'Mass',
+    '매스 → 면 → 차집합':'Mass → face → Boolean cut',
+    '매스 높이':'Mass height',
+    '먼저 3D 바닥 타일을 켜고 갱신하세요.':'Enable and refresh the 3D ground tiles first.',
+    '모델':'Model',
+    '모델 위치로':'To model location',
+    '모델/설정 변경됨 · 재분석 필요':'Model or settings changed · analysis required',
+    '모두 제거':'Remove all',
+    '모드':'Mode',
+    '물·하천':'Waterways',
+    '미리보기':'Preview',
+    '바닥 Z(m)':'Base Z (m)',
+    '바닥 타일':'Ground tiles',
+    '바닥면 XY':'Ground plane XY',
+    '바람':'Wind',
+    '바람길 다시 계산':'Recalculate wind flow',
+    '반경':'Radius',
+    '밝게 겹침':'Lighten blend',
+    '방위':'Bearing',
+    '방위각':'Azimuth',
+    '방향':'Direction',
+    '배경지도':'Basemap',
+    '배경참조':'Background reference',
+    '배열복사':'Linear pattern',
+    '배치 초기화':'Reset layout',
+    '범위':'Extent',
+    '법적 효력 없음':'Not for legal or permitting use',
+    '벽면 분석':'Facade analysis',
+    '벽면 일조 분석':'Facade sunlight analysis',
+    '보기':'View',
+    '복사':'Copy',
+    '복제':'Duplicate',
+    '부산':'Busan',
+    '분':'min',
+    '분석':'Analysis',
+    '분석 원점':'Analysis origin',
+    '분석 월':'Analysis month',
+    '분포면 투명도':'Surface transparency',
+    '분할선을 드래그해 패널 크기를 조절합니다.':'Drag the divider to resize the panels.',
+    '빠름':'Fast',
+    '사각2':'Rectangle · 2 points',
+    '사각3':'Rectangle · 3 points',
+    '사각중심':'Center rectangle',
+    '사생활 침해':'Privacy impact',
+    '사용자 레이어':'User layer',
+    '사용자 지정':'Custom',
+    '삭제':'Delete',
+    '산출물':'Outputs',
+    '상단뷰 그림자 중첩':'Top-view shadow overlap',
+    '새 프로젝트':'New project',
+    '생성':'Create',
+    '생성은 한 번의 실행 취소로 되돌릴 수 있습니다.':'Creation can be undone in one step.',
+    '서울':'Seoul',
+    '선간 각도':'Angle between lines',
+    '선간각도':'Line-to-line angle',
+    '선분':'Line segment',
+    '선택':'Select',
+    '선택 객체 복사':'Copy selected objects',
+    '선택 건물 외곽벽':'Selected building facade',
+    '선택 면 차집합':'Boolean cut selected face',
+    '선택 없음':'Nothing selected',
+    '선택 영역':'Selected area',
+    '선택 전용 · 클릭으로 선택만 합니다':'Selection only · click to select',
+    '선택삭제':'Delete selection',
+    '선택해제':'Clear selection',
+    '세종':'Sejong',
+    '속성':'Properties',
+    '속성 패널':'Properties panel',
+    '수직':'Vertical',
+    '수직각':'Vertical angle',
+    '수직시야각':'Vertical field of view',
+    '수평':'Horizontal',
+    '수평시야각':'Horizontal field of view',
+    '스냅':'Snap',
+    '스케치':'Sketch',
+    '스케치 → 패드':'Sketch → Pad',
+    '스케치 실시간 미리보기':'Live sketch preview',
+    '스케치 작도':'Sketch tools',
+    '스케치 저장':'Save sketch',
+    '스케치 편집':'Edit sketch',
+    '스케치 표시':'Show sketches',
+    '스트리트':'Streets',
+    '스플라인':'Spline',
+    '시각 눈금':'Time ticks',
+    '시각 적용':'Apply time',
+    '시간 · 판정':'Time · assessment',
+    '시간 라벨':'Time labels',
+    '시간 바':'Timeline',
+    '시간 태그':'Time tags',
+    '시간 표시':'Show time',
+    '시간대':'Time zone',
+    '시계열 분석':'Time-series analysis',
+    '시선방위':'View azimuth',
+    '시작 높이와 끝 높이를 모두 포함합니다.':'Both the start and end heights are included.',
+    '신축':'New construction',
+    '실시간 바람길 시뮬레이션':'Live wind-flow simulation',
+    '실행 취소':'Undo',
+    '아날렘마':'Analemma',
+    '엔티티':'Entity',
+    '연산 간격':'Calculation interval',
+    '연속 수인한도':'Continuous exposure limit',
+    '열기(새 탭)':'Open (new tab)',
+    '영역 격자':'Area grid',
+    '영역 격자 분석':'Area grid analysis',
+    '영역 그리기':'Draw area',
+    '영역 분석':'Area analysis',
+    '영향 반경':'Influence radius',
+    '예시 모델 포함 (화정동 아파트 단지)':'Include sample model (Hwajeong-dong apartment complex)',
+    '오늘':'Today',
+    '옥상 포함':'Include rooftop',
+    '완료':'Done',
+    '원근 / 직교 뷰':'Perspective / orthographic view',
+    '원점':'Origin',
+    '원점 일치':'Coincident with origin',
+    '원점 재설정(좌표 보정)':'Reset origin (adjust coordinates)',
+    '원점 적용 (모델 그대로)':'Set origin (keep model in place)',
+    '원중심':'Circle · center',
+    '월별 궤적':'Monthly sun paths',
+    '위도':'Latitude',
+    '위성 Esri':'Esri Satellite',
+    '위치':'Location',
+    '위치명':'Location name',
+    '위치와 좌표 원점은 프로젝트 탭별로 저장됩니다.':'Locations and coordinate origins are saved per project tab.',
+    '이동 적용':'Apply move',
+    '이름':'Name',
+    '이름 변경':'Rename',
+    '이미지 · 동영상':'Images · video',
+    '이전':'Previous',
+    '이후':'Next',
+    '인동거리 · 채광':'Building spacing · daylight',
+    '인동거리 산출':'Calculate building spacing',
+    '인천':'Incheon',
+    '일괄 분석':'Batch analysis',
+    '일조':'Sunlight',
+    '일조구간 · 차폐 원인':'Sunlight intervals · obstruction source',
+    '일치':'Coincident',
+    '작도':'Draw',
+    '작도 모드':'Drawing mode',
+    '작도구속':'Sketch constraints',
+    '작업':'Workspace',
+    '재생':'Play',
+    '저품질':'Low',
+    '전주':'Jeonju',
+    '전체':'All',
+    '전체 3D 타일 범위':'Full 3D tile extent',
+    '전체 XLS':'All XLS',
+    '전체 보기':'Frame all',
+    '전체 탭 저장':'Save all tabs',
+    '전체 프로젝트 XLS':'Export all projects to XLS',
+    '전체 해제':'Clear all',
+    '전체선택':'Select all',
+    '점·선·축을 클릭해 선택하세요. Shift+클릭으로 조합 선택.':'Select points, lines, or axes. Shift-click to add to the selection.',
+    '점거리':'Point distance',
+    '점고정':'Fix point',
+    '점을 축에':'Point on axis',
+    '점흡착':'Point snap',
+    '정밀':'Precise',
+    '정밀 이동':'Precise move',
+    '정체·맴돌이':'Stagnation · eddies',
+    '제주':'Jeju',
+    '조망':'Viewshed',
+    '조망 렌더 · 분석':'Viewshed render · analysis',
+    '조망 침해':'View obstruction',
+    '종합 리포트':'Summary report',
+    '좌표 이동':'Move coordinates',
+    '좌표고정':'Fix coordinates',
+    '주변 GIS 정보':'Nearby GIS data',
+    '주변 조사':'Nearby survey',
+    '주소 검색':'Search address',
+    '주식회사 빛과도시':'Light & City Inc.',
+    '주요시설':'Key facilities',
+    '중심경도':'Center longitude',
+    '중심위도':'Center latitude',
+    '중첩도 생성':'Generate overlap map',
+    '중품질':'Medium',
+    '지도':'Map',
+    '지도 건물 윤곽 자동 생성':'Generate building footprints from map',
+    '지도 라벨 표시':'Show map labels',
+    '지도 일조분석':'Map sunlight analysis',
+    '지도 화면 영역':'Map viewport',
+    '지도·타일 맞춤':'Fit map and tiles',
+    '지도에서 조회한 주변 GIS와 GeoJSON을 2D 지도·3D 장면에 표시합니다.':'Display nearby GIS data and GeoJSON from the map in the 2D map and 3D scene.',
+    '지우기':'Clear',
+    '지형 고도':'Terrain elevation',
+    '지형 평면 가정, 채광률·사생활 등급은 간이 지표.':'Assumes flat terrain; daylight and privacy ratings are simplified indicators.',
+    '직각':'Perpendicular',
+    '직교':'Orthographic',
+    '진태양시':'Apparent solar time',
+    '진행 방위':'Wind direction',
+    '차집합':'Boolean cut',
+    '차집합 목록':'Boolean cut list',
+    '차집합 적용':'Apply Boolean cut',
+    '창간격':'Window spacing',
+    '창중심':'Window center',
+    '창호 생성':'Generate windows',
+    '창호 측정점 자동 생성':'Auto-generate window points',
+    '채광':'Daylight',
+    '천공':'Sky view',
+    '천공도 · 천공개방률':'Sky-view chart · sky openness',
+    '천공도 생성':'Generate sky-view chart',
+    '체인':'Chain',
+    '총량 수인한도':'Total exposure limit',
+    '총일조':'Total sunlight',
+    '최대연속':'Maximum continuous',
+    '추분':'Autumn equinox',
+    '축 거리':'Distance to axis',
+    '축과 각도':'Angle to axis',
+    '춘분':'Spring equinox',
+    '출력':'Export',
+    '취소':'Cancel',
+    '측정점':'Measurement point',
+    '측정점 분석':'Measurement-point analysis',
+    '측정점 일조 (신축 전·후)':'Sunlight at measurement points (before · after construction)',
+    '층 간격':'Layer spacing',
+    '층 번호':'Floor numbers',
+    '층 정의 사용':'Use floor definitions',
+    '층 제거':'Remove floor',
+    '층 추가':'Add floor',
+    '층고':'Floor height',
+    '층고 기본값 (m)':'Default floor height (m)',
+    '층별 높이':'Floor heights',
+    '층별 높이 · 층선':'Floor heights · floor lines',
+    '층별 높이 편집':'Edit floor heights',
+    '층선':'Floor lines',
+    '치수':'Dimension',
+    '클릭으로 형상 생성':'Click to create geometry',
+    '타원':'Ellipse',
+    '타일':'Tiles',
+    '타일 갱신':'Refresh tiles',
+    '타일 밝기':'Tile brightness',
+    '타일 밝기는 프로젝트별로 저장됩니다.':'Tile brightness is saved per project.',
+    '타일 범위 건물 윤곽 가져오기':'Import building footprints for tile extent',
+    '타일 범위의 OSM 건물 외곽선으로 스케치와 3D 매스를 생성합니다. 인터넷 연결이 필요합니다.':'Create sketches and 3D masses from OSM building footprints within the tile extent. Internet access is required.',
+    '타일과 같은 위치의 공개 건물 외곽선으로 CAD 스케치와 매스를 만듭니다.':'Create CAD sketches and masses from public building footprints at the tile location.',
+    '타일수':'Tile count',
+    '태양 궤적':'Sun path',
+    '태양궤적':'Sun path',
+    '태양궤적도 (Waldram)':'Sun-path diagram (Waldram)',
+    '탭':'Tab',
+    '탭마다 완전 독립':'Each tab is independent',
+    '토지이용':'Land use',
+    '투명':'Transparent',
+    '파일':'File',
+    '패널 배치':'Panel layout',
+    '패드 생성':'Create pad',
+    '편집':'Edit',
+    '평면':'Plan',
+    '평면 유선':'Planar streamlines',
+    '평면 유선은 휠로 확대하고 드래그해 이동합니다.':'Zoom the planar view with the wheel and pan by dragging.',
+    '평면도 맞춤':'Fit plan',
+    '평행':'Parallel',
+    '표 · 리포트':'Tables · reports',
+    '표시':'Show',
+    '표시 방식':'Display mode',
+    '풍속':'Wind speed',
+    '풍속 라벨 표시':'Show wind-speed labels',
+    '프로젝트':'Project',
+    '프로젝트 열기…':'Open project…',
+    '프로젝트 좌표':'Project coordinates',
+    '프로젝트 탭':'Project tabs',
+    '프로젝트와 작업 공간을 초기화하는 중…':'Initializing projects and workspace…',
+    '하지':'Summer solstice',
+    '한계':'Limit',
+    '한국표준시':'Korea Standard Time',
+    '한글 주소·지명, 좌표 입력, 내장 지명표를 모두 지원합니다. 지도 탭을 열면 자동으로 모델 위치로 이동합니다.':'Supports Korean addresses and place names, coordinates, and built-in locations. Opening the Map tab automatically navigates to the model location.',
+    '합성':'Blend',
+    '해상도':'Resolution',
+    '현재 3D 뷰 → 원점':'Current 3D view → origin',
+    '현재 뷰':'Current view',
+    '현재 저장':'Save current',
+    '현재 지도 중심':'Current map center',
+    '현재 탭 비우기':'Clear current tab',
+    '현재 프로젝트 저장':'Save current project',
+    '형상':'Geometry',
+    '호3점':'Arc · 3 points',
+    '화면 맞춤':'Fit view',
+    '화살표는 국부 풍속입니다. 개략적 수평 흐름 분석이며 정밀 CFD·인허가 판정용은 아닙니다.':'Arrows show local wind speed. This is a simplified horizontal-flow analysis, not a CFD simulation or permitting tool.',
+    '확대':'Zoom in',
+    '확정':'Confirm',
+    '환경':'Environment',
+    '환경 레이어':'Environmental layers',
+    '회색 다크':'Neutral dark',
+    '회색 라이트':'Neutral light',
+    '회전':'Rotate',
+    '휠: 확대/축소 · 드래그: 이동 · 더블클릭: 화면 맞춤':'Wheel: zoom · Drag: pan · Double-click: fit view',
+    '10시':'10:00',
+    '11시':'11:00',
+    '12시':'12:00',
+    '13시':'13:00',
+    '14시':'14:00',
+    '15시':'15:00',
+    '16시':'16:00',
+    '17시':'17:00',
+    '18시':'18:00',
+    '6시':'06:00',
+    '7시':'07:00',
+    '8시':'08:00',
+    '9시':'09:00',
+    '15분/초':'15 min/s',
+    '30분/초':'30 min/s',
+    '60분/초':'60 min/s',
+    '120분/초':'120 min/s',
+    '240분/초':'240 min/s',
+    '다크':'Dark',
+    '기준일 2026-12-22   원점 37.5665, 126.9780\n진태양시 12:00   표준시 12:30\n고도 29.00°   방위 180.00°':'Date 2026-12-22   Origin 37.5665, 126.9780\nSolar time 12:00   Standard time 12:30\nAltitude 29.00°   Azimuth 180.00°',
+    '현재 3D 뷰 → 원점':'Current 3D view → origin',
+    '진태양시 12:00 (KST 12:30)':'Solar time 12:00 (KST 12:30)',
+    '원점 37.56650, 126.97800 = 모델 (0,0)':'Origin 37.56650, 126.97800 = model (0,0)',
+    '이 탭의 모델 (0,0) = 37.56650, 126.97800 (서울) · 탭을 바꾸면 지도·타일·태양 계산이 모두 그 탭의 좌표로 다시 시작합니다.':'This tab’s model (0,0) = 37.56650, 126.97800 (Seoul). Switching tabs restores that tab’s map, tiles, and solar calculations.',
+    '예시 모델 포함 (화정동 아파트 단지)':'Include sample model (Hwajeong-dong apartment complex)',
+    '선택된 객체가 없습니다':'No objects selected.',
+    '선택 없음':'Nothing selected',
+    '완료 · 11개 높이층에 3D 건물 단면을 반영했습니다.':'Done · 3D building sections applied to 11 height layers.',
+    '닫기 · Esc':'Close · Esc',
+    '방향은 북쪽 기준 시계 방향입니다.':'Direction is clockwise from north.',
+    'OpenStreetMap':'OpenStreetMap',
+    '외부 라이브러리를 불러오지 못했습니다.':'Could not load external libraries.',
+    '3D 엔진과 지도 라이브러리를 불러오는 중…':'Loading the 3D engine and map libraries…',
+    '오류: ':'Error: ',
+    '비동기 오류':'Asynchronous error',
+    '프로젝트와 작업 공간을 초기화하는 중…':'Initializing projects and workspace…'
+  });
+  const EN_RUNTIME = Object.freeze({
+    '2D 스케치 작업 공간':'2D sketch workspace',
+    '객체 검색':'Search objects',
+    '이동':'Move',
+    '면 선택':'Select face',
+    '건물 스케치':'Building sketch',
+    '사각 매스':'Rectangular mass',
+    '영역':'Area',
+    '관찰자':'Observer',
+    '피관찰자':'Target',
+    '타일중심':'Tile center',
+    '응용 프로그램 메뉴':'Application menu',
+    '우측':'Right',
+    '좌측':'Left',
+    '후면':'Back',
+    '전면':'Front',
+    '상면':'Top',
+    '하면':'Bottom',
+    '속성 및 분석':'Properties and analysis',
+    '현재 뷰: Perspective':'Current view: Perspective',
+    '전체 보기 (F)':'Frame all (F)',
+    '실행취소':'Undo',
+    '재실행':'Redo',
+    '서울 · 37.5665, 126.9780':'Seoul · 37.5665, 126.9780',
+    '숨김/표시':'Show/hide',
+    '삭제 (언로드)':'Delete (unload)',
+    'zoom 17 · 9×9 타일 · 중심 37.5644, 126.9800 · 평면':'Zoom 17 · 9×9 tiles · center 37.5644, 126.9800 · flat',
+    '정북 상면 보기':'North-up top view',
+    '선택 높이의 평면 바람 유선':'Planar wind streamlines at selected height',
+    '풍속 낮음에서 높음':'Wind speed: low to high',
+    '진행 방위 1도 단위':'Wind direction in 1° increments',
+    '분포면 투명도 0에서 100퍼센트':'Wind-surface transparency, 0 to 100 percent',
+    '작도 모드 · 클릭으로 점·선·도형을 만듭니다 (D)':'Draw mode · Click to create points, lines, and shapes (D)',
+    '선택 모드 · 클릭해도 형상이 생성되지 않습니다 (V)':'Select mode · Clicking will not create geometry (V)',
+    '구속 모드 · 점/선/축을 골라 구속조건을 부여합니다 (B)':'Constraint mode · Select points, lines, or axes to apply constraints (B)',
+    '격자 표시 켜기/끄기 (G)':'Toggle grid (G)',
+    'X축 선택 (캔버스에서 축을 Shift+클릭해도 됩니다)':'Select X axis (or Shift-click the axis in the canvas)',
+    'Y축 선택':'Select Y axis',
+    '원점 선택':'Select origin',
+    '선택한 점을 선택한 축에 붙입니다 (H)':'Constrain the selected point to the selected axis (H)',
+    '선택한 점의 축방향 거리를 고정합니다 (D)':'Fix the selected point’s distance along the axis (D)',
+    '선택한 변과 축 사이 각도를 고정합니다 (A)':'Fix the angle between the selected edge and axis (A)',
+    '선택 해제 (Esc)':'Clear selection (Esc)',
+    '길이(m) 또는 각도(°)':'Length (m) or angle (°)',
+    '이름 검색':'Search names',
+    '예: 고양 화정동 / 대구 수성구':'e.g. Hwajeong-dong, Goyang / Suseong-gu, Daegu',
+    '예: 대구 수성구 부지':'e.g. Site in Suseong-gu, Daegu',
+    '위도':'Latitude',
+    '경도':'Longitude',
+    '주소 · 지명 · 위도,경도':'Address · place name · latitude, longitude',
+    '패드 생성':'Create pad',
+    '예시 모델 포함 (화정동 아파트 단지)':'Include sample model (Hwajeong-dong apartment complex)',
+    '측정점 분석 후 그래프가 표시됩니다':'The chart appears after measurement-point analysis.',
+    '일조구간':'Sunlight interval',
+    '총 ':'Total ',
+    '전':'Before',
+    '후':'After',
+    '차폐 원인':'Obstruction sources',
+    '아날렘마':'Analemma',
+    '천공개방률 ':'Sky openness ',
+    '요소':'Element',
+    '픽셀':'Pixels',
+    '입체각':'Solid angle',
+    '다중 도메인 건물의 모든 외곽 링 간 최소 이격거리를 사용합니다.':'Uses the minimum separation between all exterior rings of multi-domain buildings.',
+    '농지 분석 후 그래프가 표시됩니다':'The chart appears after farmland analysis.',
+    '그림자 면적비 — ':'Shadow area ratio — ',
+    'X 기준축 (고정)':'X reference axis (fixed)',
+    'Y 기준축 (고정)':'Y reference axis (fixed)',
+    '원점(0,0)':'Origin (0,0)',
+    '구속 충돌 ':'Constraint conflict ',
+    '오차 ':'error ',
+    '바닥면 XY · Z ':'Ground plane XY · Z ',
+    '실시간 계산 시작':'Start live simulation',
+    '바람길 표시를 껐습니다.':'Wind-flow display is off.',
+    '실시간 업데이트 꺼짐 · 조건 변경 후 다시 계산할 수 있습니다.':'Live updates off · Recalculate after changing conditions.',
+    '높이층 계산 중 · ':'Calculating height layer · ',
+    '분석할 3D 건물이 없습니다.':'No 3D buildings to analyze.',
+    '바람길 계산 실패 · ':'Wind-flow calculation failed · ',
+    '조건 변경 · 재계산 대기 중…':'Conditions changed · waiting to recalculate…',
+    '모델 변경 · 자동 재계산 꺼짐 · 다시 계산해 결과를 갱신하세요.':'Model changed · automatic recalculation is off · recalculate to update results.',
+    '실제 3D 건물의 높이층 ':'Height layers of actual 3D buildings ',
+    '시뮬레이션을 실행하면 선택한 표현 방식으로 바람길을 표시합니다.':'Run the simulation to display wind flow in the selected view.',
+    '기준일 2026-12-22 원점 37.5665, 126.9780 진태양시 12:00 표준시 12:30 고도 29.00° 방위 180.00°':'Date 2026-12-22 · Origin 37.5665, 126.9780 · Solar time 12:00 · Standard time 12:30 · Altitude 29.00° · Azimuth 180.00°',
+    '2026년 동지 2026-12-22 · 춘분 2026-03-20 · 하지 2026-06-21 · 추분 2026-09-23':'2026 solstices and equinoxes · Winter 2026-12-22 · Spring 2026-03-20 · Summer 2026-06-21 · Autumn 2026-09-23',
+    '개 · 영역 2326 × 1312m · 건물 50동 · 밝은 합성 · 전체 투명도 0.60':'objects · area 2326 × 1312 m · 50 buildings · lighten blend · overall opacity 0.60',
+    ': 상단 탭 바에서 여러 프로젝트를 동시에 열어 작업합니다. + 새 프로젝트, 이름 변경, 복제, 닫기. 탭마다 모델·분석·실행취소가 독립적입니다.':': Work on multiple projects using the top tab bar. Add, rename, duplicate, or close projects; each tab has its own model, analyses, and undo history.',
+    ': 체인·선분·사각(2/3/중심)·원(중심/2/3점)·타원·다각형·호·스플라인. 작도 중 직교·극좌표·각도스냅·격자·점흡착이 적용되고,':': Create chains, segments, rectangles (2/3-point or center), circles, ellipses, polygons, arcs, and splines. Orthogonal, polar, angle, grid, and point snaps are available while drawing.',
+    ': X축·Y축·원점은 항상 고정된 데이터ム입니다. 점을 축에 붙이거나, 축과의 거리·각도를 구속하면 스케치가 강체로 고정됩니다.':': The X axis, Y axis, and origin are fixed datums. Constraining a point to an axis or fixing its distance or angle fully constrains the sketch.',
+    ': 변 2개를 Shift+클릭으로 선택하고 각도 값을 입력한 뒤':': Shift-click two edges, enter an angle, then',
+    ': 엔티티를 참조 모드로 전환하면 점선으로 바뀌고 형상 생성에 참여하지 않습니다. 점을 고정해 구속 기준으로 사용할 수 있습니다.':': Reference entities are dashed and excluded from solid generation. Fix points to use them as constraint references.',
+    ': 면 선택 후 차집합 스케치로 시작·끝 깊이를 지정해 파냅니다. 층별 높이와 층선도 지원합니다.':': Select a face, then use a Boolean-cut sketch to define start and end depths. Floor heights and floor lines are also supported.',
+    ': 상단뷰 그림자 중첩도(투명도·합성 조절), 등시간선+색상 태그 히트맵, 지도 일조분석(건물 반영, 색상 등시간선·태그).':': Top-view shadow overlap with opacity and blend controls, isochrone and color-tag heatmaps, and map-based sunlight analysis that accounts for buildings.',
+    ': Enter 확정/패드, C 닫기, R 참조전환, Esc 취소, Delete 삭제, Ctrl+Z/Y, Space 재생, F 전체보기, V 선택, M 이동.':': Enter: confirm/pad · C: close · R: toggle reference · Esc: cancel · Delete: remove · Ctrl+Z/Y: undo/redo · Space: play · F: frame all · V: select · M: move.',
+    '이 기능은 검은 배경이나 지도 픽셀을 추측하는 대신 공개 OpenStreetMap 벡터 외곽선을 가져옵니다. 지역에 따라 데이터가 없거나 누락될 수 있습니다. © OpenStreetMap contributors · ODbL':'This feature imports public OpenStreetMap vector footprints instead of guessing from dark backgrounds or map pixels. Data may be missing in some areas. © OpenStreetMap contributors · ODbL',
+    '조회 시 중심 좌표가 Overpass API로 전달됩니다. OSM 참고 정보이며 공식 인허가 자료가 아닙니다. © OpenStreetMap contributors · ODbL':'The center coordinates are sent to the Overpass API when queried. OSM data is for reference and is not official permitting data. © OpenStreetMap contributors · ODbL',
+    '마지막 프로젝트는 닫을 수 없습니다':'The last project cannot be closed.',
+    '실행취소할 항목이 없습니다':'Nothing to undo.',
+    '실행 취소':'Undo',
+    '재실행할 항목이 없습니다':'Nothing to redo.',
+    '닫음':'Closed',
+    '면 선택됨 · 차집합 스케치를 시작하세요':'Face selected · Start a Boolean-cut sketch.',
+    '벽면 또는 상면을 클릭하세요':'Click a wall or top face.',
+    '건물을 클릭하세요':'Click a building.',
+    '측정점 생성':'Measurement point created.',
+    '건물 외벽을 클릭하세요':'Click an exterior building wall.',
+    '타일 중심 지정 · 지도 탭에서 갱신':'Tile center set · refresh from the Map tab.',
+    '선택된 객체가 없습니다':'No objects selected.',
+    '이동할 객체를 선택하세요':'Select objects to move.',
+    '거리를 입력하세요':'Enter a distance.',
+    '측정점이 없습니다':'No measurement points.',
+    '건물이 없습니다':'No buildings.',
+    '측정점 분석 완료':'Measurement-point analysis complete.',
+    '측정영역이 없습니다':'No measurement area.',
+    '영역 분석 완료':'Area analysis complete.',
+    '건물을 선택하세요':'Select a building.',
+    '벽면 분석 완료':'Facade analysis complete.',
+    '궤적도 완료':'Sun-path chart complete.',
+    '천공도 완료':'Sky-view chart complete.',
+    '측정점을 선택하세요':'Select a measurement point.',
+    '조망 분석 완료':'Viewshed analysis complete.',
+    '관찰자/피관찰자를 배치하세요':'Place an observer and a target.',
+    '사생활 분석 완료':'Privacy analysis complete.',
+    '건물 2동 이상 필요':'At least two buildings are required.',
+    '인동거리 완료':'Building-spacing analysis complete.',
+    '농지를 선택하세요':'Select farmland.',
+    '월을 선택하세요':'Select a month.',
+    '농지 분석 완료':'Farmland analysis complete.',
+    '조건에 맞는 외벽이 없습니다':'No exterior walls match the criteria.',
+    '창호':'Windows',
+    '객체를 선택하세요':'Select an object.',
+    '그림자 중첩도 생성':'Shadow overlap generated.',
+    '먼저 분석을 실행하세요':'Run the analysis first.',
+    '전체 프로젝트 XLS 저장':'Export all projects to XLS.',
+    '팝업이 차단되었습니다':'The popup was blocked.',
+    '녹화 미지원':'Recording is not supported.',
+    '동영상 저장':'Save video',
+    'DXF 오류':'DXF error',
+    '엔티티 없음':'No entities.',
+    '되돌릴 항목 없음':'Nothing to undo.',
+    '재실행할 항목 없음':'Nothing to redo.',
+    '건물을 먼저 선택하세요':'Select a building first.',
+    '면 선택 도구로 벽/상면을 먼저 클릭하세요':'Use the face-selection tool to click a wall or top face first.',
+    '지금 선택으로는 적용할 수 없는 구속입니다':'This constraint cannot be applied to the current selection.',
+    '값을 입력하세요':'Enter a value.',
+    '형상을 만들 수 없습니다':'Could not create geometry.',
+    '기존 점에서 이어 그리기':'Continue drawing from an existing point.',
+    '변을 클릭해 선택하세요':'Click an edge to select it.',
+    'Shift+클릭으로 변 2개를 선택하세요':'Shift-click two edges to select them.',
+    '점을 클릭해 선택하세요':'Click a point to select it.',
+    'Shift+클릭으로 점 2개를 선택하세요':'Shift-click two points to select them.',
+    '저장할 엔티티가 없습니다':'No entities to save.',
+    '스케치 저장 · 트리에서 확인하세요':'Sketch saved · See it in the object tree.',
+    '닫힌 형상이 필요합니다 · 닫기 버튼 또는 C 키 (참조 제외)':'A closed profile is required · use Close or press C (references excluded).',
+    '차집합 적용':'Boolean cut applied.',
+    '영역 갱신':'Area updated.',
+    '농지 생성':'Farmland created.',
+    '영역 생성':'Area created.',
+    '패드 생성 완료 · 면 선택 후 차집합으로 상세화하세요':'Pad created · Select a face and use Boolean cut to add detail.',
+    '스케치를 선택하세요':'Select a sketch.',
+    '닫힌 형상이 없습니다 (참조 엔티티 제외)':'No closed profile found (reference entities are excluded).',
+    '스케치에서 건물을 생성했습니다':'Building created from sketch.',
+    '선택 해제':'Selection cleared.',
+    '구속 삭제':'Constraint deleted.',
+    '구속 전체 해제':'All constraints removed.',
+    '먼저 시작점을 찍으세요':'Set a start point first.',
+    '길이를 입력하세요':'Enter a length.',
+    'X축 또는 Y축을 먼저 선택하세요':'Select the X or Y axis first.',
+    '점을 원점에 일치':'Constrain point to origin.',
+    '각도를 입력하세요':'Enter an angle.',
+    '각도 값을 입력하세요':'Enter an angle value.',
+    '점을 선택하세요':'Select a point.',
+    '길이 값을 입력하세요':'Enter a length.',
+    '구속 해제':'Constraint removed.',
+    '차집합 평면에서는 좌표 고정을 쓸 수 없습니다':'Coordinate fixing is unavailable on a Boolean-cut plane.',
+    '위도/경도를 입력하세요':'Enter latitude and longitude.',
+    '지리좌표 강체 고정':'Geographic coordinates fixed.',
+    '확정할 작도가 없습니다':'No sketch to commit.',
+    '3점 이상 필요':'At least 3 points are required.',
+    '엔티티를 선택하세요':'Select an entity.',
+    '관통 차집합':'Through-all cut',
+    '깊이 제한 차집합':'Depth-limited cut',
+    'HH:MM 형식':'Use HH:MM format.',
+    '선택 없음':'Nothing selected.',
+    '형식 오류':'Invalid format.',
+    '건물/영역/스케치만 지원':'Only buildings, areas, and sketches are supported.',
+    '건물/스케치/영역만 지원합니다':'Only buildings, sketches, and areas are supported.',
+    '분석 먼저':'Run analysis first.',
+    '중첩도를 먼저 생성하세요':'Generate the overlap map first.',
+    'PNG 생성을 완료하지 못했습니다':'Could not export PNG.',
+    '산출 먼저':'Generate results first.',
+    '전체 탭 저장':'All tabs saved.',
+    '열 수 있는 모델이 없습니다':'No models can be opened.',
+    '데모 로드':'Demo loaded.',
+    '매스 생성':'Mass created.',
+    '현재 탭을 데모로 교체합니다. 계속할까요?':'Replace the current tab with the demo? Continue?',
+    '현재 탭의 모든 객체를 지웁니다. 계속할까요?':'Clear all objects in the current tab? Continue?',
+    '배치 초기화':'Layout reset.',
+    '프로젝트 이름':'Project name',
+    '프로젝트 복제':'Project duplicated.',
+    '원점 적용 · 모델 좌표는 그대로, 지리좌표만 이 탭 기준으로 변경':'Origin applied · model coordinates unchanged; geographic coordinates updated for this tab.',
+    '지도·타일을 이 프로젝트 원점으로 맞춤':'Map and tiles aligned to this project origin.',
+    '3D 뷰가 없습니다':'No 3D view.',
+    '지도 분석을 먼저 실행하세요':'Run map analysis first.',
+    '영역 그리기 취소':'Area drawing canceled.',
+    '지도를 클릭해 영역을 그리고 더블클릭으로 종료하세요':'Click the map to draw an area; double-click to finish.',
+    '지도·3D 이동 완료':'Map and 3D view moved.',
+    '모델 위치로 지도 이동':'Map moved to model location.',
+    '3D·지도 연동 켜짐':'3D/map linking enabled.',
+    '연동 꺼짐':'Linking disabled.',
+    '지도 객체 갱신':'Map objects updated.',
+    '영역이 없습니다':'No area.',
+    '주소 검색을 먼저 실행하세요':'Search for an address first.',
+    '주변 건물 데이터를 자동으로 불러오는 중…':'Automatically loading nearby building data…',
+    '검색어 또는 좌표를 입력하세요':'Enter a search term or coordinates.',
+    '타일 갱신':'Tiles refreshed.',
+    '이름 변경':'Rename',
+    '복제':'Duplicate',
+    '프로젝트 열기…':'Open project…',
+    '프로젝트 이름 변경':'Rename project',
+    '오류':'Error',
+    '확인':'OK',
+    '취소':'Cancel',
+    '다시 시도':'Retry',
+    '위도/경도를 먼저 입력하세요':'Enter latitude and longitude first.',
+    '올바른 위도/경도를 입력하세요':'Enter valid latitude and longitude.',
+    '원점 재설정 + 좌표 보정':'Reset origin and adjust coordinates.',
+    '계절 조도 대비':'Seasonal illumination contrast',
+    '측정점 선택':'Select a measurement point.',
+    '산출 먼저':'Generate results first.',
+    '열 수 있는 모델이 없습니다':'No models can be opened.',
+    '작업 공간을 열지 못했습니다. ':'Could not open workspace. ',
+    'OpenLayers 로드 실패':'Failed to load OpenLayers.',
+    '바닥 타일 로드 중…':'Loading ground tiles…',
+    '온라인 검색이 차단되어 ':'Online search is blocked; ',
+    '내장 지명표':'built-in place list',
+    '결과 없음':'No results',
+    '결과가 없습니다. 시·군·구 단위로 검색하거나 ':'No results. Try searching by city, district, or county, or ',
+    '좌표 입력으로 이동합니다.':'Navigating to the entered coordinates.',
+    '검색 중: ':'Searching: ',
+    '이동: ':'Moved to: ',
+    '지도 일조분석 완료 · 건물 반영됨':'Map sunlight analysis complete · buildings included.',
+    '지도 일조 CSV 저장':'Map sunlight CSV exported.',
+    '바닥 타일 로드에 실패했습니다. 측정 영역 기준으로 건물은 계속 조회합니다.':'Ground tiles failed to load. Buildings will still be queried for the measurement area.',
+    '주변 건물 자동 불러오기 실패: ':'Failed to load nearby buildings: ',
+    '주변 영역에서 새 건물 데이터를 찾지 못했습니다. 지도 탭에서 다시 가져올 수 있습니다.':'No new buildings found nearby. You can try importing them again from the Map tab.',
+    '데모 측정 영역 안에서 건물을 찾지 못했습니다.':'No buildings found in the demo measurement area.',
+    '0–50m · 5m 간격 · 11개 높이층 · 50개 건물 · 263개 단면 · 0m 83×97 격자 · 1034개 흐름선 · 평균 3.4m/s · 최대 11.2m/s':'0–50 m · 5 m spacing · 11 height layers · 50 buildings · 263 sections · 0 m 83×97 grid · 1,034 streamlines · avg 3.4 m/s · max 11.2 m/s',
+    '기준일 2026-12-22   원점 37.5665, 126.9780 진태양시 12:00   표준시 12:30 고도 29.00°   방위 180.00°':'Date 2026-12-22 · Origin 37.5665, 126.9780 · Solar time 12:00 · Standard time 12:30 · Altitude 29.00° · Azimuth 180.00°',
+    '원2점':'Circle · 2 points',
+    '원3점':'Circle · 3 points',
+    '높이':'Height',
+    '유선':'streamlines',
+    '수평 바람 유선':'Planar wind streamlines',
+    '시뮬레이션을 실행하면 평면 유선이 표시됩니다.':'Run the simulation to display planar streamlines.',
+    '실시간 계산 시작':'Start live simulation',
+    '바람길 표시를 껐습니다.':'Wind-flow display is off.',
+    '시뮬레이션을 실행하면 선택한 표현 방식으로 바람길을 표시합니다.':'Run the simulation to display wind flow in the selected view.',
+    '검색 주소':'Search address',
+    'Toggle grid (G)':'Toggle grid (G)',
+    '선택 모드':'Select mode',
+    '선택 도구 · 클릭으로 선택만 합니다':'Selection tool · Click to select',
+    '선택 도구 · 클릭으로 선택만 합니다.':'Selection tool · Click to select.',
+    '초기화':'Reset',
+    '지도':'Map',
+    '고도':'Altitude',
+    '실행 취소':'Undo',
+    '그림자 녹화':'Record shadows',
+    '녹화 중지':'Stop recording',
+    '시각 ':'Time ',
+    '분석 먼저':'Run analysis first.',
+    '중첩도를 먼저 생성하세요':'Generate the overlap map first.',
+    '전체 탭 저장':'All tabs saved.',
+    '새 프로젝트':'New project',
+    '조회 시 중심 좌표가 Overpass API로 전달됩니다. OSM 참고 정보이며 공식 인허가 자료가 아닙니다. © OpenStreetMap contributors · ODbL':'The center coordinates are sent to the Overpass API when queried. OSM data is for reference and is not official permitting data. © OpenStreetMap contributors · ODbL',
+    '지형 포함 ':'Including terrain ',
+    '검색 중: ':'Searching: ',
+    '원점 ':'Origin ',
+    '화면 맞춤':'Fit view',
+    '밝게 겹침':'Lighten blend',
+    '전체 투명도':'Overall opacity',
+    '높이층 계산 중 · ':'Calculating height layer · ',
+    '높이층':'height layers',
+    '준비':'Ready',
+    '중지':'Stop',
+    '지도에서 영역을 그리세요':'Draw an area on the map.',
+    '대상':'Target',
+    '주변 건물':'Nearby buildings',
+    '미리보기':'Preview',
+    '실패: ':'Failed: ',
+    '응답 없음: ':'No response: ',
+    '작업 공간을 열지 못했습니다.':'Could not open workspace.',
+    '작업 공간을 초기화하는 중…':'Initializing workspace…',
+    '라이트':'Light',
+    '다크':'Dark',
+    '시작 높이':'Start height',
+    '끝 높이':'End height',
+    '다시 계산':'Recalculate',
+    '계산 중':'Calculating',
+    '법적 효력 없음':'Not for legal or permitting use',
+    '그림자 면적비':'Shadow area ratio',
+    '아날렘마':'Analemma',
+    '총 ':'Total ',
+    '일조구간':'Sunlight intervals',
+    '월':'Month',
+    '화살표는 국부 풍속입니다. 개략적 수평 흐름 분석이며 정밀 CFD·인허가 판정용은 아닙니다.':'Arrows show local wind speed. This is a simplified horizontal-flow analysis, not a CFD simulation or permitting tool.',
+    '0 m/s':'0 m/s',
+    '풍속':'Wind speed',
+    '바람길':'Wind flow',
+    '높이 범위':'Height range',
+    '선택 높이':'Selected height',
+    '선택된 면':'Selected face',
+    '선택된 점':'Selected point',
+    '속성 및 분석':'Properties and analysis',
+    '응용 프로그램 메뉴':'Application menu',
+    '객체 검색':'Search objects',
+    '숨김/표시':'Show/hide',
+    '삭제 (언로드)':'Delete (unload)',
+    '이름 검색':'Search names',
+    '예: 고양 화정동 / 대구 수성구':'e.g. Hwajeong-dong, Goyang / Suseong-gu, Daegu',
+    '예: 대구 수성구 부지':'e.g. Site in Suseong-gu, Daegu',
+    '주소 · 지명 · 위도,경도':'Address · place name · latitude, longitude',
+    '예시 모델 포함 (화정동 아파트 단지)':'Include sample model (Hwajeong-dong apartment complex)',
+    '작도 모드 · 클릭으로 점·선·도형을 만듭니다 (D)':'Draw mode · Click to create points, lines, and shapes (D)',
+    '선택 모드 · 클릭해도 형상이 생성되지 않습니다 (V)':'Select mode · Clicking will not create geometry (V)',
+    '구속 모드 · 점/선/축을 골라 구속조건을 부여합니다 (B)':'Constraint mode · Select points, lines, or axes to apply constraints (B)',
+    'X축 선택 (캔버스에서 축을 Shift+클릭해도 됩니다)':'Select X axis (or Shift-click the axis in the canvas)',
+    'Y축 선택':'Select Y axis',
+    '원점 선택':'Select origin',
+    '선택한 점을 선택한 축에 붙입니다 (H)':'Constrain the selected point to the selected axis (H)',
+    '선택한 점의 축방향 거리를 고정합니다 (D)':'Fix the selected point’s distance along the axis (D)',
+    '선택한 변과 축 사이 각도를 고정합니다 (A)':'Fix the angle between the selected edge and axis (A)',
+    '선택 해제 (Esc)':'Clear selection (Esc)',
+    '길이(m) 또는 각도(°)':'Length (m) or angle (°)',
+    'zoom 17':'Zoom 17',
+    '예시 아파트를 주변 건물 데이터로 전환했습니다':'Sample apartments were replaced with nearby building data.',
+    '저장된 프로젝트 탭을 복원했습니다':'Restored saved project tabs.',
+    '주변 영역의 건물 데이터를 불러오는 중…':'Loading building data for the surrounding area…',
+    '응용 프로그램 메뉴':'Application menu',
+    '현재 뷰: Perspective':'Current view: Perspective',
+    '전체 보기 (F)':'Frame all (F)',
+    '서울 · 37.5665, 126.9780':'Seoul · 37.5665, 126.9780',
+    'zoom 17 · 9×9 타일 · 중심 37.5644, 126.9800 · 평면':'Zoom 17 · 9×9 tiles · center 37.5644, 126.9800 · flat',
+    '정북 상면 보기':'North-up top view',
+    '선택 높이의 평면 바람 유선':'Planar wind streamlines at selected height',
+    '풍속 낮음에서 높음':'Wind speed: low to high',
+    '진행 방위 1도 단위':'Wind direction in 1° increments',
+    '분포면 투명도 0에서 100퍼센트':'Wind-surface transparency, 0 to 100 percent',
+    '작도 모드 · 클릭으로 점·선·도형을 만듭니다 (D)':'Draw mode · Click to create points, lines, and shapes (D)',
+    '선택 모드 · 클릭해도 형상이 생성되지 않습니다 (V)':'Select mode · Clicking will not create geometry (V)',
+    '구속 모드 · 점/선/축을 골라 구속조건을 부여합니다 (B)':'Constraint mode · Select points, lines, or axes to apply constraints (B)',
+    '격자 표시 켜기/끄기 (G)':'Toggle grid (G)',
+    'X축 선택 (캔버스에서 축을 Shift+클릭해도 됩니다)':'Select X axis (or Shift-click the axis in the canvas)',
+    'Y축 선택':'Select Y axis',
+    '원점 선택':'Select origin',
+    '선택한 점을 선택한 축에 붙입니다 (H)':'Constrain the selected point to the selected axis (H)',
+    '선택한 점의 축방향 거리를 고정합니다 (D)':'Fix the selected point’s distance along the axis (D)',
+    '선택한 변과 축 사이 각도를 고정합니다 (A)':'Fix the angle between the selected edge and axis (A)',
+    '선택 해제 (Esc)':'Clear selection (Esc)',
+    '길이(m) 또는 각도(°)':'Length (m) or angle (°)',
+    '예: 고양 화정동 / 대구 수성구':'e.g. Hwajeong-dong, Goyang / Suseong-gu, Daegu',
+    '예: 대구 수성구 부지':'e.g. Site in Suseong-gu, Daegu',
+    '주소 · 지명 · 위도,경도':'Address · place name · latitude, longitude',
+    '숨김/표시':'Show/hide',
+    '삭제 (언로드)':'Delete (unload)',
+    '이름 검색':'Search names',
+    '결과 없음':'No results'
+  });
+  let uiLanguage = 'ko';
+  const localizedTextState = new WeakMap();
+  const localizedAttributeState = new WeakMap();
+  const localizedAttributes = ['title', 'aria-label', 'placeholder', 'alt'];
+  let languageObserver = null;
+  let languageInstalled = false;
+  let localizationAppReady = false;
+  const nativeAlert = window.alert.bind(window);
+  const nativeConfirm = window.confirm.bind(window);
+  const nativePrompt = window.prompt.bind(window);
+  window.alert = message => nativeAlert(translateLocaleString(message));
+  window.confirm = message => nativeConfirm(translateLocaleString(message));
+  window.prompt = (message, value) => nativePrompt(
+    translateLocaleString(message),
+    value
+  );
+  if (window.CanvasRenderingContext2D){
+    const nativeFillText = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function(text, x, y, maxWidth){
+      const translated = translateLocaleString(text);
+      return arguments.length > 3
+        ? nativeFillText.call(this, translated, x, y, maxWidth)
+        : nativeFillText.call(this, translated, x, y);
+    };
+  }
+
+  function normalizedLocaleKey(value){
+    return String(value).trim().replace(/\s+/g, ' ');
+  }
+
+  function translateLocaleString(value){
+    const text = String(value);
+    if (uiLanguage !== 'en'){
+      return text;
+    }
+    const leading = /^\s*/.exec(text)[0];
+    const trailing = /\s*$/.exec(text)[0];
+    const key = normalizedLocaleKey(text);
+    let translated = EN_TEXT[key];
+    if (translated == null){
+      translated = EN_RUNTIME[key];
+    }
+    let match;
+    if (translated == null && (match = /^(\d+)시$/.exec(key))){
+      translated = String(Number(match[1])).padStart(2, '0') + ':00';
+    } else if (translated == null && (match = /^(\d+)분\/초$/.exec(key))){
+      translated = match[1] + ' min/s';
+    } else if (translated == null && (match = /^진태양시 (\d{2}:\d{2}) \(KST (\d{2}:\d{2})\)$/.exec(key))){
+      translated = 'Solar time ' + match[1] + ' (KST ' + match[2] + ')';
+    } else if (translated == null && (match = /^상단뷰 시간대별 그림자 중첩 · (.+) · (\d+)분 간격 · α([\d.]+)$/.exec(key))){
+      translated = 'Top-view shadow overlap by time · ' + match[1] + ' · every '
+        + match[2] + ' min · α' + match[3];
+    } else if (translated == null && (match = /^N ↑ · 격자 (.+)m · X\/Y 좌표\(m\) · 1px = (.+)m$/.exec(key))){
+      translated = 'N ↑ · Grid ' + match[1] + ' m · X/Y coordinates (m) · 1 px = '
+        + match[2] + ' m';
+    } else if (translated == null && (match = /^기준일 (\d{4}-\d{2}-\d{2}) 원점 ([\d.-]+), ([\d.-]+) 진태양시 (\d{2}:\d{2}) 표준시 (\d{2}:\d{2}) 고도 ([\d.-]+)° 방위 ([\d.-]+)°$/.exec(key))){
+      translated = 'Date ' + match[1] + ' · Origin ' + match[2] + ', ' + match[3]
+        + '\nSolar time ' + match[4] + ' · Standard time ' + match[5]
+        + '\nAltitude ' + match[6] + '° · Azimuth ' + match[7] + '°';
+    } else if (translated == null && (match = /^완료 · (\d+)개 높이층에 3D 건물 단면을 반영했습니다\.$/.exec(key))){
+      translated = 'Done · Applied 3D building sections to ' + match[1] + ' height layers.';
+    } else if (translated == null && (match = /^(\d+)–(\d+)m · (\d+)m 간격 · (\d+)개 높이층 · (\d+)개 건물 · (\d+)개 단면 · (\d+)m ([\d×]+) 격자 · (\d+)개 흐름선 · 평균 ([\d.]+)m\/s · 최대 ([\d.]+)m\/s$/.exec(key))){
+      translated = match[1] + '–' + match[2] + ' m · ' + match[3] + ' m spacing · '
+        + match[4] + ' height layers · ' + match[5] + ' buildings · ' + match[6]
+        + ' sections · ' + match[7] + ' m ' + match[8] + ' grid · ' + match[9]
+        + ' streamlines · avg ' + match[10] + ' m/s · max ' + match[11] + ' m/s';
+    } else if (translated == null && (match = /^높이 (.+) m · 방위 (.+)° · (\d+)개 유선$/.exec(key))){
+      translated = 'Height ' + match[1] + ' m · bearing ' + match[2] + '° · '
+        + match[3] + ' streamlines';
+    } else if (translated == null && (match = /^(\d{4})년 동지 (.+) · 춘분 (.+) · 하지 (.+) · 추분 (.+)$/.exec(key))){
+      translated = match[1] + ' solstices and equinoxes · Winter ' + match[2]
+        + ' · Spring ' + match[3] + ' · Summer ' + match[4] + ' · Autumn ' + match[5];
+    } else if (translated == null && (match = /^(\d+)개 · 영역 (.+) × (.+)m · 건물 (\d+)동 · 밝은 합성 · 전체 투명도 (.+)$/.exec(key))){
+      translated = match[1] + ' objects · area ' + match[2] + ' × ' + match[3]
+        + ' m · ' + match[4] + ' buildings · lighten blend · overall opacity ' + match[5];
+    } else if (translated == null && (match = /^프로젝트 전환: (.+)$/.exec(key))){
+      translated = 'Switched to project: ' + match[1];
+    } else if (translated == null && (match = /^닫음: (.+)$/.exec(key))){
+      translated = 'Closed: ' + match[1];
+    } else if (translated == null && (match = /^(\d+)개 삭제 \(Ctrl\+Z 복구\)$/.exec(key))){
+      translated = 'Deleted ' + match[1] + ' · Ctrl+Z to undo';
+    } else if (translated == null && (match = /^(\d+)개 객체를 삭제합니다\. 계속할까요\?$/.exec(key))){
+      translated = 'Delete ' + match[1] + ' objects?';
+    } else if (translated == null && (match = /^(\d+)개 객체 (\d+(?:\.\d+)?)mm 이동$/.exec(key))){
+      translated = 'Moved ' + match[1] + ' objects by ' + match[2] + ' mm';
+    } else if (translated == null && (match = /^새 프로젝트 "(.+)" · 원점 (.+)$/.exec(key))){
+      translated = 'New project "' + match[1] + '" · origin ' + match[2];
+    } else if (translated == null && (match = /^타일 밝기 (\d+)%$/.exec(key))){
+      translated = 'Tile brightness ' + match[1] + '%';
+    } else if (translated == null && (match = /^계절 조도 대비 (\d+)%$/.exec(key))){
+      translated = 'Seasonal illumination contrast ' + match[1] + '%';
+    } else if (translated == null && (match = /^XLS (.+)$/.exec(key))){
+      translated = 'XLS ' + match[1];
+    } else if (translated == null && (match = /^점이 부족합니다 \((\d+)점 필요\)$/.exec(key))){
+      translated = 'Not enough points (' + match[1] + ' required).';
+    } else if (translated == null && (match = /^(\d+)점 생성\. 계속할까요\?$/.exec(key))){
+      translated = 'Create ' + match[1] + ' points? Continue?';
+    } else if (translated == null && (match = /^창호 (\d+)점 생성$/.exec(key))){
+      translated = 'Created ' + match[1] + ' window points.';
+    } else if (translated == null && (match = /^(\d+)개 복사$/.exec(key))){
+      translated = 'Copied ' + match[1] + ' objects.';
+    } else if (translated == null && (match = /^건물 갱신 · 도메인 (\d+)개$/.exec(key))){
+      translated = 'Building updated · ' + match[1] + ' domains.';
+    } else if (translated == null && (match = /^선택 순환 (\d+)\/(\d+)(.*)$/.exec(key))){
+      translated = 'Selection cycle ' + match[1] + '/' + match[2] + match[3];
+    } else if (translated == null && (match = /^(\w+)축에 구속$/.exec(key))){
+      translated = 'Constrained to ' + match[1] + ' axis';
+    } else if (translated == null && (match = /^(\w+)축에서 (.+)m 구속$/.exec(key))){
+      translated = 'Constrained ' + match[2] + ' m from ' + match[1] + ' axis';
+    } else if (translated == null && (match = /^(\w+)축과 (.+)° 구속$/.exec(key))){
+      translated = 'Constrained to ' + match[2] + '° from ' + match[1] + ' axis';
+    } else if (translated == null && (match = /^(\w+)축 직각 구속$/.exec(key))){
+      translated = 'Constrained perpendicular to ' + match[1] + ' axis';
+    } else if (translated == null && (match = /^(\w+)축 평행 구속$/.exec(key))){
+      translated = 'Constrained parallel to ' + match[1] + ' axis';
+    } else if (translated == null && (match = /^(.+) 일조구간$/.exec(key))){
+      translated = match[1] + ' sunlight intervals';
+    } else if (translated == null && (match = /^(\d+)월$/.exec(key))){
+      translated = 'Month ' + match[1];
+    } else if (translated == null && (match = /^그림자 면적비 — (.+)$/.exec(key))){
+      translated = 'Shadow area ratio — ' + match[1];
+    } else if (translated == null && (match = /^아날렘마 (.+)시\(KST\)$/.exec(key))){
+      translated = 'Analemma · ' + match[1] + ':00 KST';
+    } else if (translated == null && (match = /^구속 참조 선택: (.+)$/.exec(key))){
+      translated = 'Constraint reference selected: ' + match[1];
+    } else if (translated == null && (match = /^"(.+)" 프로젝트를 닫습니다\. 계속할까요\?$/.exec(key))){
+      translated = 'Close project "' + match[1] + '"?';
+    } else if (translated == null && (match = /^가져오기 · 건물 (\d+)개 · 영역 (.+)$/.exec(key))){
+      translated = 'Import · ' + match[1] + ' buildings · extent ' + match[2];
+    } else if (translated == null && (match = /^(\d+)개 프로젝트를 새 탭으로 열었습니다$/.exec(key))){
+      translated = 'Opened ' + match[1] + ' projects in new tabs.';
+    } else if (translated == null && (match = /^열기 실패: (.+)$/.exec(key))){
+      translated = 'Open failed: ' + match[1];
+    } else if (translated == null && (match = /^원점 (.+)$/.exec(key))){
+      translated = 'Origin ' + match[1];
+    }
+    return translated == null ? text : leading + translated + trailing;
+  }
+
+  function localizeTextNode(node){
+    const parent = node.parentElement;
+    if (!parent || parent.closest('script, style, noscript, [data-i18n-ignore]')){
+      return;
+    }
+    const current = node.nodeValue;
+    let state = localizedTextState.get(node);
+    if (!state || current !== state.rendered){
+      state = { original:current, rendered:current };
+      localizedTextState.set(node, state);
+    }
+    const next = uiLanguage === 'en' ? translateLocaleString(state.original) : state.original;
+    if (node.nodeValue !== next){
+      state.rendered = next;
+      node.nodeValue = next;
+    } else {
+      state.rendered = next;
+    }
+  }
+
+  function localizeAttributes(element){
+    if (element.closest('[data-i18n-ignore]')){
+      return;
+    }
+    let states = localizedAttributeState.get(element);
+    localizedAttributes.forEach(name => {
+      if (!element.hasAttribute(name)){
+        return;
+      }
+      if (!states){
+        states = new Map();
+        localizedAttributeState.set(element, states);
+      }
+      const current = element.getAttribute(name);
+      let state = states.get(name);
+      if (!state || current !== state.rendered){
+        state = { original:current, rendered:current };
+        states.set(name, state);
+      }
+      const next = uiLanguage === 'en' ? translateLocaleString(state.original) : state.original;
+      if (current !== next){
+        state.rendered = next;
+        element.setAttribute(name, next);
+      } else {
+        state.rendered = next;
+      }
+    });
+  }
+
+  function localizeSubtree(root){
+    if (!root){
+      return;
+    }
+    if (root.nodeType === Node.TEXT_NODE){
+      localizeTextNode(root);
+      return;
+    }
+    if (root.nodeType === Node.ELEMENT_NODE){
+      localizeAttributes(root);
+    }
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()){
+      localizeTextNode(walker.currentNode);
+    }
+    if (root.querySelectorAll){
+      root.querySelectorAll('*').forEach(localizeAttributes);
+    }
+  }
+
+  function updateLanguageButton(){
+    const button = document.getElementById('languageBtn');
+    if (!button){
+      return;
+    }
+    const english = uiLanguage === 'en';
+    button.textContent = english ? 'EN' : 'KO';
+    button.title = english ? 'Switch to Korean' : 'Switch to English';
+    button.setAttribute('aria-label', button.title);
+  }
+
+  function setUiLanguage(language){
+    uiLanguage = language === 'en' ? 'en' : 'ko';
+    document.documentElement.lang = uiLanguage;
+    try {
+      localStorage.setItem('lighton_language', uiLanguage);
+    } catch (error){
+      console.warn('Could not save language preference', error);
+    }
+    updateLanguageButton();
+    localizeSubtree(document.body);
+    if (localizationAppReady){
+      refreshLocalizedCanvases(true);
+    }
+  }
+
+  function refreshLocalizedCanvases(refreshSceneLabels = false){
+    if (refreshSceneLabels){
+      updateCubeTheme();
+      buildPaths();
+    }
+    renderWindPlanView();
+    if (typeof drawPointChart === 'function'){
+      drawPointChart(window.__lightOnLastPointChartId || null);
+    }
+    if (typeof drawFarmChart === 'function'){
+      drawFarmChart();
+    }
+    if (typeof SK !== 'undefined' && SK && typeof skDraw === 'function'){
+      skDraw();
+    }
+  }
+
+  function installLocalization(){
+    if (languageInstalled){
+      return;
+    }
+    languageInstalled = true;
+    try {
+      uiLanguage = localStorage.getItem('lighton_language') === 'en' ? 'en' : 'ko';
+    } catch (error){
+      console.warn('Could not read language preference', error);
+    }
+    document.documentElement.lang = uiLanguage;
+    const button = document.getElementById('languageBtn');
+    if (button){
+      button.addEventListener('click', () => {
+        setUiLanguage(uiLanguage === 'en' ? 'ko' : 'en');
+      });
+    }
+    updateLanguageButton();
+    localizeSubtree(document.body);
+    languageObserver = new MutationObserver(records => {
+      records.forEach(record => {
+        if (record.type === 'characterData'){
+          localizeTextNode(record.target);
+        } else if (record.type === 'attributes'){
+          localizeAttributes(record.target);
+        } else {
+          record.addedNodes.forEach(localizeSubtree);
+        }
+      });
+    });
+    languageObserver.observe(document.body, {
+      subtree:true,
+      childList:true,
+      characterData:true,
+      attributes:true,
+      attributeFilter:localizedAttributes
+    });
+    updateLanguageButton();
+  }
+
+  installLocalization();
 
   retry.addEventListener('click', () => location.reload());
 
@@ -9401,7 +10537,7 @@ function setProjection(mode){
 function createOrbitControls(object, target){
   const orbit = new THREE.OrbitControls(object, $('glcanvas'));
   orbit.target.copy(target);
-  orbit.enableDamping = true;
+  orbit.enableDamping = projMode === 'ortho';
   orbit.dampingFactor = 0.08;
   orbit.maxPolarAngle = Math.PI / 2 - 0.004;
   orbit.maxDistance = Infinity;
@@ -13200,7 +14336,11 @@ $('ptTable').addEventListener('click', e => {
   }
 });
 
+let lastPointChartId = null;
+
 function drawPointChart(pid){
+  lastPointChartId = pid;
+  window.__lightOnLastPointChartId = pid;
   const cv = $('ptChart');
   const x = cv.getContext('2d');
   const P = PAL();
@@ -21140,6 +22280,9 @@ function boot(){
     startupMessage,
     4200
   );
+  localizationAppReady = true;
+  localizeSubtree(document.body);
+  refreshLocalizedCanvases(uiLanguage === 'en');
 }
 
 
