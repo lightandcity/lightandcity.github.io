@@ -464,6 +464,26 @@ body.nobottom #splitB{
   left:0;
   display:block;
 }
+#windPlanCanvas{
+  display:none;
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:4;
+  touch-action:none;
+  cursor:grab;
+}
+#view3d.wind-plan-mode #windPlanCanvas{ display:block; }
+#view3d.wind-plan-mode #glcanvas{ visibility:hidden; }
+#view3d.wind-plan-mode #hud,
+#view3d.wind-plan-mode #faceBadge,
+#view3d.wind-plan-mode #hint,
+#view3d.wind-plan-mode #compassCv,
+#view3d.wind-plan-mode #padBadge,
+#view3d.wind-plan-mode #sketchOv{
+  display:none !important;
+}
 #hud{
   position:absolute;
   top:8px;
@@ -2882,6 +2902,15 @@ th { background: var(--surface2); }
   background: #f2f0f0;
   color: var(--cad-key);
 }
+html:not([data-theme="light"]) #projAdd {
+  background: var(--cad-key);
+  color: var(--cad-key-ink);
+  border-right-color: var(--cad-key-edge);
+}
+html:not([data-theme="light"]) #projAdd:hover {
+  background: var(--cad-key-hover);
+  color: var(--cad-key-ink);
+}
 .ptab .pd,
 .ptab.on .pd {
   background: #9e999a;
@@ -2890,6 +2919,168 @@ th { background: var(--surface2); }
   background: var(--surface);
   color: var(--txt);
   box-shadow: inset 0 -2px #70696b;
+}
+
+/* Neutral workspace palette; the brand mark is the only burgundy element. */
+:root {
+  --cad-key: #666a70;
+  --cad-key-hover: #777c83;
+  --cad-key-edge: #8d9299;
+  --cad-key-ink: #ffffff;
+  --cad-focus: #bcc1c8;
+  --cad-section: #26282b;
+  --cad-input: #111315;
+  --selection-surface: #34373b;
+  --selection-line: #5c6066;
+  --brand: var(--cad-key);
+  --brand2: var(--cad-key-edge);
+  --brand3: var(--cad-key-edge);
+  --brand4: var(--cad-key-edge);
+  --accent: #c6c9ce;
+  --info: #c6c9ce;
+  --bg: #111214;
+  --bg2: #17191b;
+  --surface: #1c1e21;
+  --surface2: #242629;
+  --overlay: #303337;
+  --line: #36393d;
+  --line2: #4c5055;
+  --txt: #eceef0;
+  --sub: #c1c4c8;
+  --dim: #989da3;
+  --acid: var(--sub);
+  --mag: var(--sub);
+  --amber: var(--sub);
+  --cyan: var(--sub);
+  --violet: var(--sub);
+  --ok: #b5bbc1;
+  --warn: #aeb3b9;
+  --danger: #aeb3b9;
+}
+
+html[data-theme="light"] {
+  --cad-key: #4f5358;
+  --cad-key-hover: #3c4045;
+  --cad-key-edge: #71767d;
+  --cad-key-ink: #ffffff;
+  --cad-focus: #555b62;
+  --cad-section: #f2f3f4;
+  --cad-input: #ffffff;
+  --selection-surface: #e6e8ea;
+  --selection-line: #c1c5c9;
+  --brand: var(--cad-key);
+  --brand2: var(--cad-key-edge);
+  --brand3: var(--cad-key-edge);
+  --brand4: var(--cad-key-edge);
+  --accent: #565b61;
+  --info: #565b61;
+  --bg: #f3f4f5;
+  --bg2: #fafafa;
+  --surface: #ffffff;
+  --surface2: #f3f4f5;
+  --overlay: #e8eaec;
+  --line: #dfe2e5;
+  --line2: #c3c7cb;
+  --txt: #24272b;
+  --sub: #565b62;
+  --dim: #7e848b;
+  --ok: #5c6268;
+  --warn: #656b72;
+  --danger: #656b72;
+}
+
+#top {
+  color: var(--txt);
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  box-shadow: none;
+}
+#top::after { display: none; }
+#top .logo { color: var(--txt); }
+#top .cad-mark {
+  color: #fff;
+  background: #430000;
+  border-color: rgba(67,0,0,.24);
+  box-shadow: none;
+}
+#top .docname {
+  color: var(--sub);
+  border-left-color: var(--line2);
+}
+#top .cad-menu > summary {
+  color: var(--sub);
+  border-color: transparent;
+  background: transparent;
+}
+#top .cad-menu[open] > summary,
+#top .cad-menu > summary:hover {
+  color: var(--txt);
+  border-color: var(--line);
+  background: var(--overlay);
+}
+#top .cad-global-search {
+  color: var(--sub);
+  background: var(--bg2);
+  border-color: var(--line2);
+  border-radius: 5px;
+  box-shadow: none;
+}
+#top .cad-global-search > svg { color: var(--dim); }
+#top .cad-global-search input { color: var(--txt); }
+#top .cad-global-search input::placeholder { color: var(--dim); }
+#top .cad-global-search:focus-within {
+  border-color: var(--cad-focus);
+  box-shadow: 0 0 0 2px var(--overlay);
+}
+#top .navbtn {
+  color: var(--sub);
+  border-color: transparent;
+  background: transparent;
+}
+#top .navbtn:hover,
+#top .navbtn.on {
+  color: var(--txt);
+  border-color: var(--line);
+  background: var(--overlay);
+}
+#projbar { background: var(--surface2); }
+html[data-theme="light"] #projbar { background: var(--surface2); }
+html[data-theme="light"] #projAdd,
+html:not([data-theme="light"]) #projAdd {
+  color: var(--txt);
+  background: var(--surface2);
+  border-right-color: var(--line);
+}
+html[data-theme="light"] #projAdd:hover,
+html:not([data-theme="light"]) #projAdd:hover {
+  color: var(--txt);
+  background: var(--overlay);
+}
+.ptab.on { box-shadow: inset 0 -2px var(--line2); }
+#objTree {
+  border: 0;
+  background: transparent;
+}
+.cad-section { box-shadow: none; }
+.cad-section > summary::before { color: var(--dim); }
+#progress,
+.splitter:hover,
+::-webkit-scrollbar-thumb:hover {
+  background: var(--cad-key-edge);
+}
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"] {
+  accent-color: var(--cad-key-edge);
+}
+#osmMap .ol-map-base-carto-light canvas {
+  filter: grayscale(1) brightness(1.08) contrast(.9);
+}
+#osmMap .ol-map-base-carto-dark canvas {
+  filter: grayscale(1) invert(1) brightness(.66) contrast(1.05);
+}
+#osmMap .ol-map-base-voyager canvas {
+  filter: saturate(.72);
 }
 </style>
 </head>
@@ -3191,7 +3382,6 @@ th { background: var(--surface2); }
   <div class="cad-global-search" role="search" aria-label="객체 검색">
     <svg class="icn" aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/></svg>
     <input id="cadGlobalSearch" type="search" aria-label="객체 검색" aria-keyshortcuts="Control+K" placeholder="객체 검색">
-    <kbd>Ctrl K</kbd>
   </div>
   <div class="cad-header-actions">
   <button
@@ -3393,6 +3583,9 @@ th { background: var(--surface2); }
     id="view3d">
     <canvas
     id="glcanvas"></canvas>
+    <canvas
+    id="windPlanCanvas"
+    aria-label="선택 높이의 평면 바람 유선"></canvas>
     <div
     id="hud"></div>
     <div
@@ -4268,7 +4461,24 @@ th { background: var(--surface2); }
         <div class="row">
           <label style="min-width:auto"><input type="checkbox" id="windSpeedLabelsChk" checked>풍속 라벨 표시</label>
         </div>
-        <div id="windStatus" class="note">계산을 시작하면 3D 바람길이 표시됩니다.</div>
+        <div class="row">
+          <label for="windDisplayMode">표시 방식</label>
+          <select id="windDisplayMode">
+            <option value="3d">3D 유선</option>
+            <option value="plan">평면 유선</option>
+          </select>
+          <button type="button" id="windPlanFitBtn">평면도 맞춤</button>
+        </div>
+        <div class="row">
+          <label style="min-width:auto"><input type="checkbox" id="windSurfaceChk">3D 속도 분포면</label>
+        </div>
+        <div class="row">
+          <label for="windSurfaceTransparency">분포면 투명도</label>
+          <input type="range" id="windSurfaceTransparency" min="0" max="100" step="1" value="75" aria-label="분포면 투명도 0에서 100퍼센트" style="flex:1;min-width:70px">
+          <span class="small" id="windSurfaceTransparencyValue">75%</span>
+        </div>
+        <p class="note">평면 유선은 휠로 확대하고 드래그해 이동합니다.</p>
+        <div id="windStatus" class="note">시뮬레이션을 실행하면 선택한 표현 방식으로 바람길을 표시합니다.</div>
         <div id="windStats" class="note"></div>
         <div class="row" style="gap:7px">
           <span class="small">정체·맴돌이</span>
@@ -4656,14 +4866,18 @@ th { background: var(--surface2); }
             <option
     value="osm">OSM 표준</option>
             <option
-    value="carto-light">CARTO 라이트</option>
+    value="carto-light">회색 라이트</option>
             <option
-    value="carto-dark">CARTO 다크</option>
+    value="carto-dark">회색 다크</option>
             <option
-    value="voyager">CARTO Voyager</option>
+    value="voyager">스트리트</option>
             <option
     value="esri">위성 Esri</option>
           </select>
+        </div>
+        <div class="row">
+          <label style="min-width:auto"><input type="checkbox" id="mapLabelsChk">지도 라벨 표시</label>
+          <span class="small">끄면 건물·GIS 이름을 숨깁니다. 배경지도 라벨은 지도 종류에 따라 표시됩니다.</span>
         </div>
         <div
     class="row">
@@ -8101,6 +8315,9 @@ let windTimer = 0;
 let windRunToken = 0;
 let windParticles = [];
 let windVectorMesh = null;
+let windPlanResult = null;
+let windPlanViewport = { zoom:1, offsetX:0, offsetY:0 };
+let windPlanDrag = null;
 let sunMarker;
 let pickables = [];
 let drag = null;
@@ -8137,7 +8354,7 @@ function projSnapshot(){
   /* 지도 모듈은 비공개 스코프 → 접근자로 상태를 읽습니다. */
   const ms = window.getMapState
     ? window.getMapState()
-    : { map3dOn:false, baseKind:'topo', mapView:null };
+    : { map3dOn:false, baseKind:'topo', mapView:null, mapLabels:false };
   return {
     model:JSON.parse(JSON.stringify(S)),
     sel:sel ? { type:sel.type, id:sel.id } : null,
@@ -8149,6 +8366,7 @@ function projSnapshot(){
     /* 프로젝트별 지도 상태 — 탭마다 완전히 분리됩니다. */
     map3dOn:ms.map3dOn,
     baseKind:ms.baseKind,
+    mapLabels:ms.mapLabels,
     mapView:ms.mapView,
     cam:THREEOK ? {
       pos:activeCam.position.toArray(),
@@ -8174,6 +8392,7 @@ function saveActiveProj(){
   p.tileRegion = snap.tileRegion;
   p.map3dOn = snap.map3dOn;
   p.baseKind = snap.baseKind;
+  p.mapLabels = snap.mapLabels;
   p.mapView = snap.mapView;
   p.cam = snap.cam;
   p.face = snap.face;
@@ -8192,6 +8411,7 @@ function persistProjects(){
       tileRegion:p.tileRegion,
       map3dOn:!!p.map3dOn,
       baseKind:p.baseKind || 'topo',
+      mapLabels:p.mapLabels === true,
       mapView:p.mapView || null,
       timeMin:p.timeMin
     }));
@@ -8358,6 +8578,9 @@ function loadProj(id){
   /* 이 프로젝트의 지도 상태 복원: 타일 켜짐/꺼짐, 배경지도 종류.
      타일 로드는 resetMapForProject 가 한 번만 수행합니다. */
   $('map3dChk').checked = !!p.map3dOn;
+  if (window.setProjectMapLabels){
+    window.setProjectMapLabels(p.mapLabels === true);
+  }
   if (window.setProjectBaseKind){
     window.setProjectBaseKind(p.baseKind);
   }
@@ -9518,6 +9741,7 @@ function onResize(skipCameraFit = false){
   } else {
     fitCameraToModel();
   }
+  renderWindPlanView();
 }
 
 function bldMesh(b){
@@ -10201,6 +10425,247 @@ function windColor(ratio, target){
   return (target || new THREE.Color()).setHSL(hue, 0.92, 0.5);
 }
 
+function windPlanColor(ratio){
+  const hue = 240 * (1 - clamp(ratio, 0, 2.2) / 2.2);
+  return 'hsl(' + hue + ', 88%, 48%)';
+}
+
+function windSurfaceLayerOpacity(layerCount){
+  const transparency = clamp(
+    parseFloat($('windSurfaceTransparency').value) || 0,
+    0,
+    100
+  ) / 100;
+  return 1 - Math.pow(transparency, 1 / Math.max(1, layerCount));
+}
+
+function updateWindSurfaceTransparency(){
+  const transparency = clamp(
+    parseFloat($('windSurfaceTransparency').value) || 0,
+    0,
+    100
+  );
+  $('windSurfaceTransparencyValue').textContent = Math.round(transparency) + '%';
+  if (!gWind){
+    return;
+  }
+  gWind.traverse(object => {
+    if (object.userData && object.userData.windSurface && object.material){
+      object.material.opacity = windSurfaceLayerOpacity(object.userData.windLayerCount);
+    }
+  });
+}
+
+function renderWindPlanView(){
+  const canvas = $('windPlanCanvas');
+  const mode = $('windDisplayMode');
+  const view = $('view3d');
+  if (!canvas || !mode || !view){
+    return;
+  }
+  const active = mode.value === 'plan';
+  view.classList.toggle('wind-plan-mode', active);
+  if (!active){
+    return;
+  }
+  const rect = canvas.getBoundingClientRect();
+  const width = Math.max(1, rect.width);
+  const height = Math.max(1, rect.height);
+  const ratio = Math.min(window.devicePixelRatio || 1, 2);
+  if (canvas.width !== Math.round(width * ratio)
+    || canvas.height !== Math.round(height * ratio)){
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+  }
+  const ctx = canvas.getContext('2d');
+  if (!ctx){
+    return;
+  }
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  ctx.fillStyle = '#f6f7f8';
+  ctx.fillRect(0, 0, width, height);
+  ctx.font = '12px "Segoe UI", sans-serif';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#24282e';
+  ctx.fillText('수평 바람 유선', 20, 23);
+
+  if (!windPlanResult){
+    ctx.fillStyle = '#6d737b';
+    ctx.textAlign = 'center';
+    ctx.fillText('시뮬레이션을 실행하면 평면 유선이 표시됩니다.', width / 2, height / 2);
+    ctx.textAlign = 'left';
+    return;
+  }
+
+  const { field, paths, height: windHeight } = windPlanResult;
+  const model = field.model;
+  const bounds = model.bounds;
+  const spanX = Math.max(1, bounds[2] - bounds[0]);
+  const spanY = Math.max(1, bounds[3] - bounds[1]);
+  const fitScale = Math.max(0.01, Math.min(
+    (width - 100) / spanX,
+    (height - 90) / spanY
+  ));
+  const scale = fitScale * windPlanViewport.zoom;
+  const centerX = (bounds[0] + bounds[2]) / 2;
+  const centerY = (bounds[1] + bounds[3]) / 2;
+  const project = (x, y) => [
+    width / 2 + windPlanViewport.offsetX + (x - centerX) * scale,
+    height / 2 + windPlanViewport.offsetY - (y - centerY) * scale
+  ];
+
+  const rawGrid = 48 / scale;
+  const magnitude = Math.pow(10, Math.floor(Math.log10(Math.max(rawGrid, 0.001))));
+  const normalizedGrid = rawGrid / magnitude;
+  const gridStep = (normalizedGrid <= 1 ? 1 : normalizedGrid <= 2 ? 2 : normalizedGrid <= 5 ? 5 : 10) * magnitude;
+  ctx.strokeStyle = '#e5e8eb';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = Math.ceil(bounds[0] / gridStep) * gridStep; x <= bounds[2]; x += gridStep){
+    const point = project(x, centerY);
+    ctx.moveTo(point[0], 0);
+    ctx.lineTo(point[0], height);
+  }
+  for (let y = Math.ceil(bounds[1] / gridStep) * gridStep; y <= bounds[3]; y += gridStep){
+    const point = project(centerX, y);
+    ctx.moveTo(0, point[1]);
+    ctx.lineTo(width, point[1]);
+  }
+  ctx.stroke();
+
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  paths.forEach(path => {
+    ctx.lineWidth = 1.15;
+    ctx.globalAlpha = 0.9;
+    for (let i = 1; i < path.length; i++){
+      const start = project(path[i - 1][0], path[i - 1][1]);
+      const end = project(path[i][0], path[i][1]);
+      ctx.strokeStyle = windPlanColor((path[i - 1][2] + path[i][2]) / 2);
+      ctx.beginPath();
+      ctx.moveTo(start[0], start[1]);
+      ctx.lineTo(end[0], end[1]);
+      ctx.stroke();
+      const arrowStep = Math.max(12, Math.floor(path.length / 5));
+      if (i % arrowStep === 0){
+        const angle = Math.atan2(end[1] - start[1], end[0] - start[0]);
+        const size = 4;
+        ctx.fillStyle = ctx.strokeStyle;
+        ctx.beginPath();
+        ctx.moveTo(end[0], end[1]);
+        ctx.lineTo(
+          end[0] - Math.cos(angle - 0.55) * size,
+          end[1] - Math.sin(angle - 0.55) * size
+        );
+        ctx.lineTo(
+          end[0] - Math.cos(angle + 0.55) * size,
+          end[1] - Math.sin(angle + 0.55) * size
+        );
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+  });
+  ctx.globalAlpha = 1;
+
+  model.obstacles.forEach(obstacle => {
+    [obstacle.outer].concat(obstacle.holes || []).forEach((ring, ringIndex) => {
+      if (!ring || ring.length < 3){
+        return;
+      }
+      ctx.beginPath();
+      ring.forEach((point, index) => {
+        const screen = project(point[0], point[1]);
+        if (index === 0){
+          ctx.moveTo(screen[0], screen[1]);
+        } else {
+          ctx.lineTo(screen[0], screen[1]);
+        }
+      });
+      ctx.closePath();
+      ctx.fillStyle = ringIndex === 0 ? '#8b9097' : '#f6f7f8';
+      ctx.fill();
+      ctx.strokeStyle = '#515860';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    });
+  });
+
+  ctx.textAlign = 'left';
+  ctx.font = '12px "Segoe UI", sans-serif';
+  ctx.fillStyle = '#24282e';
+  ctx.fillText(
+    '높이 ' + windHeight + ' m  ·  방위 ' + $('windDirection').value + '°  ·  ' + paths.length + '개 유선',
+    20,
+    44
+  );
+
+  const legendX = 20;
+  const legendY = Math.max(76, height - 148);
+  const legendHeight = Math.min(108, Math.max(55, height - legendY - 35));
+  const legendMax = Math.min(field.maxSpeed, field.baseSpeed * 2.2);
+  const legendRatio = clamp(legendMax / field.baseSpeed, 0, 2.2);
+  const gradient = ctx.createLinearGradient(0, legendY + legendHeight, 0, legendY);
+  gradient.addColorStop(0, windPlanColor(0));
+  gradient.addColorStop(0.45, windPlanColor(legendRatio * 0.45));
+  gradient.addColorStop(1, windPlanColor(legendRatio));
+  ctx.fillStyle = gradient;
+  ctx.fillRect(legendX, legendY, 12, legendHeight);
+  ctx.strokeStyle = '#737a82';
+  ctx.lineWidth = 0.75;
+  ctx.strokeRect(legendX, legendY, 12, legendHeight);
+  ctx.font = '10px "Segoe UI", sans-serif';
+  ctx.fillStyle = '#3a4047';
+  ctx.textAlign = 'left';
+  ctx.fillText(
+    (field.maxSpeed > field.baseSpeed * 2.2 ? '≥' : '') + legendMax.toFixed(1) + ' m/s',
+    legendX + 18,
+    legendY + 2
+  );
+  ctx.fillText('0 m/s', legendX + 18, legendY + legendHeight - 2);
+  ctx.fillText('풍속', legendX, legendY - 12);
+
+  const compassX = width - 34;
+  const compassY = 38;
+  ctx.strokeStyle = '#41474e';
+  ctx.fillStyle = '#41474e';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(compassX, compassY + 10);
+  ctx.lineTo(compassX, compassY - 8);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(compassX, compassY - 10);
+  ctx.lineTo(compassX - 4, compassY - 3);
+  ctx.lineTo(compassX + 4, compassY - 3);
+  ctx.closePath();
+  ctx.fill();
+  ctx.textAlign = 'center';
+  ctx.font = '10px "Segoe UI", sans-serif';
+  ctx.fillText('N', compassX, compassY - 20);
+
+  const rawScale = 72 / scale;
+  const scaleMagnitude = Math.pow(10, Math.floor(Math.log10(Math.max(rawScale, 0.001))));
+  const normalizedScale = rawScale / scaleMagnitude;
+  const scaleMeters = (normalizedScale <= 1 ? 1 : normalizedScale <= 2 ? 2 : normalizedScale <= 5 ? 5 : 10) * scaleMagnitude;
+  const scalePixels = scaleMeters * scale;
+  const scaleX = width - scalePixels - 24;
+  const scaleY = height - 22;
+  ctx.strokeStyle = '#353a40';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(scaleX, scaleY);
+  ctx.lineTo(scaleX + scalePixels, scaleY);
+  ctx.moveTo(scaleX, scaleY - 4);
+  ctx.lineTo(scaleX, scaleY + 3);
+  ctx.moveTo(scaleX + scalePixels, scaleY - 4);
+  ctx.lineTo(scaleX + scalePixels, scaleY + 3);
+  ctx.stroke();
+  ctx.fillStyle = '#353a40';
+  ctx.textAlign = 'center';
+  ctx.fillText(scaleMeters + ' m', scaleX + scalePixels / 2, scaleY - 10);
+}
+
 function renderWindLayer(
   targetGroup,
   field,
@@ -10249,11 +10714,14 @@ function renderWindLayer(
   const surface = new THREE.Mesh(surfaceGeometry, new THREE.MeshBasicMaterial({
     vertexColors:true,
     transparent:true,
-    opacity:clamp(0.3 / layerCount, 0.006, 0.22),
+    opacity:windSurfaceLayerOpacity(layerCount),
     side:THREE.DoubleSide,
     depthWrite:false
   }));
   surface.renderOrder = 3;
+  surface.userData.windSurface = true;
+  surface.userData.windLayerCount = layerCount;
+  surface.visible = $('windSurfaceChk').checked;
   targetGroup.add(surface);
   const linePositions = [];
   const lineColors = [];
@@ -10494,6 +10962,8 @@ function runWindSimulation(){
   gWind.visible = false;
   windParticles = [];
   windVectorMesh = null;
+  windPlanResult = null;
+  renderWindPlanView();
   $('windStatus').textContent = '실제 3D 건물의 높이층 0/' + heights.length + ' 계산 중…';
   setTimeout(() => {
     if (runId !== windRunToken || !windSimEnabled){
@@ -10533,6 +11003,9 @@ function runWindSimulation(){
         field = solveWindField(model, direction, speed);
         paths = traceWindPaths(field);
         fieldCache.set(cacheKey, { field, paths });
+      }
+      if (layerIndex === 0){
+        windPlanResult = { field, paths, height };
       }
       const layerGroup = new THREE.Group();
       layerGroup.name = 'wind-layer-' + height + 'm';
@@ -10578,8 +11051,11 @@ function runWindSimulation(){
         + maxSpeed.toFixed(1) + 'm/s';
       $('windStatus').textContent = '완료 · ' + heights.length
         + '개 높이층에 3D 건물 단면을 반영했습니다.';
+      renderWindPlanView();
     } catch(error){
       clearWindGroup(resultGroup);
+      windPlanResult = null;
+      renderWindPlanView();
       $('windStatus').textContent = '바람길 계산 실패 · ' + error.message;
       $('windStats').textContent = '';
       console.error('바람길 시뮬레이션 오류', error);
@@ -19014,6 +19490,8 @@ function wireFloorModal(){
 }
 
 /* ---------- 레이아웃 ---------- */
+let layoutMapView = null;
+
 function applyLayout(){
   const L = window._layout || {
     tools:true,
@@ -19023,6 +19501,12 @@ function applyLayout(){
     panelw:378,
     bottomh:68
   };
+  const activeTab = document.querySelector('.tab.on');
+  const mapTabActive = !!activeTab && activeTab.dataset.tab === 'map';
+  const panelWasHidden = document.body.classList.contains('nopanel');
+  if (!panelWasHidden && !L.panel && mapTabActive && window.getMapState){
+    layoutMapView = window.getMapState().mapView;
+  }
   document.body.classList.toggle('notools', !L.tools);
   document.body.classList.toggle('nopanel', !L.panel);
   document.body.classList.toggle('nobottom', !L.bottom);
@@ -19039,14 +19523,14 @@ function applyLayout(){
     localStorage.setItem('lighton_layout', JSON.stringify({ ...L, cadLayoutVersion:3 }));
   } catch(e){}
   setTimeout(() => {
-    onResize();
+    onResize(true);
     if (SK){
       skResize();
       skDraw();
     }
-    const onTab = document.querySelector('.tab.on');
-    if (window.onMapTabShown && onTab && onTab.dataset.tab === 'map'){
-      window.onMapTabShown();
+    if (window.onMapTabShown && mapTabActive && L.panel){
+      window.onMapTabShown(true, layoutMapView);
+      layoutMapView = null;
     }
   }, 30);
 }
@@ -19173,6 +19657,8 @@ function wire(){
     gWind.visible = false;
     windParticles = [];
     windVectorMesh = null;
+    windPlanResult = null;
+    renderWindPlanView();
     $('windRunBtn').textContent = '실시간 계산 시작';
     $('windStatus').textContent = '바람길 표시를 껐습니다.';
     $('windStats').textContent = '';
@@ -19185,6 +19671,68 @@ function wire(){
       }
     });
   });
+  $('windDisplayMode').addEventListener('change', renderWindPlanView);
+  $('windPlanFitBtn').addEventListener('click', () => {
+    windPlanViewport = { zoom:1, offsetX:0, offsetY:0 };
+    renderWindPlanView();
+  });
+  $('windSurfaceChk').addEventListener('change', () => {
+    if (gWind){
+      gWind.traverse(object => {
+        if (object.userData && object.userData.windSurface){
+          object.visible = $('windSurfaceChk').checked;
+        }
+      });
+    }
+  });
+  $('windSurfaceTransparency').addEventListener('input', updateWindSurfaceTransparency);
+  const windPlanCanvas = $('windPlanCanvas');
+  windPlanCanvas.addEventListener('pointerdown', event => {
+    if ($('windDisplayMode').value !== 'plan'){
+      return;
+    }
+    windPlanDrag = {
+      pointerId:event.pointerId,
+      x:event.clientX,
+      y:event.clientY,
+      offsetX:windPlanViewport.offsetX,
+      offsetY:windPlanViewport.offsetY
+    };
+    windPlanCanvas.setPointerCapture(event.pointerId);
+    windPlanCanvas.style.cursor = 'grabbing';
+  });
+  windPlanCanvas.addEventListener('pointermove', event => {
+    if (!windPlanDrag || windPlanDrag.pointerId !== event.pointerId){
+      return;
+    }
+    windPlanViewport.offsetX = windPlanDrag.offsetX + event.clientX - windPlanDrag.x;
+    windPlanViewport.offsetY = windPlanDrag.offsetY + event.clientY - windPlanDrag.y;
+    renderWindPlanView();
+  });
+  const endWindPlanDrag = event => {
+    if (windPlanDrag && windPlanDrag.pointerId === event.pointerId){
+      windPlanDrag = null;
+      windPlanCanvas.style.cursor = 'grab';
+    }
+  };
+  windPlanCanvas.addEventListener('pointerup', endWindPlanDrag);
+  windPlanCanvas.addEventListener('pointercancel', endWindPlanDrag);
+  windPlanCanvas.addEventListener('wheel', event => {
+    if ($('windDisplayMode').value !== 'plan'){
+      return;
+    }
+    event.preventDefault();
+    const rect = windPlanCanvas.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    const previousZoom = windPlanViewport.zoom;
+    const nextZoom = clamp(previousZoom * Math.exp(-event.deltaY * 0.001), 0.5, 12);
+    const zoomFactor = nextZoom / previousZoom;
+    windPlanViewport.offsetX = x - (x - windPlanViewport.offsetX) * zoomFactor;
+    windPlanViewport.offsetY = y - (y - windPlanViewport.offsetY) * zoomFactor;
+    windPlanViewport.zoom = nextZoom;
+    renderWindPlanView();
+  }, { passive:false });
   const syncWindDirection = value => {
     const parsed = Number(value);
     if (!Number.isFinite(parsed)){
@@ -20450,6 +20998,7 @@ function boot(){
           tileRegion:p.tileRegion || null,
           map3dOn:!!p.map3dOn,
           baseKind:p.baseKind || 'topo',
+          mapLabels:p.mapLabels === true,
           mapView:p.mapView || null,
           cam:null,
           face:null,
@@ -20486,6 +21035,7 @@ function boot(){
       },
       map3dOn:true,
       baseKind:'topo',
+      mapLabels:false,
       mapView:null,
       cam:null,
       face:null,
@@ -20552,6 +21102,9 @@ function boot(){
     );
   }
   /* 저장된 프로젝트의 지도 상태 복원 (배경지도 종류 + 바닥 타일) */
+  if (window.setProjectMapLabels){
+    window.setProjectMapLabels(cur.mapLabels === true);
+  }
   if (window.setProjectBaseKind){
     window.setProjectBaseKind(cur.baseKind);
   }
@@ -21010,6 +21563,7 @@ let drawInter = null;
 let mapInited = false;
 let analyzer = null;
 let baseKind = 'topo';
+let mapLabelsVisible = false;
 let navLock = null;
 let navTimer = 0;
 let addrResults = [];
@@ -21245,14 +21799,8 @@ function lockNav(s){
 }
 
 function baseUrl(k){
-  if (k === 'carto-dark'){
-    return 'https://{a-c}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png';
-  }
-  if (k === 'carto-light'){
-    return 'https://{a-c}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png';
-  }
-  if (k === 'voyager'){
-    return 'https://{a-c}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png';
+  if (k === 'carto-dark' || k === 'carto-light' || k === 'voyager'){
+    return 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
   }
   if (k === 'osm'){
     return 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -21263,7 +21811,33 @@ function baseUrl(k){
   return 'https://{a-c}.tile.opentopomap.org/{z}/{x}/{y}.png';
 }
 
+function mapTileFilter(k){
+  if (k === 'carto-light'){
+    return 'grayscale(1) brightness(1.08) contrast(.9)';
+  }
+  if (k === 'carto-dark'){
+    return 'grayscale(1) invert(1) brightness(.66) contrast(1.05)';
+  }
+  if (k === 'voyager'){
+    return 'saturate(.72)';
+  }
+  return 'none';
+}
+
+function clampMap3dZoom(){
+  const control = $('map3dZoom');
+  const maxZoom = baseKind === 'topo' ? 17 : 18;
+  const requested = parseInt(control.value, 10) || tileRegion.zoom || 16;
+  const zoom = Math.min(requested, maxZoom);
+  control.value = String(zoom);
+  tileRegion.zoom = zoom;
+  return zoom;
+}
+
 function baseAttrib(k){
+  if (k === 'carto-light' || k === 'carto-dark' || k === 'voyager'){
+    return '© OpenStreetMap contributors';
+  }
   if (k === 'osm'){
     return '© OpenStreetMap contributors';
   }
@@ -21273,12 +21847,15 @@ function baseAttrib(k){
   if (k === 'topo'){
     return '© OpenStreetMap contributors, SRTM · © OpenTopoMap (CC-BY-SA)';
   }
-  return '© OpenStreetMap contributors © CARTO';
+  return '© OpenStreetMap contributors';
 }
 
 function makeBase(){
   const k = baseKind;
-  const src = (k === 'osm')
+  const src = (k === 'osm'
+      || k === 'carto-light'
+      || k === 'carto-dark'
+      || k === 'voyager')
     ? new ol.source.OSM({ crossOrigin:'anonymous' })
     : new ol.source.XYZ({
         url:baseUrl(k),
@@ -21286,11 +21863,15 @@ function makeBase(){
         crossOrigin:'anonymous',
         maxZoom:k === 'topo' ? 17 : 19
       });
-  return new ol.layer.Tile({ source:src });
+  return new ol.layer.Tile({
+    source:src,
+    className:'ol-layer ol-map-base ol-map-base-' + k
+  });
 }
 
 function setBase(k, noRefresh){
   baseKind = k;
+  clampMap3dZoom();
   if (map){
     map.getLayers().removeAt(0);
     baseLayer = makeBase();
@@ -21312,7 +21893,7 @@ function bldStyle(f){
       color:isSel ? '#ff5f56' : (inMulti ? '#4aa8ff' : col),
       width:isSel ? 3.2 : (inMulti ? 2.6 : 1.8)
     }),
-    text:new ol.style.Text({
+    text:mapLabelsVisible ? new ol.style.Text({
       text:f.get('name') || '',
       font:'bold 11px sans-serif',
       overflow:true,
@@ -21323,7 +21904,7 @@ function bldStyle(f){
         color:theme === 'dark' ? 'rgba(8,12,18,.88)' : 'rgba(255,255,255,.9)',
         width:3.2
       })
-    })
+    }) : null
   });
 }
 
@@ -21340,7 +21921,7 @@ function areaStyle(f){
         width:isSel ? 2.6 : 1.6,
         lineDash:[6, 4]
       }),
-      text:new ol.style.Text({
+      text:mapLabelsVisible ? new ol.style.Text({
         text:f.get('name') || '',
         font:'10px sans-serif',
         fill:new ol.style.Fill({ color:col }),
@@ -21348,7 +21929,7 @@ function areaStyle(f){
           color:theme === 'dark' ? 'rgba(8,12,18,.8)' : 'rgba(255,255,255,.85)',
           width:3
         })
-      })
+      }) : null
     });
   }
   return new ol.style.Style({
@@ -21358,7 +21939,7 @@ function areaStyle(f){
       width:isSel ? 3 : 1.5,
       lineDash:[8, 4]
     }),
-    text:new ol.style.Text({
+    text:mapLabelsVisible ? new ol.style.Text({
       text:f.get('name') || '',
       font:'10px sans-serif',
       fill:new ol.style.Fill({
@@ -21368,7 +21949,7 @@ function areaStyle(f){
         color:theme === 'dark' ? 'rgba(8,12,18,.8)' : 'rgba(255,255,255,.85)',
         width:3
       })
-    })
+    }) : null
   });
 }
 
@@ -21465,7 +22046,7 @@ function gisContextStyle(f){
     });
   }
   const name = f.get('gisName');
-  if (name && map && map.getView().getZoom() >= 17){
+  if (mapLabelsVisible && name && map && map.getView().getZoom() >= 17){
     style.text = new ol.style.Text({
       text:name,
       font:'bold 10px sans-serif',
@@ -22428,7 +23009,7 @@ async function refresh3DMap(){
     }
     return;
   }
-  const z = parseInt($('map3dZoom').value, 10) || tileRegion.zoom;
+  const z = clampMap3dZoom();
   const n = parseInt($('tileN').value, 10) || tileRegion.n;
   tileRegion.zoom = z;
   tileRegion.n = n;
@@ -22456,6 +23037,7 @@ async function refresh3DMap(){
   const x = cv.getContext('2d');
   x.fillStyle = theme === 'dark' ? '#141d27' : '#c4cedb';
   x.fillRect(0, 0, cv.width, cv.height);
+  x.filter = mapTileFilter(baseKind);
   const urlT = baseUrl(baseKind).replace('{a-c}', 'a');
   const jobs = [];
   for (let j = 0; j < n; j++){
@@ -22778,6 +23360,9 @@ window.applyMapTheme = function(){
     areaLayer.changed();
     contourLayer.changed();
     tagLayer.changed();
+    if (gisContextLayer){
+      gisContextLayer.changed();
+    }
   }
 };
 
@@ -22790,6 +23375,9 @@ window.mapGoOrigin = function(){
 /* 프로젝트 전환 시 지도 모듈 전체를 그 프로젝트의 상태로 리셋.
    p = 프로젝트 레코드 (map3dOn / baseKind / mapView / tileRegion) */
 window.resetMapForProject = function(p){
+  if (window.setProjectMapLabels){
+    window.setProjectMapLabels(p && p.mapLabels === true);
+  }
   /* 타일 평면·캐시는 프로젝트와 무관하게 먼저 비웁니다. */
   unload3DMap();
   /* 타일 입력·3D 타일은 2D 지도 초기화와 무관하게 이 프로젝트 것으로 동기화.
@@ -22839,6 +23427,7 @@ window.getMapState = function(){
   return {
     map3dOn:$('map3dChk').checked,
     baseKind,
+    mapLabels:mapLabelsVisible,
     mapInited,
     mapView:map
       ? {
@@ -22847,6 +23436,21 @@ window.getMapState = function(){
       }
       : null
   };
+};
+
+window.setProjectMapLabels = function(visible){
+  const next = visible === true;
+  const changed = mapLabelsVisible !== next;
+  mapLabelsVisible = next;
+  $('mapLabelsChk').checked = next;
+  if (changed && mapInited){
+    setBase(baseKind, true);
+    [bldLayer, areaLayer, gisContextLayer].forEach(layer => {
+      if (layer){
+        layer.changed();
+      }
+    });
+  }
 };
 
 /* 프로젝트별 배경지도 종류 복원 */
@@ -22890,25 +23494,36 @@ window.refresh3DMap = refresh3DMap;
 window.unload3DMap = unload3DMap;
 window.applyMapDim = applyMapDim;
 
-window.onMapTabShown = function(){
+window.onMapTabShown = function(preserveView = false, savedView = null){
   initMap();
   if (!map){
     return;
   }
-  setTimeout(() => {
+  const updateMapSize = () => {
     map.updateSize();
-    mapFitToModel(true);
-    fitDone = true;
-  }, 60);
-  setTimeout(() => {
-    map.updateSize();
-    mapFitToModel(true);
-  }, 300);
+    if (preserveView){
+      if (savedView){
+        window.restoreMapView(savedView);
+      }
+    } else {
+      mapFitToModel(true);
+      fitDone = true;
+    }
+  };
+  setTimeout(updateMapSize, 60);
+  setTimeout(updateMapSize, 300);
 };
 
 function wireMap(){
   const b = id => $(id);
   b('mapBase').addEventListener('change', e => setBase(e.target.value));
+  b('mapLabelsChk').addEventListener('change', e => {
+    window.setProjectMapLabels(e.target.checked);
+    if (b('map3dChk').checked){
+      refresh3DMap();
+    }
+    autosave();
+  });
   b('addrBtn').addEventListener('click', addrSearch);
   b('addrInput').addEventListener('keydown', e => {
     if (e.key === 'Enter'){
